@@ -2,13 +2,20 @@ const { Client } = require('pg');
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../../.env') });
 
+for (const name of ['DB_HOST', 'DB_USER', 'DB_PASSWORD']) {
+  if (!process.env[name]) {
+    console.error(`Falta ${name} en backend-chat-connect/.env`);
+    process.exit(1);
+  }
+}
+
 async function main() {
   const client = new Client({
-    host: process.env.DB_HOST || '2.25.113.102',
+    host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT) || 5432,
     database: process.env.DB_NAME || 'chatbotDatabase',
-    user: process.env.DB_USER || 'intredete',
-    password: process.env.DB_PASSWORD || 'Intre@2026VPS',
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
   });
 
   await client.connect();
