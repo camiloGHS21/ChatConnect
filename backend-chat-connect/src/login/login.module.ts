@@ -8,6 +8,7 @@ import { DatabaseModule } from '../database/database.module.js';
 import { EmpresaModel, UsuarioModel } from './models/login.model.js';
 
 import { CsrfGuard } from './guards/csrf.guard.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 
 /**
  * ============================================================================
@@ -35,6 +36,12 @@ import { CsrfGuard } from './guards/csrf.guard.js';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    // Autenticación JWT y empresa forzada desde el token en toda la API,
+    // salvo las rutas marcadas con @Public() (login y token CSRF).
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
     },
   ],
   exports: [LoginRepository, CsrfGuard],

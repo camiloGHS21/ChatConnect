@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { dashboardService } from '@/services/dashboardService';
+import { getEmpresaIdSesion } from '@/helpers/sesion';
 
 /**
  * Hook de orquestación del panel de inicio. Consulta el resumen real
@@ -26,7 +27,7 @@ const formatoCop = (valor) => {
   return `$${n.toLocaleString('es-CO')}`;
 };
 
-export const useDashboard = (empresaId = 1) => {
+export const useDashboard = (empresaId = getEmpresaIdSesion()) => {
   const [resumen, setResumen] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

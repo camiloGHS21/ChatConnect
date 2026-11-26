@@ -1,4 +1,5 @@
 import HttpClient from '@/helpers/httpClient';
+import { getEmpresaIdSesion } from '@/helpers/sesion';
 
 /**
  * ============================================================================
@@ -10,7 +11,7 @@ export const inventarioService = {
   /**
    * Obtiene la lista de inventario con filtros de búsqueda y nivel.
    */
-  async getInventario(empresaId = 1, params = {}) {
+  async getInventario(empresaId = getEmpresaIdSesion(), params = {}) {
     const query = new URLSearchParams({
       empresa_id: String(empresaId),
       ...(params.search ? { search: params.search } : {}),
@@ -24,7 +25,7 @@ export const inventarioService = {
   /**
    * Obtiene los KPIs consolidados de existencias, reservas y stock crítico.
    */
-  async getKpis(empresaId = 1) {
+  async getKpis(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/inventario/kpis?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -32,7 +33,7 @@ export const inventarioService = {
   /**
    * Ajusta la existencia física de un producto en la base de datos.
    */
-  async ajustarStock(productoId, nuevaExistencia, motivo = '', empresaId = 1) {
+  async ajustarStock(productoId, nuevaExistencia, motivo = '', empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/inventario/${productoId}/ajuste?empresa_id=${empresaId}`, {
       existencia: Number(nuevaExistencia),
       motivo,

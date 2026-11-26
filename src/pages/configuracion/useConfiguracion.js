@@ -83,7 +83,7 @@ export const useConfiguracion = () => {
   const loadData = useCallback(async (signal) => {
     try {
       setLoading(true);
-      const data = await productoService.getConfiguraciones(1);
+      const data = await productoService.getConfiguraciones();
       if (!signal?.aborted) setCatalogs(data);
     } catch (err) {
       if (signal?.aborted) return;
@@ -108,7 +108,7 @@ export const useConfiguracion = () => {
   const handleUpdateCat = async (id, nombre) => {
     try {
       setActionLoading(true);
-      const updated = await productoService.actualizarCategoria(id, { nombre }, 1);
+      const updated = await productoService.actualizarCategoria(id, { nombre });
       setCatalogs(p => ({ ...p, categorias: p.categorias.map(c => c.id === id ? { ...c, nombre: updated.nombre } : c) }));
       notify(`Categoría actualizada a "${updated.nombre}"`);
     } catch (err) {
@@ -119,7 +119,7 @@ export const useConfiguracion = () => {
   const handleToggleCat = async (cat) => {
     const nextState = cat.estado === 'activo' ? 'inactivo' : 'activo';
     try {
-      await productoService.actualizarCategoria(cat.id, { estado: nextState }, 1);
+      await productoService.actualizarCategoria(cat.id, { estado: nextState });
       setCatalogs(p => ({ ...p, categorias: p.categorias.map(c => c.id === cat.id ? { ...c, estado: nextState } : c) }));
       notify(`Categoría "${cat.nombre}" marcada como ${nextState}`);
     } catch { notify('Error al cambiar estado', 'danger'); }
@@ -128,7 +128,7 @@ export const useConfiguracion = () => {
   const handleCreateCat = async (nombre) => {
     try {
       setActionLoading(true);
-      const created = await productoService.crearCategoria({ nombre }, 1);
+      const created = await productoService.crearCategoria({ nombre });
       setCatalogs(p => ({ ...p, categorias: [...p.categorias, created] }));
       notify(`Categoría "${nombre}" creada con éxito`);
     } catch (err) { notify(err.response?.data?.message || 'Error creando categoría', 'danger'); }
@@ -138,7 +138,7 @@ export const useConfiguracion = () => {
   const handleUpdateMarca = async (id, nombre) => {
     try {
       setActionLoading(true);
-      const updated = await productoService.actualizarMarca(id, { nombre }, 1);
+      const updated = await productoService.actualizarMarca(id, { nombre });
       setCatalogs(p => ({ ...p, marcas: p.marcas.map(m => m.id === id ? { ...m, nombre: updated.nombre } : m) }));
       notify(`Marca actualizada a "${updated.nombre}"`);
     } catch (err) { notify(err.response?.data?.message || 'Error al actualizar marca', 'danger'); }
@@ -148,7 +148,7 @@ export const useConfiguracion = () => {
   const handleToggleMarca = async (marca) => {
     const nextState = marca.estado === 'activo' ? 'inactivo' : 'activo';
     try {
-      await productoService.actualizarMarca(marca.id, { estado: nextState }, 1);
+      await productoService.actualizarMarca(marca.id, { estado: nextState });
       setCatalogs(p => ({ ...p, marcas: p.marcas.map(m => m.id === marca.id ? { ...m, estado: nextState } : m) }));
       notify(`Marca "${marca.nombre}" marcada como ${nextState}`);
     } catch { notify('Error al cambiar estado', 'danger'); }
@@ -157,7 +157,7 @@ export const useConfiguracion = () => {
   const handleCreateMarca = async (nombre) => {
     try {
       setActionLoading(true);
-      const created = await productoService.crearMarca({ nombre }, 1);
+      const created = await productoService.crearMarca({ nombre });
       setCatalogs(p => ({ ...p, marcas: [...p.marcas, created] }));
       notify(`Marca "${nombre}" creada con éxito`);
     } catch (err) { notify(err.response?.data?.message || 'Error creando marca', 'danger'); }
@@ -167,7 +167,7 @@ export const useConfiguracion = () => {
   const handleUpdateLista = async (id, nombre) => {
     try {
       setActionLoading(true);
-      const updated = await productoService.actualizarListaPrecio(id, { nombre }, 1);
+      const updated = await productoService.actualizarListaPrecio(id, { nombre });
       setCatalogs(p => ({ ...p, listasPrecios: p.listasPrecios.map(l => l.id === id ? { ...l, nombre: updated.nombre } : l) }));
       notify(`Lista de precios actualizada a "${updated.nombre}"`);
     } catch (err) { notify(err.response?.data?.message || 'Error al actualizar lista', 'danger'); }
@@ -177,7 +177,7 @@ export const useConfiguracion = () => {
   const handleToggleLista = async (item) => {
     const nextState = item.estado === 'activo' ? 'inactivo' : 'activo';
     try {
-      await productoService.actualizarListaPrecio(item.id, { estado: nextState }, 1);
+      await productoService.actualizarListaPrecio(item.id, { estado: nextState });
       setCatalogs(p => ({ ...p, listasPrecios: p.listasPrecios.map(l => l.id === item.id ? { ...l, estado: nextState } : l) }));
       notify(`Lista "${item.nombre}" marcada como ${nextState}`);
     } catch { notify('Error al cambiar estado', 'danger'); }
@@ -186,7 +186,7 @@ export const useConfiguracion = () => {
   const handleCreateLista = async (nombre) => {
     try {
       setActionLoading(true);
-      const created = await productoService.crearListaPrecio({ nombre }, 1);
+      const created = await productoService.crearListaPrecio({ nombre });
       setCatalogs(p => ({ ...p, listasPrecios: [...p.listasPrecios, created] }));
       notify(`Lista de precios "${nombre}" creada`);
     } catch (err) { notify(err.response?.data?.message || 'Error creando lista', 'danger'); }
@@ -206,7 +206,7 @@ export const useConfiguracion = () => {
     }
     try {
       setActionLoading(true);
-      const created = await productoService.crearImpuesto(datos, 1);
+      const created = await productoService.crearImpuesto(datos);
       const normalized = { ...created, estado: created.estado || 'activo' };
       setCatalogs(p => ({ ...p, impuestos: [...p.impuestos, normalized] }));
       notify(`Impuesto "${normalized.nombre}" creado con éxito`);
@@ -220,7 +220,7 @@ export const useConfiguracion = () => {
   const handleUpdateImpuesto = async (id, datos) => {
     try {
       setActionLoading(true);
-      const updated = await productoService.actualizarImpuesto(id, datos, 1);
+      const updated = await productoService.actualizarImpuesto(id, datos);
       setCatalogs(p => ({ ...p, impuestos: p.impuestos.map(i => i.id === id ? updated : i) }));
       notify(`Impuesto "${updated.nombre}" actualizado con éxito`);
     } catch (err) { notify(err.response?.data?.message || 'Error actualizando impuesto', 'danger'); }
@@ -234,7 +234,7 @@ export const useConfiguracion = () => {
     }
     try {
       setActionLoading(true);
-      await productoService.eliminarCategoria(cat.id, 1);
+      await productoService.eliminarCategoria(cat.id);
       setCatalogs(p => ({ ...p, categorias: p.categorias.filter(c => c.id !== cat.id) }));
       notify(`Categoría "${cat.nombre}" eliminada exitosamente`);
       return true;
@@ -251,7 +251,7 @@ export const useConfiguracion = () => {
     }
     try {
       setActionLoading(true);
-      await productoService.eliminarMarca(marca.id, 1);
+      await productoService.eliminarMarca(marca.id);
       setCatalogs(p => ({ ...p, marcas: p.marcas.filter(m => m.id !== marca.id) }));
       notify(`Marca "${marca.nombre}" eliminada exitosamente`);
       return true;
@@ -268,7 +268,7 @@ export const useConfiguracion = () => {
     }
     try {
       setActionLoading(true);
-      await productoService.eliminarListaPrecio(lista.id, 1);
+      await productoService.eliminarListaPrecio(lista.id);
       setCatalogs(p => ({ ...p, listasPrecios: p.listasPrecios.filter(l => l.id !== lista.id) }));
       notify(`Lista de precios "${lista.nombre}" eliminada exitosamente`);
       return true;

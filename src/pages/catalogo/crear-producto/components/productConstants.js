@@ -1,3 +1,4 @@
+import { getEmpresaIdSesion } from '@/helpers/sesion';
 /**
  * @fileoverview Acceso a datos maestros y catálogos de productos.
  * Todas las constantes y datos maestros residen exclusivamente en la base de datos
@@ -12,7 +13,7 @@ import productoService from '@/services/productoService';
  * @param {number} empresaId
  * @returns {Promise<Object>} Catálogos reales (categorías, marcas, impuestos, etc.)
  */
-export const obtenerCatalogosMaestros = async (empresaId = 1) => {
+export const obtenerCatalogosMaestros = async (empresaId = getEmpresaIdSesion()) => {
   return await productoService.getCatalogos(empresaId);
 };
 
@@ -21,7 +22,7 @@ export const obtenerCatalogosMaestros = async (empresaId = 1) => {
  * @param {number} empresaId
  * @returns {Promise<string>}
  */
-export const obtenerSiguienteCodigoOficial = async (empresaId = 1) => {
+export const obtenerSiguienteCodigoOficial = async (empresaId = getEmpresaIdSesion()) => {
   return await productoService.getSiguienteCodigo(empresaId);
 };
 

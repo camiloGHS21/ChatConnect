@@ -80,7 +80,7 @@ const CreateProductForms = ({ productId }) => {
     setValue,
     errors: validationErrors,
     onGenerateCode: async () => {
-      const c = await productoService.getSiguienteCodigo(1);
+      const c = await productoService.getSiguienteCodigo();
       if (c) updateField('codigo_interno', c);
     },
   });

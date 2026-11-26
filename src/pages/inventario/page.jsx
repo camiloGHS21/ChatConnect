@@ -26,8 +26,8 @@ const InventarioPage = () => {
       setLoading(true);
       setError('');
       const [items, kpiData] = await Promise.all([
-        inventarioService.getInventario(1),
-        inventarioService.getKpis(1),
+        inventarioService.getInventario(),
+        inventarioService.getKpis(),
       ]);
       setProductos(Array.isArray(items) ? items : []);
       if (kpiData) setKpis(kpiData);

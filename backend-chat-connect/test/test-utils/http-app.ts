@@ -29,6 +29,8 @@ export function mockMethods<const K extends string>(...names: K[]) {
 export async function createHttpApp(
   controller: Type,
   dependencies: Dependency[],
+  /** Guards globales extra, en el mismo orden que en producción (p. ej. JwtAuthGuard). */
+  options: { globalGuards?: Type[] } = {},
 ) {
   // Vitest's TS transform does not emit constructor metadata. Declare the real
   // controller's ordered DI tokens explicitly; never replace its route methods.
@@ -44,6 +46,10 @@ export async function createHttpApp(
       ...dependencies,
       CsrfGuard,
       { provide: APP_GUARD, useClass: ThrottlerGuard },
+      ...(options.globalGuards ?? []).map((guard) => ({
+        provide: APP_GUARD,
+        useClass: guard,
+      })),
     ],
   }).compile();
   const app = module.createNestApplication<NestFastifyApplication>(

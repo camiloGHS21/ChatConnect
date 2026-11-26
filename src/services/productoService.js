@@ -1,4 +1,5 @@
 import HttpClient from '@/helpers/httpClient';
+import { getEmpresaIdSesion } from '@/helpers/sesion';
 
 /**
  * Servicio de Productos conectado al Backend NestJS y PostgreSQL DOC 02.
@@ -7,7 +8,7 @@ export const productoService = {
   /**
    * Carga los catálogos maestros reales desde la base de datos (categorías, marcas, impuestos, etc.).
    */
-  async getCatalogos(empresaId = 1) {
+  async getCatalogos(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos/catalogos?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -15,7 +16,7 @@ export const productoService = {
   /**
    * Consulta el siguiente código sugerido por la secuencia de la empresa.
    */
-  async getSiguienteCodigo(empresaId = 1) {
+  async getSiguienteCodigo(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos/siguiente-codigo?empresa_id=${empresaId}`);
     return res.data?.codigo || '';
   },
@@ -23,7 +24,7 @@ export const productoService = {
   /**
    * Persiste el nuevo producto con todas sus entidades hijas en PostgreSQL.
    */
-  async crearProducto(datos, empresaId = 1) {
+  async crearProducto(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos?empresa_id=${empresaId}`, datos, { timeout: 90000 });
     return res.data;
   },
@@ -31,7 +32,7 @@ export const productoService = {
   /**
    * Obtiene un producto completo por su ID para edición o detalle.
    */
-  async getProducto(id, empresaId = 1) {
+  async getProducto(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos/${id}?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -39,7 +40,7 @@ export const productoService = {
   /**
    * Actualiza un producto existente en PostgreSQL y sincroniza el diff con Meta WhatsApp Catalog.
    */
-  async actualizarProducto(id, datos, empresaId = 1) {
+  async actualizarProducto(id, datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.put(`/productos/${id}?empresa_id=${empresaId}`, datos, { timeout: 90000 });
     return res.data;
   },
@@ -47,7 +48,7 @@ export const productoService = {
   /**
    * Crea una nueva categoría en PostgreSQL.
    */
-  async crearCategoria(datos, empresaId = 1) {
+  async crearCategoria(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/categorias?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -55,7 +56,7 @@ export const productoService = {
   /**
    * Crea una nueva subcategoría en PostgreSQL.
    */
-  async crearSubcategoria(datos, empresaId = 1) {
+  async crearSubcategoria(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/subcategorias?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -63,7 +64,7 @@ export const productoService = {
   /**
    * Crea una nueva marca en PostgreSQL.
    */
-  async crearMarca(datos, empresaId = 1) {
+  async crearMarca(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/marcas?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -71,7 +72,7 @@ export const productoService = {
   /**
    * Crea un nuevo impuesto en PostgreSQL.
    */
-  async crearImpuesto(datos, empresaId = 1) {
+  async crearImpuesto(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/impuestos?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -79,7 +80,7 @@ export const productoService = {
   /**
    * Crea una nueva lista de precios en PostgreSQL.
    */
-  async crearListaPrecio(datos, empresaId = 1) {
+  async crearListaPrecio(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/listas-precios?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -87,7 +88,7 @@ export const productoService = {
   /**
    * Crea un nuevo proveedor (tercero) en PostgreSQL.
    */
-  async crearProveedor(datos, empresaId = 1) {
+  async crearProveedor(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/proveedores?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -95,7 +96,7 @@ export const productoService = {
   /**
    * Crea un nuevo atributo en PostgreSQL.
    */
-  async crearAtributo(datos, empresaId = 1) {
+  async crearAtributo(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/atributos?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -103,7 +104,7 @@ export const productoService = {
   /**
    * Crea un nuevo componente de atributo en PostgreSQL.
    */
-  async crearComponente(datos, empresaId = 1) {
+  async crearComponente(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/componentes?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -111,7 +112,7 @@ export const productoService = {
   /**
    * Lista los productos registrados en el catálogo.
    */
-  async getProductos(empresaId = 1) {
+  async getProductos(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -120,7 +121,7 @@ export const productoService = {
    * Ejecuta el seed integral de ferretería: 48 productos con categorías,
    * marcas, variantes, inventario, imágenes y SEO en PostgreSQL.
    */
-  async seedFerreteria(empresaId = 1) {
+  async seedFerreteria(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/seed-ferreteria?empresa_id=${empresaId}`, {}, { timeout: 120000 });
     return res.data;
   },
@@ -128,7 +129,7 @@ export const productoService = {
   /**
    * Elimina un producto de la base de datos y de WhatsApp / Meta Commerce Catalog.
    */
-  async eliminarProducto(id, empresaId = 1) {
+  async eliminarProducto(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.delete(`/productos/${id}?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -136,7 +137,7 @@ export const productoService = {
   /**
    * Elimina todos los productos de la empresa en PostgreSQL y en el catálogo de WhatsApp.
    */
-  async eliminarTodosLosProductos(empresaId = 1) {
+  async eliminarTodosLosProductos(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.delete(`/productos/todos?empresa_id=${empresaId}`, { timeout: 120000 });
     return res.data;
   },
@@ -144,7 +145,7 @@ export const productoService = {
   /**
    * Sincroniza manualmente un producto con Meta Catalog (Facebook / WhatsApp).
    */
-  async syncMeta(productoId, empresaId = 1) {
+  async syncMeta(productoId, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/${productoId}/sync-meta?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -152,7 +153,7 @@ export const productoService = {
   /**
    * Obtiene todos los catálogos para el módulo de configuración.
    */
-  async getConfiguraciones(empresaId = 1) {
+  async getConfiguraciones(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos/configuraciones/catalogos?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -160,7 +161,7 @@ export const productoService = {
   /**
    * Actualiza el nombre/estado de una categoría.
    */
-  async actualizarCategoria(id, datos, empresaId = 1) {
+  async actualizarCategoria(id, datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.patch(`/productos/configuraciones/categorias/${id}?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -168,7 +169,7 @@ export const productoService = {
   /**
    * Elimina una categoría si no tiene productos asociados.
    */
-  async eliminarCategoria(id, empresaId = 1) {
+  async eliminarCategoria(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.delete(`/productos/configuraciones/categorias/${id}?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -176,7 +177,7 @@ export const productoService = {
   /**
    * Actualiza el nombre/estado de una marca.
    */
-  async actualizarMarca(id, datos, empresaId = 1) {
+  async actualizarMarca(id, datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.patch(`/productos/configuraciones/marcas/${id}?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -184,7 +185,7 @@ export const productoService = {
   /**
    * Elimina una marca si no tiene productos asociados.
    */
-  async eliminarMarca(id, empresaId = 1) {
+  async eliminarMarca(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.delete(`/productos/configuraciones/marcas/${id}?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -192,7 +193,7 @@ export const productoService = {
   /**
    * Actualiza el nombre/estado de una lista de precios.
    */
-  async actualizarListaPrecio(id, datos, empresaId = 1) {
+  async actualizarListaPrecio(id, datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.patch(`/productos/configuraciones/listas-precios/${id}?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -200,7 +201,7 @@ export const productoService = {
   /**
    * Elimina una lista de precios si no tiene productos asociados.
    */
-  async eliminarListaPrecio(id, empresaId = 1) {
+  async eliminarListaPrecio(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.delete(`/productos/configuraciones/listas-precios/${id}?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -208,7 +209,7 @@ export const productoService = {
   /**
    * Actualiza un impuesto en el catálogo.
    */
-  async actualizarImpuesto(id, datos, empresaId = 1) {
+  async actualizarImpuesto(id, datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.patch(`/productos/configuraciones/impuestos/${id}?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -216,7 +217,7 @@ export const productoService = {
   /**
    * Persiste el estado de una retención del catálogo de referencia.
    */
-  async actualizarRetencion(id, datos, empresaId = 1) {
+  async actualizarRetencion(id, datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.patch(`/productos/configuraciones/retenciones/${id}?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -261,7 +262,7 @@ export const productoService = {
   /**
    * Lista todas las colecciones (Product Sets) configuradas en Meta WhatsApp.
    */
-  async getColecciones(empresaId = 1) {
+  async getColecciones(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos/colecciones?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -269,7 +270,7 @@ export const productoService = {
   /**
    * Obtiene los productos pertenecientes a una colección en Meta.
    */
-  async getProductosDeColeccion(id, empresaId = 1) {
+  async getProductosDeColeccion(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos/colecciones/${id}/productos?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -277,7 +278,7 @@ export const productoService = {
   /**
    * Crea una nueva colección (Product Set) en Meta Commerce Catalog.
    */
-  async crearColeccion(datos, empresaId = 1) {
+  async crearColeccion(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/colecciones?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -285,7 +286,7 @@ export const productoService = {
   /**
    * Elimina una colección en Meta Catalog.
    */
-  async eliminarColeccion(id, empresaId = 1) {
+  async eliminarColeccion(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.delete(`/productos/colecciones/${id}?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -293,7 +294,7 @@ export const productoService = {
   /**
    * Sincroniza automáticamente todas las categorías y subcategorías como colecciones en Meta.
    */
-  async sincronizarColecciones(empresaId = 1) {
+  async sincronizarColecciones(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/colecciones/sincronizar?empresa_id=${empresaId}`, {});
     return res.data;
   },
@@ -301,7 +302,7 @@ export const productoService = {
   /**
    * Envía una colección interactiva de productos directamente a un número de WhatsApp vía Meta Cloud API.
    */
-  async enviarColeccionWhatsApp(datos, empresaId = 1) {
+  async enviarColeccionWhatsApp(datos, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/colecciones/enviar-whatsapp?empresa_id=${empresaId}`, datos);
     return res.data;
   },
@@ -313,7 +314,7 @@ export const productoService = {
   /**
    * Obtiene las conversaciones activas desde PostgreSQL.
    */
-  async getConversaciones(empresaId = 1) {
+  async getConversaciones(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos/chat/conversaciones?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -321,7 +322,7 @@ export const productoService = {
   /**
    * Obtiene o inicia una conversación para un cliente en PostgreSQL.
    */
-  async obtenerOCrearConversacion(clienteId, empresaId = 1) {
+  async obtenerOCrearConversacion(clienteId, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/chat/conversaciones/obtener-o-crear?empresa_id=${empresaId}`, {
       cliente_id: Number(clienteId),
     });
@@ -331,7 +332,7 @@ export const productoService = {
   /**
    * Obtiene los mensajes de una conversación desde PostgreSQL.
    */
-  async getMensajesConversacion(id, empresaId = 1) {
+  async getMensajesConversacion(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos/chat/conversaciones/${id}/mensajes?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -339,7 +340,7 @@ export const productoService = {
   /**
    * Cambia el modo de atención ('ia' o 'humano').
    */
-  async cambiarModoConversacion(id, modo, empresaId = 1) {
+  async cambiarModoConversacion(id, modo, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.patch(`/productos/chat/conversaciones/${id}/modo?empresa_id=${empresaId}`, { modo });
     return res.data;
   },
@@ -347,7 +348,7 @@ export const productoService = {
   /**
    * Envía un mensaje de texto por WhatsApp al cliente y lo almacena en la BD.
    */
-  async enviarMensajeTexto(id, texto, empresaId = 1) {
+  async enviarMensajeTexto(id, texto, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/chat/conversaciones/${id}/enviar-texto?empresa_id=${empresaId}`, { texto });
     return res.data;
   },
@@ -355,7 +356,7 @@ export const productoService = {
   /**
    * Envía automáticamente el catálogo multi-categoría dividido en secciones al cliente.
    */
-  async enviarCatalogoMultiCategoria(id, empresaId = 1) {
+  async enviarCatalogoMultiCategoria(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/chat/conversaciones/${id}/enviar-catalogo-multicategoria?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -363,7 +364,7 @@ export const productoService = {
   /**
    * Obtiene las categorías y productos disponibles en PostgreSQL y sincronizados con Meta para enviar en el chat.
    */
-  async getCatalogoDisponibleChat(empresaId = 1) {
+  async getCatalogoDisponibleChat(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/productos/chat/catalogo-disponible?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -371,7 +372,7 @@ export const productoService = {
   /**
    * Envía un producto individual interactivo (Single Product Message - SPM) al cliente en WhatsApp.
    */
-  async enviarProductoChat(conversacionId, codigoInterno, texto = '', empresaId = 1) {
+  async enviarProductoChat(conversacionId, codigoInterno, texto = '', empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/chat/conversaciones/${conversacionId}/enviar-producto?empresa_id=${empresaId}`, {
       codigo_interno: codigoInterno,
       texto,
@@ -382,7 +383,7 @@ export const productoService = {
   /**
    * Envía productos de 1 o varias categorías (Multi-Product Message - MPM) en secciones interactivas al cliente en WhatsApp.
    */
-  async enviarCategoriasChat(conversacionId, categoriaIds, titulo = '', texto = '', empresaId = 1) {
+  async enviarCategoriasChat(conversacionId, categoriaIds, titulo = '', texto = '', empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/chat/conversaciones/${conversacionId}/enviar-categorias?empresa_id=${empresaId}`, {
       categoria_ids: categoriaIds,
       titulo,

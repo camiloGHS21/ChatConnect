@@ -33,8 +33,8 @@ export const usePedidos = () => {
     try {
       setLoading(true);
       const [listaPedidos, metricas] = await Promise.all([
-        pedidoService.getPedidos(1),
-        pedidoService.getKpis(1),
+        pedidoService.getPedidos(),
+        pedidoService.getKpis(),
       ]);
       setOrders(listaPedidos || []);
       if (metricas) setKpis(metricas);
@@ -71,7 +71,7 @@ export const usePedidos = () => {
     setSelectedOrder(order);
     setShowDetailModal(true);
     try {
-      const detalleCompleto = await pedidoService.getPedido(order.id, 1);
+      const detalleCompleto = await pedidoService.getPedido(order.id);
       if (detalleCompleto) {
         setSelectedOrder(detalleCompleto);
       }
@@ -82,14 +82,14 @@ export const usePedidos = () => {
 
   const handleUpdateStatus = async (orderId, newStatus) => {
     try {
-      const actualizado = await pedidoService.actualizarEstado(orderId, newStatus, `Cambio a ${newStatus}`, 1);
+      const actualizado = await pedidoService.actualizarEstado(orderId, newStatus, `Cambio a ${newStatus}`);
       setOrders((prev) =>
         prev.map((ord) => (ord.id === orderId ? { ...ord, ...actualizado, estado: newStatus } : ord))
       );
       if (selectedOrder && selectedOrder.id === orderId) {
         setSelectedOrder((prev) => ({ ...prev, ...actualizado, estado: newStatus }));
       }
-      pedidoService.getKpis(1).then((m) => {
+      pedidoService.getKpis().then((m) => {
         if (m) setKpis(m);
       }).catch(() => {});
     } catch (err) {
@@ -118,7 +118,7 @@ export const usePedidos = () => {
     try {
       let pedido = order;
       if (!pedido.items || pedido.items.length === 0) {
-        const detalle = await pedidoService.getPedido(order.id, 1);
+        const detalle = await pedidoService.getPedido(order.id);
         if (detalle) pedido = detalle;
       }
 

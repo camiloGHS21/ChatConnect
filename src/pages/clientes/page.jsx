@@ -30,8 +30,8 @@ const ClientesPage = () => {
       setLoading(true);
       setError('');
       const [clientesData, kpisData] = await Promise.all([
-        clienteService.getClientes(1),
-        clienteService.getKpis(1),
+        clienteService.getClientes(),
+        clienteService.getKpis(),
       ]);
       setListaClientes(Array.isArray(clientesData) ? clientesData : []);
       if (kpisData) setKpis(kpisData);
@@ -67,7 +67,7 @@ const ClientesPage = () => {
     setShowDetailModal(true);
     try {
       setLoadingDetail(true);
-      const detail = await clienteService.getCliente(client.id, 1);
+      const detail = await clienteService.getCliente(client.id);
       setSelectedClient(detail);
     } catch (err) {
       console.error('Error al cargar detalle del cliente:', err);

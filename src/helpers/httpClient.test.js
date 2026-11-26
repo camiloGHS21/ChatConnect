@@ -87,3 +87,52 @@ test('propaga el error cuando el 403 no es por token CSRF', async () => {
   clientMock.onGet('/forbidden').reply(403, { code: 'OTRO_MOTIVO' });
   await assert.rejects(() => apiClient.get('/forbidden'));
 });
+
+/** Simula un navegador mínimo para verificar el cierre de sesión ante un 401. */
+function navegadorFalso(pathname = '/pedidos', search = '?estado=pendiente') {
+  const almacen = new Map([['_REBACK_AUTH_KEY_', JSON.stringify({ token: 'vencido', user: { empresa_id: 4 } })]]);
+  const destinos = [];
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => almacen.get(k) ?? null,
+      setItem: (k, v) => almacen.set(k, v),
+      removeItem: (k) => almacen.delete(k),
+    },
+    location: { pathname, search, assign: (url) => destinos.push(url) },
+  };
+  return { almacen, destinos };
+}
+
+test('ante un 401 de la API borra la sesión y envía al login conservando la ruta', async (t) => {
+  const { almacen, destinos } = navegadorFalso();
+  t.after(() => { delete globalThis.window; });
+  clientMock.onGet('/pedido').reply(401, { code: 'AUTH_REQUIRED' });
+
+  await assert.rejects(() => apiClient.get('/pedido'), (error) => error.response.status === 401);
+
+  assert.equal(almacen.has('_REBACK_AUTH_KEY_'), false);
+  assert.deepEqual(destinos, ['/auth/sign-in?redirectTo=%2Fpedidos%3Festado%3Dpendiente']);
+});
+
+test('un 401 del propio login (credenciales erradas) no cierra sesión ni redirige', async (t) => {
+  const { almacen, destinos } = navegadorFalso('/auth/sign-in', '');
+  t.after(() => { delete globalThis.window; });
+  clientMock.onPost('/login').reply(401, { error: 'Correo electrónico o contraseña incorrectos' });
+  defaultMock.onGet(/\/login\/csrf-token/).reply(200, { csrfToken: 'tok-login' });
+
+  await assert.rejects(() => apiClient.post('/login', { email: 'a@example.test', password: 'x' }));
+
+  assert.equal(almacen.has('_REBACK_AUTH_KEY_'), true);
+  assert.deepEqual(destinos, []);
+});
+
+test('si ya está en la pantalla de login, un 401 borra la sesión sin redirigir de nuevo', async (t) => {
+  const { almacen, destinos } = navegadorFalso('/auth/sign-in', '');
+  t.after(() => { delete globalThis.window; });
+  clientMock.onGet('/dashboard').reply(401, { code: 'AUTH_REQUIRED' });
+
+  await assert.rejects(() => apiClient.get('/dashboard'));
+
+  assert.equal(almacen.has('_REBACK_AUTH_KEY_'), false);
+  assert.deepEqual(destinos, []);
+});

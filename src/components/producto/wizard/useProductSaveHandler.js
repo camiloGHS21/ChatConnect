@@ -58,9 +58,9 @@ export const useProductSaveHandler = ({
       let res;
       if (productId) {
         // Enviar actualización: el backend compara y actualiza en Meta solo lo que cambió
-        res = await productoService.actualizarProducto(productId, productData, 1);
+        res = await productoService.actualizarProducto(productId, productData);
       } else {
-        res = await productoService.crearProducto(productData, 1);
+        res = await productoService.crearProducto(productData);
       }
 
       if (res?.producto) {
@@ -84,7 +84,7 @@ export const useProductSaveHandler = ({
     setSaveError('');
     setStepError('');
     setValidationErrors({});
-    const nextCode = await productoService.getSiguienteCodigo(1).catch(() => '');
+    const nextCode = await productoService.getSiguienteCodigo().catch(() => '');
     const fresh = getInitialProductState(nextCode);
     reset(fresh);
     setProductData(fresh);

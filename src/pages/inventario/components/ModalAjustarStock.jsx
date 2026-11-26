@@ -29,7 +29,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
 
     try {
       setLoading(true);
-      const updated = await inventarioService.ajustarStock(producto.id || producto.producto_id, cant, motivo, 1);
+      const updated = await inventarioService.ajustarStock(producto.id || producto.producto_id, cant, motivo);
       if (onStockUpdated) onStockUpdated(updated);
       onHide();
     } catch (err) {

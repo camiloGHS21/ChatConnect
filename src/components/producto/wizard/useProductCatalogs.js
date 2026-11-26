@@ -19,8 +19,8 @@ export const useProductCatalogs = (updateField) => {
     const loadData = async () => {
       try {
         const [catData, code] = await Promise.all([
-          productoService.getCatalogos(1),
-          productoService.getSiguienteCodigo(1),
+          productoService.getCatalogos(),
+          productoService.getSiguienteCodigo(),
         ]);
         if (!isMounted) return;
 

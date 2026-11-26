@@ -23,7 +23,7 @@ export const useRetencionesConfig = ({ retenciones = [], setCatalogs }) => {
     setUpdatingId(item.id);
     setNotification(null);
     try {
-      const updated = await productoService.actualizarRetencion(item.id, { estado }, 1);
+      const updated = await productoService.actualizarRetencion(item.id, { estado });
       const persisted = updated?.estado ?? estado;
       setCatalogs(previous => ({
         ...previous,

@@ -1,11 +1,8 @@
 import axios from 'axios';
-import { getCookie } from 'cookies-next';
+import { borrarSesion, leerSesion } from '@/helpers/sesion';
 
-/**
- * Clave compartida utilizada para persistir los datos de sesión
- * tanto en Cookies como en el LocalStorage del navegador.
- */
-const authSessionKey = '_REBACK_AUTH_KEY_';
+/** Ruta del inicio de sesión a la que se envía al usuario cuando su JWT ya no es válido. */
+const RUTA_LOGIN = '/auth/sign-in';
 
 /**
  * ============================================================================
@@ -67,25 +64,27 @@ apiClient.interceptors.request.use(async (config) => {
   }
 
   // 2. Inyección de Token JWT de sesión
-  try {
-    const rawSession =
-      getCookie(authSessionKey)?.toString() ||
-      (typeof window !== 'undefined' && window.localStorage
-        ? localStorage.getItem(authSessionKey)
-        : null);
-
-    if (rawSession) {
-      const session = JSON.parse(rawSession);
-      if (session?.token) {
-        config.headers.Authorization = `Bearer ${session.token}`;
-      }
-    }
-  } catch {
-    // Session parse error ignorado
+  const session = leerSesion();
+  if (session?.token) {
+    config.headers.Authorization = `Bearer ${session.token}`;
   }
 
   return config;
 });
+
+/**
+ * Cierra la sesión local y envía al login cuando la API rechaza el JWT
+ * (ausente, vencido o inválido). Se excluyen las rutas `/login`, donde un 401
+ * significa credenciales incorrectas y el formulario debe mostrar el error.
+ */
+function manejarSesionVencida(error) {
+  const url = error.config?.url || '';
+  if (error.response?.status !== 401 || /^\/?login(\/|\?|$)/.test(url)) return;
+  borrarSesion();
+  if (typeof window === 'undefined' || window.location.pathname.startsWith(RUTA_LOGIN)) return;
+  const destino = `${window.location.pathname}${window.location.search}`;
+  window.location.assign(`${RUTA_LOGIN}?redirectTo=${encodeURIComponent(destino)}`);
+}
 
 /**
  * ----------------------------------------------------------------------------
@@ -111,6 +110,7 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest);
       }
     }
+    manejarSesionVencida(error);
     return Promise.reject(error);
   }
 );

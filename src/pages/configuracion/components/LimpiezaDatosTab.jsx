@@ -24,7 +24,7 @@ const LimpiezaDatosTab = ({ onDataPurged }) => {
   const cargarResumen = useCallback(async (signal) => {
     try {
       setLoading(true);
-      const data = await empresaDatosService.getResumen(1);
+      const data = await empresaDatosService.getResumen();
       if (!signal?.aborted) setResumen(data);
     } catch {
       if (signal?.aborted) return;

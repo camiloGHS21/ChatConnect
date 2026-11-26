@@ -85,6 +85,15 @@ test('admite producto_id y usa motivo inicial cuando no se modifica', async (t) 
   assert.deepEqual(saved, [{ producto_id: 9, existencia: 12 }]);
 });
 
+test('envía la empresa de la sesión activa, no una empresa fija', async (t) => {
+  localStorage.setItem('_REBACK_AUTH_KEY_', JSON.stringify({ token: 'jwt-test', user: { id: 8, empresa_id: 3 }, empresa: { id: 3 } }));
+  t.mock.method(h.http, 'post', async () => ({ data: { id: 42, existencia: 7 } }));
+  await mount();
+  await h.change('input[type="number"]', '7');
+  await h.click('Guardar Ajuste');
+  assert.equal(h.http.post.mock.calls[0].arguments[0], '/inventario/42/ajuste?empresa_id=3');
+});
+
 test('error backend mantiene modal y datos editados; reintentar guarda con éxito', async (t) => {
   t.mock.method(console, 'error', () => {});
   t.mock.method(h.http, 'post', async () => { throw { response: { data: { message: 'No tiene permiso para ajustar' } } }; });

@@ -1,4 +1,5 @@
 import HttpClient from '@/helpers/httpClient';
+import { getEmpresaIdSesion } from '@/helpers/sesion';
 
 /**
  * =============================================================================
@@ -10,7 +11,7 @@ export const empresaDatosService = {
   /**
    * Obtiene el resumen de registros actuales por módulo para la empresa.
    */
-  async getResumen(empresaId = 1) {
+  async getResumen(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/empresa-datos/resumen?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -18,7 +19,7 @@ export const empresaDatosService = {
   /**
    * Ejecuta la purga selectiva o total en la base de datos PostgreSQL.
    */
-  async purgarDatos(opciones, empresaId = 1) {
+  async purgarDatos(opciones, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/empresa-datos/purgar?empresa_id=${empresaId}`, {
       ...opciones,
       empresa_id: empresaId,

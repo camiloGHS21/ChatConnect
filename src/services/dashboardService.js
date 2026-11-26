@@ -1,4 +1,5 @@
 import HttpClient from '@/helpers/httpClient';
+import { getEmpresaIdSesion } from '@/helpers/sesion';
 
 /**
  * ============================================================================
@@ -10,7 +11,7 @@ export const dashboardService = {
   /**
    * Obtiene el resumen del dashboard para la empresa indicada.
    */
-  async getResumen(empresaId = 1) {
+  async getResumen(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/dashboard?empresa_id=${empresaId}`);
     return res.data;
   },

@@ -18,6 +18,7 @@ import { CreateLoginDto } from '../dto/create-login.dto.js';
 import { LoginResponseModel, UsuarioModel } from '../models/login.model.js';
 import { LoginRepository } from '../repositories/login.repository.js';
 import { CsrfGuard } from '../guards/csrf.guard.js';
+import { Public } from '../decorators/public.decorator.js';
 
 /**
  * ============================================================================
@@ -32,6 +33,7 @@ import { CsrfGuard } from '../guards/csrf.guard.js';
  * 2. `GET /login` - Health check del microservicio.
  * 3. `GET /login/csrf-token` - Emisión y firma de token CSRF.
  */
+@Public()
 @Controller('login')
 export class LoginController {
   private readonly logger = new Logger(LoginController.name);

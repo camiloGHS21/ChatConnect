@@ -1,4 +1,5 @@
 import HttpClient from '@/helpers/httpClient';
+import { getEmpresaIdSesion } from '@/helpers/sesion';
 
 /**
  * ============================================================================
@@ -10,7 +11,7 @@ export const pedidoService = {
   /**
    * Obtiene la lista de pedidos de la empresa con filtros opcionales.
    */
-  async getPedidos(empresaId = 1, params = {}) {
+  async getPedidos(empresaId = getEmpresaIdSesion(), params = {}) {
     const query = new URLSearchParams({
       empresa_id: String(empresaId),
       ...(params.estado && params.estado !== 'all' ? { estado: params.estado } : {}),
@@ -24,7 +25,7 @@ export const pedidoService = {
   /**
    * Obtiene las métricas KPI consolidadas en tiempo real.
    */
-  async getKpis(empresaId = 1) {
+  async getKpis(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/pedido/kpis?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -32,7 +33,7 @@ export const pedidoService = {
   /**
    * Consulta el detalle completo de un pedido específico.
    */
-  async getPedido(id, empresaId = 1) {
+  async getPedido(id, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/pedido/${id}?empresa_id=${empresaId}`);
     return res.data;
   },
@@ -40,7 +41,7 @@ export const pedidoService = {
   /**
    * Actualiza el estado del pedido en PostgreSQL (con historial).
    */
-  async actualizarEstado(id, estado, comentario, empresaId = 1) {
+  async actualizarEstado(id, estado, comentario, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.patch(`/pedido/${id}/estado?empresa_id=${empresaId}`, { estado, comentario });
     return res.data;
   },
