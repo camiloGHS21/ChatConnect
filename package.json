@@ -14,7 +14,13 @@
     "lint": "oxlint",
     "test": "node --test \"src/**/*.test.js\"",
     "test:back": "npm --prefix backend-chat-connect test",
-    "test:all": "npm run test && npm run test:back",
+    "test:back:http": "npm --prefix backend-chat-connect run test:e2e",
+    "test:back:coverage": "npm --prefix backend-chat-connect run test:cov",
+    "test:browser": "playwright test --grep-invert @visual",
+    "test:visual": "playwright test --grep @visual",
+    "test:visual:update": "playwright test --grep @visual --update-snapshots",
+    "test:icons": "node scripts/cache-test-icons.mjs",
+    "test:all": "npm run test && npm run test:back && npm run test:back:http && npm run test:browser && npm run test:visual",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -72,6 +78,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@iconify/react": "^4.1.1",
+    "@playwright/test": "^1.65.0",
     "@rolldown/plugin-babel": "^0.2.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",

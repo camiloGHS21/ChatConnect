@@ -1,0 +1,126 @@
+import test, { after, afterEach, before, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import React, { act } from 'react';
+import { createFunctionalHarness, deferred } from '../../../test-utils/functionalHarness.js';
+
+let h;
+let ModalAjustarStock;
+let saved;
+let hidden;
+const producto = { id: 42, nombre: 'Café premium', sku: 'CAFE-01', existencia: 10, reservado: 3 };
+const mount = (props = {}) => h.render(React.createElement(ModalAjustarStock, {
+  show: true, producto, onHide: () => { hidden += 1; }, onStockUpdated: (value) => saved.push(value), ...props,
+}));
+
+before(async () => {
+  h = await createFunctionalHarness();
+  ({ default: ModalAjustarStock } = await h.load('/src/pages/inventario/components/ModalAjustarStock.jsx'));
+});
+beforeEach((t) => { h.begin(t); saved = []; hidden = 0; });
+afterEach(async () => h.cleanup());
+after(async () => h?.close());
+
+test('sin producto no renderiza modal ni consulta el API', async () => {
+  await mount({ producto: null });
+  assert.equal(document.querySelector('[role="dialog"]'), null);
+  assert.equal(h.http.post.mock.callCount(), 0);
+});
+
+test('muestra existencia y reservas, y calcula entrada/salida mientras se edita', async () => {
+  await mount();
+  assert.match(h.text(), /Café premium/);
+  assert.match(h.text(), /Existencia actual: 10 uds/);
+  assert.match(h.text(), /Reservado WhatsApp: 3 uds/);
+  assert.equal(h.query('input[type="number"]').value, '10');
+  await h.change('input[type="number"]', '15');
+  assert.match(h.text(), /\+5 uds \(Entrada\)/);
+  await h.change('input[type="number"]', '7');
+  assert.match(h.text(), /-3 uds \(Salida\/Merma\)/);
+  assert.equal(h.http.post.mock.callCount(), 0);
+});
+
+for (const value of ['', '-1']) {
+  test(`existencia ${value || 'vacía'} muestra validación sin guardar ni cerrar`, async () => {
+    await mount();
+    await h.change('input[type="number"]', value);
+    await h.click('Guardar Ajuste');
+    assert.match(h.query('[role="alert"]').textContent, /número entero mayor o igual a 0/);
+    assert.equal(h.http.post.mock.callCount(), 0);
+    assert.deepEqual(saved, []);
+    assert.equal(hidden, 0);
+  });
+}
+
+test('guardar cero espera el API, bloquea acciones y devuelve el registro persistido al padre', async (t) => {
+  const pending = deferred();
+  const updated = { ...producto, existencia: 0, disponible: -3 };
+  t.mock.method(h.http, 'post', () => pending.promise);
+  await mount();
+  await h.change('input[type="number"]', '0');
+  await h.change('select', 'Merma o producto averiado');
+  await h.click('Guardar Ajuste');
+  assert.equal(h.button('Guardar Ajuste').disabled, true);
+  assert.equal(h.button('Cancelar').disabled, true);
+  assert.deepEqual(saved, []);
+  assert.equal(hidden, 0);
+  assert.deepEqual(h.http.post.mock.calls[0].arguments, [
+    '/inventario/42/ajuste?empresa_id=1', { existencia: 0, motivo: 'Merma o producto averiado' },
+  ]);
+  await h.click('Guardar Ajuste');
+  assert.equal(h.http.post.mock.callCount(), 1);
+  await act(async () => pending.resolve({ data: updated }));
+  assert.deepEqual(saved, [updated]);
+  assert.equal(hidden, 1);
+  assert.equal(h.button('Guardar Ajuste').disabled, false);
+});
+
+test('admite producto_id y usa motivo inicial cuando no se modifica', async (t) => {
+  t.mock.method(h.http, 'post', async () => ({ data: { producto_id: 9, existencia: 12 } }));
+  await mount({ producto: { producto_id: 9, nombre: 'Sin id alias', existencia: 5 } });
+  await h.change('input[type="number"]', '12');
+  await h.click('Guardar Ajuste');
+  assert.deepEqual(h.http.post.mock.calls[0].arguments, [
+    '/inventario/9/ajuste?empresa_id=1', { existencia: 12, motivo: 'Ajuste manual de conteo físico' },
+  ]);
+  assert.deepEqual(saved, [{ producto_id: 9, existencia: 12 }]);
+});
+
+test('error backend mantiene modal y datos editados; reintentar guarda con éxito', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(h.http, 'post', async () => { throw { response: { data: { message: 'No tiene permiso para ajustar' } } }; });
+  await mount();
+  await h.change('input[type="number"]', '8');
+  await h.click('Guardar Ajuste');
+  assert.match(h.query('[role="alert"]').textContent, /No tiene permiso para ajustar/);
+  assert.equal(h.query('input[type="number"]').value, '8');
+  assert.equal(h.button('Guardar Ajuste').disabled, false);
+  assert.equal(hidden, 0);
+  assert.deepEqual(saved, []);
+  t.mock.method(h.http, 'post', async () => ({ data: { ...producto, existencia: 8 } }));
+  await h.click('Guardar Ajuste');
+  assert.equal(document.querySelector('[role="alert"]'), null);
+  assert.equal(saved[0].existencia, 8);
+  assert.equal(hidden, 1);
+});
+
+test('reabrir con otro producto reinicia cantidad, motivo y errores', async () => {
+  await mount();
+  await h.change('select', 'Devolución de cliente');
+  await h.change('input[type="number"]', '-2');
+  await h.click('Guardar Ajuste');
+  await mount({ show: false });
+  await mount({ producto: { id: 88, nombre: 'Nuevo producto', existencia: 21 } });
+  assert.equal(h.query('input[type="number"]').value, '21');
+  assert.equal(h.query('select').value, 'Ajuste manual de conteo físico');
+  assert.equal(document.querySelector('[role="alert"]'), null);
+  assert.match(h.text(), /Nuevo producto/);
+});
+
+test('cancelar notifica cierre sin mutación ni actualización de existencias', async () => {
+  await mount();
+  await h.change('input[type="number"]', '100');
+  await h.click('Cancelar');
+  assert.equal(hidden, 1);
+  assert.deepEqual(saved, []);
+  assert.equal(h.http.post.mock.callCount(), 0);
+});

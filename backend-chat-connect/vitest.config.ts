@@ -9,5 +9,19 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json-summary', 'html'],
+      include: ['src/**/*.ts'],
+      // Exclude declarative wiring/data only; keep controllers, guards, repositories,
+      // helpers and database/seed logic, including files never imported by tests.
+      exclude: [
+        'src/**/*.spec.ts',
+        'src/**/*.e2e-spec.ts',
+        'src/**/dto/**',
+        'src/**/models/**',
+        'src/**/*.module.ts',
+      ],
+    },
   },
 });

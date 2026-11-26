@@ -18,6 +18,11 @@ dist-ssr
 *.tsbuildinfo
 scratch/
 
+# Test reports (visual reference images in e2e/baselines remain versionable)
+coverage/
+playwright-report/
+test-results/
+
 
 # Editor directories and files
 .vscode/*
