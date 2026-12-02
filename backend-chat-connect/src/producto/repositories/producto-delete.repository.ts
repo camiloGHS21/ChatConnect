@@ -292,6 +292,23 @@ export class ProductoDeleteRepository {
       }
 
       await queryRunner.query(sql);
+      // IDs del canal de Meta desde el entorno, nunca escritos en el seed (SEC-03).
+      const leerEnv = (nombre: string) => process.env[nombre]?.trim() || null;
+      await queryRunner.query(
+        `UPDATE public.canal SET
+           phone_number = COALESCE($1, phone_number),
+           phone_number_id = COALESCE($2, phone_number_id),
+           waba_id = COALESCE(waba_id, $3),
+           catalog_id = COALESCE(catalog_id, $4),
+           updated_at = now()
+         WHERE id_canal = 1;`,
+        [
+          leerEnv('META_PHONE_NUMBER'),
+          leerEnv('META_PHONE_NUMBER_ID'),
+          leerEnv('META_WABA_ID'),
+          leerEnv('META_CATALOG_ID'),
+        ],
+      );
       await queryRunner.commitTransaction();
 
       const prods = await this.dataSource.query(

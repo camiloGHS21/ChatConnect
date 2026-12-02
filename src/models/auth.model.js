@@ -34,10 +34,9 @@
  */
 
 /**
- * Credenciales por defecto prellenadas en el formulario de login
- * para facilitar pruebas de desarrollo rápido.
+ * Valores iniciales del formulario de login: vacíos, sin credenciales escritas en el código.
  */
 export const DEFAULT_CREDENTIALS = {
-  email: 'test@techzaa.in',
-  password: 'password',
+  email: '',
+  password: '',
 };

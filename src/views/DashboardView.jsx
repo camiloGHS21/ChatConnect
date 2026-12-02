@@ -42,7 +42,7 @@ const DashboardView = () => {
               <h4 className="fw-bold text-primary mb-2">
                 <Badge bg="info">{sessionUser.rol || 'Administrador'}</Badge>
               </h4>
-              <p className="text-muted small mb-0">{sessionUser.email || 'test@techzaa.in'}</p>
+              <p className="text-muted small mb-0">{sessionUser.email || ''}</p>
             </CardBody>
           </Card>
         </Col>

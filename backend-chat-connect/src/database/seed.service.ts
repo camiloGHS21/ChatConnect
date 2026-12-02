@@ -71,7 +71,7 @@ export class SeedService implements OnApplicationBootstrap {
         const nuevaEmpresa = this.empresaRepo.create({
           nombre_comercial: 'Ferretería y Depósito El Constructor S.A.S.',
           razon_social: 'Ferretería y Depósito El Constructor S.A.S.',
-          whatsapp: '+573024610721',
+          whatsapp: '+573000000000',
           estado: 'activo',
         });
         empresa = await this.empresaRepo.save(nuevaEmpresa);

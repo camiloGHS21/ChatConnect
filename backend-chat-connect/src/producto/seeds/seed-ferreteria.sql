@@ -14,7 +14,7 @@ INSERT INTO public.empresa (
     'Ferretería y Depósito El Constructor S.A.S.',
     '900999999-9',
     '+576063000000',
-    '+573024610721',
+    '+573000000000',
     'contacto@elconstructor.example',
     'Dirección de demostración',
     'Colombia',
@@ -41,21 +41,20 @@ ON CONFLICT (id_empresa) DO UPDATE SET
     updated_at = now();
 
 -- 2. CANAL META / WHATSAPP
+-- Los IDs reales de Meta no van en este archivo: el repositorio los toma de
+-- META_PHONE_NUMBER, META_PHONE_NUMBER_ID, META_WABA_ID y META_CATALOG_ID
+-- después de ejecutar este script. Si el canal ya existe, se conservan sus IDs.
 INSERT INTO public.canal (
     id_canal, empresa_id, tipo, proveedor, phone_number, phone_number_id,
     waba_id, business_account_id, app_id, estado, configuracion
 ) VALUES (
-    1, 1, 'whatsapp', 'meta', '+573024610721', '1305340429332213',
+    1, 1, 'whatsapp', 'meta', NULL, 'demo-sin-configurar',
     NULL, NULL, NULL, 'activo', '{"seed":true}'::jsonb
 )
 ON CONFLICT (id_canal) DO UPDATE SET
     empresa_id = EXCLUDED.empresa_id,
     tipo = EXCLUDED.tipo,
     proveedor = EXCLUDED.proveedor,
-    phone_number = EXCLUDED.phone_number,
-    phone_number_id = EXCLUDED.phone_number_id,
-    waba_id = COALESCE(public.canal.waba_id, EXCLUDED.waba_id, '2153627058835618'),
-    catalog_id = COALESCE(public.canal.catalog_id, '912267985057130'),
     estado = EXCLUDED.estado,
     configuracion = EXCLUDED.configuracion,
     updated_at = now();

@@ -263,6 +263,23 @@ describe('ProductoDeleteRepository', () => {
       });
     });
 
+    it('toma los IDs del canal de Meta del entorno y no del SQL (SEC-03)', async () => {
+      vi.stubEnv('META_PHONE_NUMBER', '+570000000000');
+      vi.stubEnv('META_PHONE_NUMBER_ID', 'phone-env');
+      vi.stubEnv('META_WABA_ID', '');
+      vi.stubEnv('META_CATALOG_ID', 'cat-env');
+      vi.mocked(existsSync).mockReturnValue(true);
+      vi.mocked(readFileSync).mockReturnValue('INSERT INTO public.canal ...;');
+      queryRunnerQuery.mockResolvedValue(undefined);
+      query.mockResolvedValue([]);
+      sincronizarLote.mockResolvedValue({ exitosos: 0, fallidos: 0, total: 0 });
+
+      await repo.seedFerreteria(empresaId);
+
+      const update = queryRunnerQuery.mock.calls.find(([sql]) => /UPDATE public\.canal/.test(sql));
+      expect(update?.[1]).toEqual(['+570000000000', 'phone-env', null, 'cat-env']);
+    });
+
     it('hace rollback y lanza InternalServerErrorException si el SQL falla', async () => {
       vi.mocked(existsSync).mockReturnValue(true);
       vi.mocked(readFileSync).mockReturnValue('SQL inválido');
