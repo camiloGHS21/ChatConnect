@@ -1,0 +1,376 @@
+
+Running 54 tests using 2 workers
+
+  ✓   1 [desktop] › e2e/functional.spec.js:29:1 › una ruta protegida sin sesión redirige al login sin consultar pedidos (3.3s)
+  ✓   2 [desktop] › e2e/chat-layout.spec.js:6:1 › @known-issue el compositor y los mensajes del chat no deben quedar recortados (3.3s)
+  ✓   3 [desktop] › e2e/functional.spec.js:38:1 › correo inválido y contraseña vacía muestran validaciones sin POST de login (2.9s)
+  ✓   5 [desktop] › e2e/functional.spec.js:67:1 › credenciales rechazadas muestran el mensaje y permiten reintentar sin sesión (2.3s)
+  ✓   4 [desktop] › e2e/functional.spec.js:49:1 › login exitoso envía credenciales, persiste sesión y conserva acceso al recargar (5.3s)
+  ✓   6 [desktop] › e2e/functional.spec.js:91:3 › búsqueda de catálogo filtra, muestra vacío y restaura filas sin volver al API (2.3s)
+  ✓   7 [desktop] › e2e/functional.spec.js:91:3 › búsqueda de clientes filtra, muestra vacío y restaura filas sin volver al API (2.3s)
+  ✓   8 [desktop] › e2e/functional.spec.js:91:3 › búsqueda de inventario filtra, muestra vacío y restaura filas sin volver al API (3.2s)
+  ✓   9 [desktop] › e2e/functional.spec.js:91:3 › búsqueda de pedidos filtra, muestra vacío y restaura filas sin volver al API (3.5s)
+  ✓  10 [desktop] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias (2.6s)
+  ✓  11 [desktop] › e2e/functional.spec.js:129:1 › retenciones permite buscar, muestra vacío y restaura el catálogo (2.3s)
+  ✓  12 [desktop] › e2e/functional.spec.js:144:1 › alternar retención confirma PATCH y cambia estado visible en ambos sentidos (2.8s)
+  ✓  13 [desktop] › e2e/functional.spec.js:158:1 › retención rechazada conserva estado y permite reintentar tras el error (2.6s)
+  ✓  15 [desktop] › e2e/functional.spec.js:192:1 › empresa rechazada conserva edición y sesión anterior sin confirmar éxito (2.3s)
+  ✓  14 [desktop] › e2e/functional.spec.js:175:1 › guardar empresa envía datos editados y actualiza formulario y sesión (2.3s)
+  ✓  16 [desktop] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros (3.0s)
+  ✓  17 [desktop] › e2e/product-wizard.spec.js:12:1 › producto de bajo precio conserva retención al cambiar precios y navegar por pasos (3.8s)
+  ✓  18 [desktop] › e2e/product-wizard.spec.js:32:1 › ReteIVA informa base IVA, mantiene tarifa de catálogo y enlaza la configuración (2.1s)
+  ✓  19 [tablet] › e2e/chat-layout.spec.js:6:1 › @known-issue el compositor y los mensajes del chat no deben quedar recortados (2.0s)
+  ✓  20 [tablet] › e2e/functional.spec.js:29:1 › una ruta protegida sin sesión redirige al login sin consultar pedidos (1.8s)
+  ✓  21 [tablet] › e2e/functional.spec.js:38:1 › correo inválido y contraseña vacía muestran validaciones sin POST de login (1.9s)
+  ✓  23 [tablet] › e2e/functional.spec.js:67:1 › credenciales rechazadas muestran el mensaje y permiten reintentar sin sesión (2.3s)
+  ✓  22 [tablet] › e2e/functional.spec.js:49:1 › login exitoso envía credenciales, persiste sesión y conserva acceso al recargar (3.9s)
+  ✓  24 [tablet] › e2e/functional.spec.js:91:3 › búsqueda de catálogo filtra, muestra vacío y restaura filas sin volver al API (2.2s)
+  ✓  25 [tablet] › e2e/functional.spec.js:91:3 › búsqueda de clientes filtra, muestra vacío y restaura filas sin volver al API (2.5s)
+  ✓  26 [tablet] › e2e/functional.spec.js:91:3 › búsqueda de inventario filtra, muestra vacío y restaura filas sin volver al API (2.6s)
+  ✓  27 [tablet] › e2e/functional.spec.js:91:3 › búsqueda de pedidos filtra, muestra vacío y restaura filas sin volver al API (2.3s)
+  ✓  28 [tablet] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias (2.3s)
+  ✓  29 [tablet] › e2e/functional.spec.js:129:1 › retenciones permite buscar, muestra vacío y restaura el catálogo (1.9s)
+  ✓  30 [tablet] › e2e/functional.spec.js:144:1 › alternar retención confirma PATCH y cambia estado visible en ambos sentidos (2.0s)
+  ✓  31 [tablet] › e2e/functional.spec.js:158:1 › retención rechazada conserva estado y permite reintentar tras el error (2.0s)
+  ✓  32 [tablet] › e2e/functional.spec.js:175:1 › guardar empresa envía datos editados y actualiza formulario y sesión (1.8s)
+  ✓  33 [tablet] › e2e/functional.spec.js:192:1 › empresa rechazada conserva edición y sesión anterior sin confirmar éxito (1.9s)
+  ✓  34 [tablet] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros (2.1s)
+  ✓  35 [tablet] › e2e/product-wizard.spec.js:12:1 › producto de bajo precio conserva retención al cambiar precios y navegar por pasos (3.9s)
+  ✓  36 [tablet] › e2e/product-wizard.spec.js:32:1 › ReteIVA informa base IVA, mantiene tarifa de catálogo y enlaza la configuración (2.1s)
+  ✓  38 [mobile] › e2e/functional.spec.js:29:1 › una ruta protegida sin sesión redirige al login sin consultar pedidos (2.0s)
+  ✘  37 [mobile] › e2e/chat-layout.spec.js:6:1 › @known-issue el compositor y los mensajes del chat no deben quedar recortados (2.1s)
+  ✓  39 [mobile] › e2e/functional.spec.js:38:1 › correo inválido y contraseña vacía muestran validaciones sin POST de login (1.5s)
+  ✓  40 [mobile] › e2e/functional.spec.js:49:1 › login exitoso envía credenciales, persiste sesión y conserva acceso al recargar (3.2s)
+  ✓  41 [mobile] › e2e/functional.spec.js:67:1 › credenciales rechazadas muestran el mensaje y permiten reintentar sin sesión (1.8s)
+  ✓  42 [mobile] › e2e/functional.spec.js:91:3 › búsqueda de catálogo filtra, muestra vacío y restaura filas sin volver al API (2.7s)
+  ✓  43 [mobile] › e2e/functional.spec.js:91:3 › búsqueda de clientes filtra, muestra vacío y restaura filas sin volver al API (2.8s)
+  ✓  44 [mobile] › e2e/functional.spec.js:91:3 › búsqueda de inventario filtra, muestra vacío y restaura filas sin volver al API (2.0s)
+  ✓  45 [mobile] › e2e/functional.spec.js:91:3 › búsqueda de pedidos filtra, muestra vacío y restaura filas sin volver al API (2.1s)
+  ✓  47 [mobile] › e2e/functional.spec.js:129:1 › retenciones permite buscar, muestra vacío y restaura el catálogo (1.9s)
+  ✓  48 [mobile] › e2e/functional.spec.js:144:1 › alternar retención confirma PATCH y cambia estado visible en ambos sentidos (1.6s)
+  ✓  49 [mobile] › e2e/functional.spec.js:158:1 › retención rechazada conserva estado y permite reintentar tras el error (2.2s)
+  ✓  50 [mobile] › e2e/functional.spec.js:175:1 › guardar empresa envía datos editados y actualiza formulario y sesión (1.3s)
+  ✓  51 [mobile] › e2e/functional.spec.js:192:1 › empresa rechazada conserva edición y sesión anterior sin confirmar éxito (1.2s)
+  ✘  46 [mobile] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias (31.0s)
+  ✓  53 [mobile] › e2e/product-wizard.spec.js:12:1 › producto de bajo precio conserva retención al cambiar precios y navegar por pasos (3.0s)
+  ✓  54 [mobile] › e2e/product-wizard.spec.js:32:1 › ReteIVA informa base IVA, mantiene tarifa de catálogo y enlaza la configuración (2.1s)
+  ✘  52 [mobile] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros (31.0s)
+
+
+  1) [mobile] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Browser logs:
+
+    <launching> <home>/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/0m/jz0th3td54b_4w1d9pft6czr0000gn/T/playwright_chromiumdev_profile-ISbaRf --remote-debugging-pipe --no-startup-window
+    <launched> pid=84021
+    [pid=84021][err] [1126/141247.023582:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141247.085022:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141247.110687:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84021][err] [1126/141247.112480:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84021][err] [1126/141248.540162:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84021][err] [1126/141248.649390:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141248.649598:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141249.123956:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141249.204634:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141249.287594:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84021][err] [1126/141249.297648:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84021][err] [1126/141250.244195:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84021][err] [1126/141250.314171:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141250.314383:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141250.838324:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141250.889845:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84021][err] [1126/141250.892070:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84021][err] [1126/141251.852230:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84021][err] [1126/141251.884580:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141251.884765:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141252.329034:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141252.404077:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141252.453358:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84021][err] [1126/141252.455900:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84021][err] [1126/141253.864126:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84021][err] [1126/141253.968222:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141253.968439:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141255.072533:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141255.153408:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141255.196725:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84021][err] [1126/141255.227226:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84021][err] [1126/141256.371746:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84021][err] [1126/141256.467992:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141256.468414:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141257.068860:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141257.195126:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84021][err] [1126/141257.282187:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84021][err] [1126/141257.291515:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84021][err] [1126/141258.346431:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84021][err] [1126/141258.437662:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141258.437864:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141258.491447:INFO:CONSOLE:533] "Error al cargar inventario desde PostgreSQL: AxiosError: Request failed with status code 500", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021][err] [1126/141258.494555:INFO:CONSOLE:533] "Error al cargar inventario desde PostgreSQL: AxiosError: Request failed with status code 500", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84021] <gracefully close start>
+    Call log:
+      - waiting for getByTitle('Recargar datos de la BD', { exact: true })
+        - locator resolved to <button type="button" title="Recargar datos de la BD" class="d-flex align-items-center gap-1 btn btn-outline-secondary btn-sm">…</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div class="container-xxl">…</div> intercepts pointer events
+      - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not stable
+        - retrying click action
+          - waiting 100ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="container-xxl">…</div> intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+        13 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="container-xxl">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      121 |   const before = requests(app, 'GET', '/inventario').length;
+      122 |   app.overrides.delete('GET /inventario');
+    > 123 |   await reload.click();
+          |                ^
+      124 |   await expect(page.getByTitle('Ajustar existencias físicas').first()).toBeVisible();
+      125 |   await expect(page.getByRole('alert')).toHaveCount(0);
+      126 |   expect(requests(app, 'GET', '/inventario')).toHaveLength(before + 1);
+        at <repo>/e2e/functional.spec.js:123:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/browser/functional-inventario-info-a6ed7-ar-recupera-las-existencias-mobile/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/browser/functional-inventario-info-a6ed7-ar-recupera-las-existencias-mobile/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/browser/functional-inventario-info-a6ed7-ar-recupera-las-existencias-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/browser/functional-inventario-info-a6ed7-ar-recupera-las-existencias-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Browser logs:
+
+    <launching> <home>/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/0m/jz0th3td54b_4w1d9pft6czr0000gn/T/playwright_chromiumdev_profile-RnkIip --remote-debugging-pipe --no-startup-window
+    <launched> pid=84022
+    [pid=84022][err] [1126/141247.023664:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141247.079824:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141247.106553:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141247.110381:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141248.662932:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141248.738697:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141248.739192:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141249.005254:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141249.071840:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141249.126524:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141249.129463:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141250.093001:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141250.165594:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141250.165831:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141250.563958:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141250.633979:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141250.733134:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141250.743808:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141251.720808:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141251.797498:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141251.797729:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141252.419819:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141252.498710:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141252.576609:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141252.580163:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141254.241229:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141254.376595:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141254.377059:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141255.204784:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141255.302344:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141255.336104:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141255.338906:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141256.549821:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141256.632589:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141256.633013:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141257.270602:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141257.365332:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141257.419806:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141257.429240:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141258.694971:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141258.782944:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141258.783508:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141259.213354:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141259.267243:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141259.302622:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141259.307747:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141259.989220:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141300.055017:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141300.055390:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141300.868299:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141300.936546:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141300.978148:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141300.981273:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141301.663517:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141301.747774:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141301.748890:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141303.068762:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141303.133229:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141303.165375:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141303.169454:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141303.858170:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141303.926548:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141303.926772:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141304.412649:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141304.460491:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141304.493765:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141304.517828:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141305.136978:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141305.197159:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141305.197425:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141305.608342:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141305.663939:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=84022][err] [1126/141305.698996:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=84022][err] [1126/141305.716828:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=84022][err] [1126/141306.377456:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=026c8996 (14336)
+    [pid=84022][err] [1126/141306.455278:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022][err] [1126/141306.455506:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=84022] <gracefully close start>
+    Call log:
+      - waiting for getByRole('button', { name: 'Nuevo Cliente', exact: true })
+        - locator resolved to <button type="button" class="d-flex align-items-center gap-1 btn btn-success btn-sm">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <input value="" type="text" class="form-control-sm form-control" placeholder="Buscar por nombre, WhatsApp, ciudad o coordenadas..."/> from <div class="search-bar">…</div> subtree intercepts pointer events
+        - retrying click action
+        - waiting 20ms
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+      2 × retrying click action
+          - waiting 100ms
+          - waiting for element to be visible, enabled and stable
+          - element is not stable
+      13 × retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex align-items-center gap-2">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-transparent border-bottom card-header">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-transparent border-bottom card-header">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-transparent border-bottom card-header">…</div> intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div class="d-flex align-items-center gap-2">…</div> intercepts pointer events
+      2 × retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-transparent border-bottom card-header">…</div> intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      208 | test('cliente nuevo valida nombre y WhatsApp en el modal sin crear registros', async ({ page, app }) => {
+      209 |   await openAuthenticated(page, app, '/clientes');
+    > 210 |   await page.getByRole('button', { name: 'Nuevo Cliente', exact: true }).click();
+          |                                                                          ^
+      211 |   const dialog = page.getByRole('dialog');
+      212 |   await expect(dialog).toBeVisible();
+      213 |   await dialog.getByRole('button', { name: 'Guardar Cliente', exact: true }).click();
+        at <repo>/e2e/functional.spec.js:210:74
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/browser/functional-cliente-nuevo-v-8e1f9-l-modal-sin-crear-registros-mobile/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/browser/functional-cliente-nuevo-v-8e1f9-l-modal-sin-crear-registros-mobile/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/browser/functional-cliente-nuevo-v-8e1f9-l-modal-sin-crear-registros-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/browser/functional-cliente-nuevo-v-8e1f9-l-modal-sin-crear-registros-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [mobile] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias 
+    [mobile] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros 
+  52 passed (1.8m)
+exit=1

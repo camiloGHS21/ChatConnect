@@ -10,6 +10,9 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] })
   ],
   resolve: {
+    // node_modules es un enlace a node_modules.nosync (excluido de iCloud).
+    // Sin esto Vite sigue el enlace y trata las dependencias como código propio.
+    preserveSymlinks: true,
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },

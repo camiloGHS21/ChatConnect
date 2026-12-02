@@ -1,0 +1,120 @@
+
+Running 51 tests using 2 workers
+
+  ✓   2 [desktop] › e2e/visual.spec.js:24:3 › @visual login: pantalla cargada y composición responsive (6.4s)
+  ✓   1 [desktop] › e2e/visual.spec.js:24:3 › @visual dashboard: pantalla cargada y composición responsive (7.0s)
+  ✓   3 [desktop] › e2e/visual.spec.js:24:3 › @visual clientes: pantalla cargada y composición responsive (2.4s)
+  ✓   4 [desktop] › e2e/visual.spec.js:24:3 › @visual catalogo: pantalla cargada y composición responsive (2.7s)
+  ✓   5 [desktop] › e2e/visual.spec.js:24:3 › @visual crear-producto: pantalla cargada y composición responsive (2.9s)
+  ✓   6 [desktop] › e2e/visual.spec.js:24:3 › @visual inventario: pantalla cargada y composición responsive (2.6s)
+  ✓   7 [desktop] › e2e/visual.spec.js:24:3 › @visual pedidos: pantalla cargada y composición responsive (2.5s)
+  ✓   8 [desktop] › e2e/visual.spec.js:24:3 › @visual chat: pantalla cargada y composición responsive (2.6s)
+  ✓   9 [desktop] › e2e/visual.spec.js:24:3 › @visual empresa: pantalla cargada y composición responsive (2.3s)
+  ✓  10 [desktop] › e2e/visual.spec.js:24:3 › @visual consecutivos: pantalla cargada y composición responsive (2.1s)
+  ✓  11 [desktop] › e2e/visual.spec.js:24:3 › @visual categorias: pantalla cargada y composición responsive (2.2s)
+  ✓  12 [desktop] › e2e/visual.spec.js:24:3 › @visual marcas: pantalla cargada y composición responsive (2.2s)
+  ✓  13 [desktop] › e2e/visual.spec.js:24:3 › @visual listas-precios: pantalla cargada y composición responsive (2.6s)
+  ✓  14 [desktop] › e2e/visual.spec.js:24:3 › @visual impuestos: pantalla cargada y composición responsive (2.9s)
+  ✓  15 [desktop] › e2e/visual.spec.js:24:3 › @visual retenciones: pantalla cargada y composición responsive (3.1s)
+  ✓  16 [desktop] › e2e/visual.spec.js:24:3 › @visual ciudades: pantalla cargada y composición responsive (2.8s)
+  ✓  17 [desktop] › e2e/visual.spec.js:24:3 › @visual limpieza: pantalla cargada y composición responsive (1.6s)
+  ✓  18 [tablet] › e2e/visual.spec.js:24:3 › @visual login: pantalla cargada y composición responsive (1.5s)
+  ✓  19 [tablet] › e2e/visual.spec.js:24:3 › @visual dashboard: pantalla cargada y composición responsive (2.6s)
+  ✓  20 [tablet] › e2e/visual.spec.js:24:3 › @visual clientes: pantalla cargada y composición responsive (1.9s)
+  ✓  21 [tablet] › e2e/visual.spec.js:24:3 › @visual catalogo: pantalla cargada y composición responsive (1.9s)
+  ✓  22 [tablet] › e2e/visual.spec.js:24:3 › @visual crear-producto: pantalla cargada y composición responsive (2.0s)
+  ✓  23 [tablet] › e2e/visual.spec.js:24:3 › @visual inventario: pantalla cargada y composición responsive (2.0s)
+  ✓  24 [tablet] › e2e/visual.spec.js:24:3 › @visual pedidos: pantalla cargada y composición responsive (1.9s)
+  ✓  25 [tablet] › e2e/visual.spec.js:24:3 › @visual chat: pantalla cargada y composición responsive (1.8s)
+  ✓  26 [tablet] › e2e/visual.spec.js:24:3 › @visual empresa: pantalla cargada y composición responsive (1.8s)
+  ✓  27 [tablet] › e2e/visual.spec.js:24:3 › @visual consecutivos: pantalla cargada y composición responsive (2.3s)
+  ✓  28 [tablet] › e2e/visual.spec.js:24:3 › @visual categorias: pantalla cargada y composición responsive (2.3s)
+  ✓  29 [tablet] › e2e/visual.spec.js:24:3 › @visual marcas: pantalla cargada y composición responsive (1.9s)
+  ✓  30 [tablet] › e2e/visual.spec.js:24:3 › @visual listas-precios: pantalla cargada y composición responsive (1.8s)
+  ✓  31 [tablet] › e2e/visual.spec.js:24:3 › @visual impuestos: pantalla cargada y composición responsive (1.9s)
+  ✓  32 [tablet] › e2e/visual.spec.js:24:3 › @visual retenciones: pantalla cargada y composición responsive (1.9s)
+  ✓  33 [tablet] › e2e/visual.spec.js:24:3 › @visual ciudades: pantalla cargada y composición responsive (2.1s)
+  ✓  34 [tablet] › e2e/visual.spec.js:24:3 › @visual limpieza: pantalla cargada y composición responsive (2.0s)
+  ✓  35 [mobile] › e2e/visual.spec.js:24:3 › @visual login: pantalla cargada y composición responsive (1.7s)
+  ✓  37 [mobile] › e2e/visual.spec.js:24:3 › @visual clientes: pantalla cargada y composición responsive (1.4s)
+  ✘  36 [mobile] › e2e/visual.spec.js:24:3 › @visual dashboard: pantalla cargada y composición responsive (3.3s)
+  ✓  38 [mobile] › e2e/visual.spec.js:24:3 › @visual catalogo: pantalla cargada y composición responsive (1.4s)
+  ✓  39 [mobile] › e2e/visual.spec.js:24:3 › @visual crear-producto: pantalla cargada y composición responsive (2.6s)
+  ✓  40 [mobile] › e2e/visual.spec.js:24:3 › @visual inventario: pantalla cargada y composición responsive (2.3s)
+  ✓  42 [mobile] › e2e/visual.spec.js:24:3 › @visual chat: pantalla cargada y composición responsive (2.4s)
+  ✓  41 [mobile] › e2e/visual.spec.js:24:3 › @visual pedidos: pantalla cargada y composición responsive (2.8s)
+  ✓  43 [mobile] › e2e/visual.spec.js:24:3 › @visual empresa: pantalla cargada y composición responsive (1.8s)
+  ✓  44 [mobile] › e2e/visual.spec.js:24:3 › @visual consecutivos: pantalla cargada y composición responsive (1.7s)
+  ✓  45 [mobile] › e2e/visual.spec.js:24:3 › @visual categorias: pantalla cargada y composición responsive (1.7s)
+  ✓  46 [mobile] › e2e/visual.spec.js:24:3 › @visual marcas: pantalla cargada y composición responsive (1.8s)
+  ✓  47 [mobile] › e2e/visual.spec.js:24:3 › @visual listas-precios: pantalla cargada y composición responsive (1.8s)
+  ✓  48 [mobile] › e2e/visual.spec.js:24:3 › @visual impuestos: pantalla cargada y composición responsive (1.8s)
+  ✓  50 [mobile] › e2e/visual.spec.js:24:3 › @visual ciudades: pantalla cargada y composición responsive (1.9s)
+  ✓  49 [mobile] › e2e/visual.spec.js:24:3 › @visual retenciones: pantalla cargada y composición responsive (2.0s)
+  ✓  51 [mobile] › e2e/visual.spec.js:24:3 › @visual limpieza: pantalla cargada y composición responsive (1.4s)
+
+
+  1) [mobile] › e2e/visual.spec.js:24:3 › @visual dashboard: pantalla cargada y composición responsive 
+
+    Error: expect(page).toHaveScreenshot(expected) failed
+
+      Expected an image 390px by 2739px, received 390px by 2841px. 77970 pixels (ratio 0.08 of all image pixels) are different.
+
+      Snapshot: dashboard.png
+
+    Call log:
+      - Expect "toHaveScreenshot(dashboard.png)" with timeout 8000ms
+        - verifying given screenshot expectation
+      - taking page screenshot
+        - disabled all CSS animations
+      - waiting for fonts to load...
+      - fonts loaded
+      - Expected an image 390px by 2739px, received 390px by 2789px. 73032 pixels (ratio 0.07 of all image pixels) are different.
+      - waiting 100ms before taking screenshot
+      - taking page screenshot
+        - disabled all CSS animations
+      - waiting for fonts to load...
+      - fonts loaded
+      - Expected an image 390px by 2789px, received 390px by 2841px. 74015 pixels (ratio 0.07 of all image pixels) are different.
+      - waiting 250ms before taking screenshot
+      - taking page screenshot
+        - disabled all CSS animations
+      - waiting for fonts to load...
+      - fonts loaded
+      - captured a stable screenshot
+      - Expected an image 390px by 2739px, received 390px by 2841px. 77970 pixels (ratio 0.08 of all image pixels) are different.
+
+
+      47 |     });
+      48 |     await testInfo.attach('layout-responsive.json', { body: JSON.stringify(layout, null, 2), contentType: 'application/json' });
+    > 49 |     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
+         |                        ^
+      50 |     expect.soft(layout.overflow, `Desbordamiento horizontal global: ${JSON.stringify(layout.offenders)}`).toBeLessThanOrEqual(2);
+      51 |   });
+      52 | }
+        at <repo>/e2e/visual.spec.js:49:24
+
+    attachment #2: dashboard (image/png) ───────────────────────────────────────────────────────────
+    Expected: e2e/baselines/darwin/mobile/dashboard.png
+    Received: test-results/browser/visual--visual-dashboard-p-dd5fb-da-y-composición-responsive-mobile/dashboard-actual.png
+    Diff:     test-results/browser/visual--visual-dashboard-p-dd5fb-da-y-composición-responsive-mobile/dashboard-diff.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/browser/visual--visual-dashboard-p-dd5fb-da-y-composición-responsive-mobile/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/browser/visual--visual-dashboard-p-dd5fb-da-y-composición-responsive-mobile/error-context.md
+
+    attachment #6: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/browser/visual--visual-dashboard-p-dd5fb-da-y-composición-responsive-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/browser/visual--visual-dashboard-p-dd5fb-da-y-composición-responsive-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [mobile] › e2e/visual.spec.js:24:3 › @visual dashboard: pantalla cargada y composición responsive 
+  50 passed (1.1m)
+exit=1

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de Usuario — ChatConnect</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<section class="portada">
+  <div class="inst"><strong>Integraciones y Desarrollo Tecnológicos S.A.S.</strong> · ChatConnect CRM</div>
+  <div class="inst">Ingeniería de Sistemas y Computación · Práctica empresarial · Fase 5</div>
+
+  <h1>Manual de Usuario<br>ChatConnect</h1>
+  <p class="sub">Guía del panel web para administradores de empresa y asesores comerciales. Cubre clientes, catálogo, inventario, pedidos, chat de WhatsApp y configuración.</p>
+  <table class="ficha">
+    <tr><td>Documento</td><td>Manual de Usuario del CRM ChatConnect</td></tr>
+    <tr><td>Versión</td><td>1.0 — 26 de noviembre de 2026</td></tr>
+    <tr><td>Dirigido a</td><td>Administradores de empresa (tenant) y asesores humanos</td></tr>
+    <tr><td>Elaborado por</td><td>Camilo Grajales Holguin (código 39070)</td></tr>
+    <tr><td>Profesor asesor</td><td>Julián David Buitrago Orozco</td></tr>
+    <tr><td>Responsable en la entidad</td><td>Aldemar Zuluaga Ossa — Representante Legal</td></tr>
+  </table>
+  <div class="pie">Las capturas usan datos inventados del ambiente de pruebas («Cliente Alfa QA», «Martillo QA»). Ninguno corresponde a un cliente real.</div>
+</section>
+
+<section class="indice">
+  <h2>Contenido</h2>
+  <ol>
+    <li><a href="#u1">Conozca ChatConnect</a></li>
+    <li><a href="#u2">Ingreso y navegación</a></li>
+    <li><a href="#u3">Panel de control</a></li>
+    <li><a href="#u4">Clientes</a></li>
+    <li><a href="#u5">Catálogo de productos</a></li>
+    <li><a href="#u6">Crear y editar productos</a></li>
+    <li><a href="#u7">Inventario</a></li>
+    <li><a href="#u8">Pedidos</a></li>
+    <li><a href="#u9">Consola de WhatsApp</a></li>
+    <li><a href="#u10">Configuración</a></li>
+    <li><a href="#u11">Así compra el cliente por WhatsApp</a></li>
+    <li><a href="#u12">Preguntas frecuentes y mensajes del sistema</a></li>
+  </ol>
+</section>
+
+<!-- 1 -->
+<h1 class="cap" id="u1">1. Conozca ChatConnect</h1>
+<p>ChatConnect atiende a sus clientes por WhatsApp a cualquier hora. Un asistente con inteligencia artificial responde preguntas, muestra productos, consulta precios y existencias, arma el carrito y deja registrado el pedido. Desde el panel web (CRM) usted puede ver qué clientes escriben, qué piden, cuánto inventario queda y cómo va cada pedido. Y cuando alguien necesite atención personal, toma el control de la conversación.</p>
+<h2>1.1 Perfiles</h2>
+<p class="tabla-caption"><strong>Tabla 1</strong><br><em>Perfiles de usuario y funciones</em></p>
+<table class="t">
+<tr><th style="width:28%">Perfil</th><th>Qué hace en ChatConnect</th></tr>
+<tr><td>Administrador de empresa</td><td>Configura la empresa, los impuestos, los consecutivos y los catálogos. Crea productos, ajusta inventario y maneja pedidos y clientes.</td></tr>
+<tr><td>Asesor humano</td><td>Sigue las conversaciones, toma el control del chat (modo Asesor), responde a los clientes, envía productos y actualiza el estado de los pedidos.</td></tr>
+<tr><td>Cliente final</td><td>No entra al panel: compra conversando por WhatsApp (ver capítulo 11).</td></tr>
+</table>
+<h2>1.2 Requisitos</h2>
+<ul>
+  <li>Un navegador actualizado: Chrome, Edge, Firefox o Safari. El panel se acomoda a computador, tableta y celular.</li>
+  <li>El usuario y la contraseña que le dio el administrador de la plataforma.</li>
+  <li>Conexión a Internet.</li>
+</ul>
+
+<!-- 2 -->
+<h1 class="cap" id="u2">2. Ingreso y navegación</h1>
+<h2>2.1 Iniciar sesión</h2>
+<figure><img src="img/optimizado/login.jpg" alt="Pantalla de inicio de sesión"><figcaption>Figura 1. Pantalla «Iniciar Sesión».</figcaption></figure>
+<ol class="pasos">
+  <li>Abra la dirección de ChatConnect que le pasó su empresa.</li>
+  <li>Escriba su <strong>Correo Electrónico</strong> y su <strong>Contraseña</strong>. El ícono del ojo muestra u oculta la contraseña.</li>
+  <li>Pulse <span class="btn">Iniciar Sesión</span>. Mientras valida, el botón muestra «Iniciando sesión…».</li>
+  <li>Si todo está bien, aparece «¡Bienvenido de nuevo, …!» y entra al Panel de Control.</li>
+</ol>
+<div class="nota"><p>Por seguridad, después de 5 intentos fallidos en un minuto el sistema bloquea el ingreso por un rato. Espere un minuto y vuelva a probar. Si se le olvidó la contraseña, pídale al administrador de la plataforma que la restablezca.</p></div>
+
+<h2>2.2 Partes de la pantalla</h2>
+<ul>
+  <li><strong>Menú lateral</strong> (íconos a la izquierda): Inicio, Clientes, Productos, Inventario, Pedidos, Chat y Configuración. El botón ☰ de la barra superior lo amplía o lo contrae; en el celular, ese mismo botón lo abre.</li>
+  <li><strong>Barra superior</strong>: modo claro u oscuro, notificaciones, personalización del tema y menú del perfil.</li>
+  <li><strong>Ruta de navegación</strong> (arriba a la derecha): muestra en qué sección está.</li>
+</ul>
+<h2>2.3 Cerrar sesión</h2>
+<p>Haga clic en su foto, arriba a la derecha, y elija <span class="btn">Cerrar Sesión</span>. Hágalo siempre que use un equipo compartido.</p>
+
+<!-- 3 -->
+<h1 class="cap" id="u3">3. Panel de control</h1>
+<p>Es lo primero que aparece al ingresar y resume la operación del día.</p>
+<figure><img src="img/optimizado/dashboard.jpg" alt="Panel de control"><figcaption>Figura 2. «Panel de Control WhatsApp CRM».</figcaption></figure>
+<p class="tabla-caption"><strong>Tabla 2</strong><br><em>Bloques del panel de control</em></p>
+<table class="t">
+<tr><th style="width:32%">Bloque</th><th>Qué muestra</th></tr>
+<tr><td>Tarjetas superiores</td><td>Clientes de WhatsApp, conversaciones, pedidos de hoy (cantidad y valor en COP) y alertas de existencias críticas.</td></tr>
+<tr><td>Automatización WhatsApp</td><td>Porcentaje de conversaciones que resolvió la IA frente a las que atendió un asesor. El botón <span class="btn">Supervisar Conversaciones</span> abre el chat.</td></tr>
+<tr><td>Flujo de Mensajes y Pedidos</td><td>Gráfica de mensajes recibidos y pedidos formalizados por día.</td></tr>
+<tr><td>Pedidos Recientes y Cobertura</td><td>Últimos pedidos con cliente, tipo de entrega, total y estado, más las zonas con más despachos. <span class="btn">Ver Todos los Pedidos</span> lleva al módulo de pedidos.</td></tr>
+<tr><td>Canales de Atención y Productos Más Cotizados</td><td>De dónde vienen las conversaciones y cuáles son los productos más pedidos, con sus existencias. <span class="btn">Abrir Consola de Chat</span> y <span class="btn">Ver Catálogo</span> llevan a esos módulos.</td></tr>
+</table>
+<p>Si el servidor no responde, sale un aviso amarillo. Recargue la página y, si sigue, comuníquese con soporte.</p>
+
+<!-- 4 -->
+<h1 class="cap" id="u4">4. Clientes</h1>
+<p>Aquí están todas las personas y empresas que le escribieron o que usted registró, con su ubicación, sus compras y su historial.</p>
+<figure><img src="img/optimizado/clientes.jpg" alt="Gestión de clientes"><figcaption>Figura 3. «Gestión de Clientes».</figcaption></figure>
+<h2>4.1 Buscar un cliente</h2>
+<p>Escriba en <em>Buscar por nombre, WhatsApp, ciudad o coordenadas…</em> y la tabla se filtra sola mientras escribe. El botón de recarga trae los datos más recientes.</p>
+<h2>4.2 Ver la ficha del cliente</h2>
+<ol class="pasos">
+  <li>En la columna <em>Acciones</em>, pulse <span class="btn">Ver Ficha y Pedidos</span>.</li>
+  <li>Aparecen teléfono, identificación, total de compras, dirección, coordenadas y un mapa con el punto de entrega. Si el cliente compartió la ubicación por WhatsApp, el mapa la muestra; si no, puede buscar la dirección en Google Maps.</li>
+  <li>Más abajo queda el <em>Historial de Pedidos WhatsApp</em>. Con <span class="btn">Iniciar Conversación</span> abre el chat con ese cliente.</li>
+</ol>
+<h2>4.3 Registrar un cliente nuevo</h2>
+<ol class="pasos">
+  <li>Pulse <span class="btn">Nuevo Cliente</span>.</li>
+  <li>Elija el <strong>Tipo de Persona</strong>: si es <em>Natural</em>, escriba nombres y apellidos; si es <em>Jurídica</em>, la razón social.</li>
+  <li>Elija el tipo de documento (CC, NIT, CE, pasaporte o TI) y escriba el número. Con NIT, el dígito de verificación sale solo.</li>
+  <li>Escriba el <strong>WhatsApp Móvil</strong> (obligatorio), el correo y la dirección de entrega. Elija primero el departamento y después la ciudad.</li>
+  <li>Pulse <span class="btn">Guardar Cliente</span>. No se pueden registrar dos clientes con el mismo WhatsApp o documento.</li>
+</ol>
+
+<!-- 5 -->
+<h1 class="cap" id="u5">5. Catálogo de productos</h1>
+<p>Aquí aparecen todos los productos de la empresa. Cada producto que cree o edite se publica automáticamente en el catálogo de WhatsApp, para que los clientes lo vean desde el chat.</p>
+<figure><img src="img/optimizado/catalogo.jpg" alt="Catálogo de productos"><figcaption>Figura 4. «Catálogo de Productos».</figcaption></figure>
+<p class="tabla-caption"><strong>Tabla 3</strong><br><em>Acciones del catálogo de productos</em></p>
+<table class="t">
+<tr><th style="width:32%">Botón</th><th>Para qué sirve</th></tr>
+<tr><td><span class="btn">Crear Producto</span></td><td>Abre el asistente de creación (capítulo 6).</td></tr>
+<tr><td>Ícono de sincronizar</td><td>Reenvía el producto al catálogo de WhatsApp, por ejemplo si cambió algo en Meta.</td></tr>
+<tr><td>Ícono de lápiz</td><td>Edita el producto.</td></tr>
+<tr><td>Ícono de papelera</td><td>Borra el producto del sistema y de WhatsApp; pide confirmación.</td></tr>
+<tr><td><span class="btn">Descargar plantilla Excel</span></td><td>Descarga el formato para cargar productos por lote. Trae hojas con los códigos de categorías, marcas, impuestos, listas de precios y proveedores.</td></tr>
+<tr><td><span class="btn">Importar Excel</span></td><td>Carga la plantilla ya diligenciada (ver 5.1).</td></tr>
+<tr><td><span class="btn">Exportar todos a Excel</span></td><td>Descarga el catálogo completo.</td></tr>
+<tr><td><span class="btn">Borrar Todos</span></td><td>Borra todos los productos. Úselo con mucho cuidado: pide confirmación y no se puede deshacer.</td></tr>
+</table>
+<h2>5.1 Cargar productos desde Excel</h2>
+<ol class="pasos">
+  <li>Descargue la plantilla y llene la hoja <em>Productos</em>. Use los códigos (ID) de las hojas de catálogo y lea la hoja <em>Instrucciones</em>.</li>
+  <li>Guarde el archivo como <code>.xlsx</code>, sin fórmulas, de máximo 10 MB y hasta 5000 filas.</li>
+  <li>Pulse <span class="btn">Importar Excel</span> y elija el archivo. El sistema revisa todas las filas y le dice cuántas sirven y qué error tiene cada una.</li>
+  <li>Pulse <span class="btn">Importar filas válidas</span>. Al terminar aparece el resumen «Resultado Excel».</li>
+</ol>
+<div class="nota"><p>La carga por Excel crea los datos básicos, los precios, los impuestos y el inventario. Lo demás (imágenes, variantes, atributos y retenciones) se completa después editando cada producto.</p></div>
+
+<!-- 6 -->
+<h1 class="cap" id="u6">6. Crear y editar productos</h1>
+<p>El asistente tiene cinco pasos. Avance con <span class="btn">Siguiente Paso</span> y devuélvase con <span class="btn">Anterior</span>. Si falta un dato obligatorio (marcado con *), no lo deja seguir.</p>
+<figure><img src="img/optimizado/crear-producto.jpg" alt="Asistente de creación de producto"><figcaption>Figura 5. Asistente «Crear Producto», paso 1.</figcaption></figure>
+<h3>Paso 1 · Descripción</h3>
+<ul>
+  <li><strong>Código Interno</strong>: escríbalo o pulse <span class="btn">Generar</span> para usar el siguiente consecutivo.</li>
+  <li><strong>Nombre del Producto *</strong>: entre 3 y 250 caracteres. También puede poner la referencia o el modelo.</li>
+  <li><strong>Categoría</strong>, subcategoría y marca. Si no existen, créelas con <span class="btn">+ Crear…</span> sin salir del asistente.</li>
+  <li>Descripción corta, descripción larga (con formato) y ficha técnica. Si el texto trae palabras que Meta podría rechazar, sale un aviso.</li>
+  <li><strong>Estado y Visibilidad</strong>: activo o inactivo, publicado o no publicado. Solo los activos y publicados se ofrecen por WhatsApp.</li>
+</ul>
+<h3>Paso 2 · Precios</h3>
+<ul>
+  <li><strong>Costo Base de Compra *</strong> y sus impuestos de compra; el costo final se calcula solo.</li>
+  <li><strong>Precio Base de Venta *</strong> (mayor que cero) y sus impuestos de venta, por ejemplo IVA 19 %. Si escribe el precio final, el sistema despeja el precio base.</li>
+  <li>El <strong>resumen de rentabilidad</strong> muestra la utilidad y el margen en %.</li>
+  <li><strong>Listas de Precios</strong>: asigne precios especiales, por ejemplo mayorista, con su porcentaje de utilidad.</li>
+  <li><strong>Retenciones Fiscales</strong>: elija la retención DIAN que aplique. La tasa sale del catálogo oficial de <em>Configuración → Precios e Impuestos → Retenciones</em>.</li>
+</ul>
+<h3>Paso 3 · Inventario</h3>
+<ul>
+  <li>Active el control de existencias y elija el tipo de inventario y la unidad de medida. Indique las existencias mínima y máxima (la máxima debe ser mayor o igual que la mínima).</li>
+  <li>Agregue códigos de barras (marque el principal), referencias y proveedores. Si le falta uno, puede crearlo aquí mismo.</li>
+  <li>Si el producto tiene tallas, colores u otras opciones, use <strong>Atributos</strong> para generar variantes. Cada variante necesita su propio SKU.</li>
+</ul>
+<h3>Paso 4 · Imágenes</h3>
+<p>Arrastre las fotos o haga clic para escogerlas. El sistema las recorta en cuadrado y las optimiza para WhatsApp. Use <span class="btn">Marcar como Principal</span> para elegir la portada.</p>
+<h3>Paso 5 · Metadatos</h3>
+<p>Complete el título y la descripción para buscadores, las palabras clave, los sinónimos y el campo <strong>Contexto para Agentes de IA / WhatsApp</strong>. Lo que escriba ahí le sirve al asistente para responder mejor sobre el producto. Revise el resumen final y pulse <span class="btn">Guardar y Crear Producto</span> (o <span class="btn">Guardar Cambios</span> si está editando).</p>
+<p>Al terminar aparece «Enviado al Catálogo de WhatsApp», con las opciones <span class="btn">Crear Otro Producto</span> y <span class="btn">Ver Lista de Productos</span>.</p>
+
+<!-- 7 -->
+<h1 class="cap" id="u7">7. Inventario</h1>
+<p>Para cada producto muestra la existencia física, lo reservado por pedidos de WhatsApp y lo disponible para vender (existencia menos reservado).</p>
+<figure><img src="img/optimizado/inventario.jpg" alt="Control de inventario"><figcaption>Figura 6. «Control de Inventario».</figcaption></figure>
+<ul>
+  <li>Use los filtros <span class="btn">Todos</span> y <span class="btn">Existencias críticas</span>, o busque por SKU o nombre.</li>
+  <li>El estado sale de lo disponible: <span class="tag bad">Crítico</span> con 5 unidades o menos, <span class="tag warn">Existencias bajas</span> con 15 o menos y <span class="tag ok">Óptimo</span> con más de 15.</li>
+  <li><span class="btn">Exportar</span> baja la tabla en CSV.</li>
+</ul>
+<h2>7.1 Ajustar existencias</h2>
+<ol class="pasos">
+  <li>Pulse el botón de ajuste en la fila del producto.</li>
+  <li>En «Ajustar Existencia en Bodega», escriba la <strong>Nueva Existencia Física</strong> en unidades (entero, cero o más). No ponga la diferencia: ponga el total contado.</li>
+  <li>Elija el <strong>Motivo</strong>: conteo físico, entrada de mercancía, merma, devolución o corrección del inventario inicial.</li>
+  <li>Pulse <span class="btn">Guardar Ajuste</span>.</li>
+</ol>
+
+<!-- 8 -->
+<h1 class="cap" id="u8">8. Pedidos</h1>
+<p>Lista los pedidos que los clientes formalizan por WhatsApp. Cada uno recibe un número único, por ejemplo PED-000001, que pone el sistema.</p>
+<figure><img src="img/optimizado/pedidos.jpg" alt="Gestión de pedidos"><figcaption>Figura 7. «Gestión de Pedidos».</figcaption></figure>
+<h2>8.1 Estados del pedido</h2>
+<p class="tabla-caption"><strong>Tabla 4</strong><br><em>Estados de un pedido</em></p>
+<table class="t">
+<tr><th>Estado</th><th>Significado</th></tr>
+<tr><td>Pendiente</td><td>El cliente confirmó por WhatsApp y falta revisarlo.</td></tr>
+<tr><td>Confirmado</td><td>La empresa aceptó el pedido.</td></tr>
+<tr><td>En preparación</td><td>Están alistando la mercancía.</td></tr>
+<tr><td>Despachado</td><td>Ya salió para entrega o está listo para recoger.</td></tr>
+<tr><td>Entregado</td><td>El cliente lo recibió.</td></tr>
+<tr><td>Cancelado</td><td>El pedido no sigue.</td></tr>
+</table>
+<h2>8.2 Gestionar un pedido</h2>
+<ol class="pasos">
+  <li>Filtre por estado (todos, pendientes, preparación, despachados, entregados) o busque por número o cliente.</li>
+  <li>Pulse el ícono del ojo (<em>Ver Detalle / Factura</em>) para ver el cliente, el destino, los artículos y el total con IVA.</li>
+  <li>Cambie el estado con los botones del detalle o con el menú ⋮ (<em>Marcar Pendiente / En Preparación / Despachado / Entregado</em>). Cada cambio queda en el historial del pedido.</li>
+  <li><span class="btn">Notificar Despacho</span> marca el pedido como despachado y abre el chat del cliente con el aviso ya escrito.</li>
+  <li><span class="btn">Exportar PDF</span> y <span class="btn">Exportar Excel</span> generan el comprobante con los datos de su empresa.</li>
+</ol>
+
+<!-- 9 -->
+<h1 class="cap" id="u9">9. Consola de WhatsApp</h1>
+<p>Aquí puede seguir las conversaciones en vivo y, cuando haga falta, atender al cliente usted mismo.</p>
+<figure><img src="img/optimizado/chat.jpg" alt="Consola de WhatsApp"><figcaption>Figura 8. «Consola de WhatsApp» en modo Asesor.</figcaption></figure>
+<h2>9.1 Modo Bot IA y modo Asesor</h2>
+<ul>
+  <li><strong>Bot IA</strong> («Piloto Automático IA»): responde el asistente. La caja de texto queda bloqueada para que no se crucen respuestas.</li>
+  <li><strong>Asesor</strong> («Atención Asesor Activa»): la IA se pausa y responde usted. Cambie con <span class="btn">Cambiar a Asesor</span> o <span class="btn">Cambiar a Bot IA</span>, arriba del chat.</li>
+</ul>
+<div class="alerta"><p>Cuando termine, devuelva la conversación a <strong>Bot IA</strong>. Si la deja en modo Asesor, el cliente no recibe respuestas automáticas.</p></div>
+<h2>9.2 Responder a un cliente</h2>
+<ol class="pasos">
+  <li>Elija la conversación en la lista de la izquierda; puede buscarla por nombre o número. La etiqueta dice si la atiende el «Bot IA» o un «Asesor».</li>
+  <li>Pase a modo Asesor.</li>
+  <li>Escriba el mensaje y pulse <span class="btn">Enviar</span>, o use una respuesta rápida: <em>Enviar Catálogo</em>, <em>Despacho Inmediato</em> o <em>Métodos de Pago</em>.</li>
+  <li>Los mensajes nuevos van apareciendo solos cada pocos segundos.</li>
+</ol>
+<h2>9.3 Enviar productos o el catálogo</h2>
+<ol class="pasos">
+  <li>Pulse <span class="btn">Enviar Producto / Catálogo</span>.</li>
+  <li>En <em>1 Producto Individual</em>, busque el producto por nombre o código y, si quiere, agregue un mensaje. En <em>Por Categoría(s) Multi-Producto</em>, elija una o varias categorías y un título.</li>
+  <li>Pulse <span class="btn">Enviar Producto</span> o <span class="btn">Enviar N Categoría(s)</span>. El cliente recibe una tarjeta interactiva desde la que puede agregar productos al carrito.</li>
+</ol>
+<div class="nota"><p><strong>Ventana de 24 horas:</strong> por política de WhatsApp, solo puede escribirle libremente a un cliente durante las 24 horas siguientes a su último mensaje. Si la ventana ya cerró, aparece «Esperando respuesta del cliente para poder contestar…» y toca esperar a que el cliente vuelva a escribir.</p></div>
+
+<!-- 10 -->
+<h1 class="cap" id="u10">10. Configuración</h1>
+<p>El menú <em>Configuración</em> tiene seis secciones. En general, las tablas dejan buscar, crear con <span class="btn">Nueva…</span>, editar el nombre, activar o inactivar y eliminar. No se puede borrar un elemento que tenga productos asociados.</p>
+<h2>10.1 Mi Empresa</h2>
+<figure><img src="img/optimizado/empresa.jpg" alt="Información de la empresa"><figcaption>Figura 9. «Información de la Empresa».</figcaption></figure>
+<p>Complete el nombre comercial (obligatorio), la razón social, el NIT, el sector, el correo, el teléfono, el WhatsApp empresarial y la ubicación. El interruptor <em>Exigir una categoría al registrar productos</em> vuelve obligatoria la categoría en el asistente. Guarde con <span class="btn">Guardar Información de la Empresa</span>. Estos datos salen en los PDF y Excel de pedidos.</p>
+<h2>10.2 Consecutivos</h2>
+<figure><img src="img/optimizado/consecutivos.jpg" alt="Consecutivos"><figcaption>Figura 10. «Configuración de Consecutivos».</figcaption></figure>
+<p>Para productos, pedidos, remisiones y cotizaciones defina el <strong>prefijo</strong> (por ejemplo PED-), el <strong>consecutivo actual</strong> y la <strong>longitud</strong> del número (1 a 20 dígitos). La columna «Próximo número» muestra cómo va a quedar el siguiente documento.</p>
+<h2>10.3 Inventario: categorías y marcas</h2>
+<div class="dos">
+  <figure><img src="img/optimizado/categorias.jpg" alt="Categorías"><figcaption>Figura 11. Pestaña «Categorías».</figcaption></figure>
+  <figure><img src="img/optimizado/marcas.jpg" alt="Marcas"><figcaption>Figura 12. Pestaña «Marcas».</figcaption></figure>
+</div>
+<h2>10.4 Precios e impuestos</h2>
+<ul>
+  <li><strong>Listas de Precios</strong>: cree listas como «Mayorista» o «Distribuidor» y después asígnelas a cada producto.</li>
+  <li><strong>Impuestos y Tasas</strong>: el sistema trae IVA 19 %, 5 % y 0 %, excluido e INC 8 % y 16 %. Puede crear otros con código, nombre y tipo (porcentaje o valor fijo).</li>
+  <li><strong>Retenciones</strong>: catálogo DIAN de referencia con tasa, base mínima en UVT, condiciones y norma. Active solo las que use su empresa; las activas aparecen en el paso 2 del asistente.</li>
+</ul>
+<figure><img src="img/optimizado/retenciones.jpg" alt="Retenciones"><figcaption>Figura 13. Pestaña «Retenciones».</figcaption></figure>
+<h2>10.5 Ciudades</h2>
+<p>Muestra los departamentos y municipios con su código DIAN/DANE. Si le falta uno, puede agregarlo.</p>
+<h2>10.6 Limpieza de datos</h2>
+<figure><img src="img/optimizado/limpieza.jpg" alt="Limpieza y purga de datos"><figcaption>Figura 14. «Limpieza y Purga de Datos».</figcaption></figure>
+<div class="critico"><p><strong>Atención:</strong> esta sección borra información para siempre. Elija qué borrar (mensajes e IA, clientes, productos, pedidos o catálogos) o active <em>Restablecimiento Total</em>. Para confirmar, escriba <strong>ELIMINAR</strong> y pulse <span class="btn">Confirmar y Purgar</span>. Úsela solo para limpiar datos de prueba y después de pedirle un respaldo al equipo técnico.</p></div>
+
+<!-- 11 -->
+<h1 class="cap" id="u11">11. Así compra el cliente por WhatsApp</h1>
+<p>Conocer lo que vive el cliente le ayuda a orientarlo cuando lo atienda en modo Asesor.</p>
+<ol class="pasos">
+  <li><strong>Saluda o pregunta</strong> por texto, nota de voz o foto de un producto. El asistente entiende los tres formatos: transcribe el audio e identifica el producto de la foto.</li>
+  <li><strong>Explora el catálogo</strong>: si escribe «catálogo», recibe las categorías y las tarjetas con precio en pesos.</li>
+  <li><strong>Pregunta existencias o precios</strong> («¿tienen martillos?», «¿cuánto valen 10?»). El asistente mira el inventario y los precios por cantidad.</li>
+  <li><strong>Arma el carrito</strong> desde las tarjetas o pidiendo «agrega 2 martillos». Con «ver carrito» revisa lo que lleva y el total.</li>
+  <li><strong>Se registra y da la dirección</strong>: el sistema le pide nombre, cédula y dirección, o la ubicación de WhatsApp.</li>
+  <li><strong>Confirma el pedido</strong> y recibe el número, que aparece de una vez en el módulo Pedidos del CRM como «Pendiente».</li>
+  <li><strong>Consulta su pedido</strong> con «estado de mi pedido», lo cancela con «cancelar pedido» o pide hablar con una persona escribiendo «asesor».</li>
+</ol>
+
+<!-- 12 -->
+<h1 class="cap" id="u12">12. Preguntas frecuentes y mensajes del sistema</h1>
+<p class="tabla-caption"><strong>Tabla 5</strong><br><em>Preguntas frecuentes y mensajes del sistema</em></p>
+<table class="t">
+<tr><th style="width:36%">Pregunta o mensaje</th><th>Qué hacer</th></tr>
+<tr><td>No puedo ingresar y el sistema dice que hay demasiados intentos</td><td>Espere un minuto y vuelva a probar con cuidado.</td></tr>
+<tr><td>El sistema me devolvió a «Iniciar Sesión» mientras trabajaba</td><td>Su sesión venció (dura 24 horas) o dejó de ser válida. Ingrese otra vez y el sistema lo lleva a la pantalla donde estaba.</td></tr>
+<tr><td>Creé un producto pero no aparece en WhatsApp</td><td>Verifique que esté <em>Activo</em> y <em>Publicado</em>, y pulse el ícono «Sincronizar con WhatsApp» en el catálogo. Meta puede tardar unos minutos en revisar el producto.</td></tr>
+<tr><td>Veo un aviso de políticas de Meta al escribir la descripción</td><td>Cambie las palabras señaladas: WhatsApp no permite ciertos productos o expresiones en su catálogo.</td></tr>
+<tr><td>No puedo escribir en el chat</td><td>La conversación está en modo Bot IA (cambie a Asesor) o la ventana de 24 horas está cerrada (espere a que el cliente escriba).</td></tr>
+<tr><td>El bot no le responde a un cliente</td><td>Revise si la conversación quedó en modo Asesor y devuélvala a Bot IA.</td></tr>
+<tr><td>No me deja eliminar una categoría, marca o lista</td><td>Tiene productos asociados. Primero cambie esos productos a otra categoría, marca o lista.</td></tr>
+<tr><td>La importación de Excel muestra errores</td><td>Lea el error de cada fila. Casi siempre es un ID que no existe en las hojas de catálogo o un campo obligatorio vacío. Corríjalo e importe de nuevo.</td></tr>
+<tr><td>El panel muestra un aviso amarillo de error</td><td>Recargue la página. Si sigue, avise a soporte con la hora y la pantalla donde pasó.</td></tr>
+</table>
+<h2>Uso en celular</h2>
+<div class="dos">
+  <figure class="movil"><img src="img/optimizado/movil-pedidos.jpg" alt="Pedidos en celular"><figcaption>Figura 15. Pedidos en un celular.</figcaption></figure>
+  <div>
+    <p>Todas las pantallas se acomodan al celular y a la tableta. El menú lateral se abre con el botón ☰ y las tablas se pueden mover hacia los lados.</p>
+    <p>Para chats largos, mejor use computador o tableta.</p>
+    <p><strong>Soporte técnico:</strong> Integraciones y Desarrollo Tecnológicos S.A.S.</p>
+  </div>
+</div>
+
+</body>
+</html>

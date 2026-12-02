@@ -9,6 +9,7 @@ import DeleteConfirmationModal from '@/components/DeleteConfirmationModal';
 import FullPageLoader from '@/components/FullPageLoader';
 import productoService from '@/services/productoService';
 import CatalogoProductsTable from './components/CatalogoProductsTable';
+import ModalEscalasPrecio from './components/ModalEscalasPrecio';
 import DeleteAllProductsBtn from './components/DeleteAllProductsBtn';
 import WhatsAppCatalogInfoBanner from './components/WhatsAppCatalogInfoBanner';
 
@@ -17,6 +18,7 @@ const CatalogoPage = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [productToDelete, setProductToDelete] = useState(null);
+  const [productForEscalas, setProductForEscalas] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -109,11 +111,13 @@ const CatalogoPage = () => {
         {loading ? (
           <div className="text-center py-5"><Spinner animation="border" variant="primary" /><p className="text-muted mt-2 fs-13">Cargando...</p></div>
         ) : productsList.length > 0 ? (
-          <CatalogoProductsTable products={filteredProducts} onDeleteProduct={setProductToDelete} onSyncProduct={handleSyncMeta} />
+          <CatalogoProductsTable products={filteredProducts} onDeleteProduct={setProductToDelete} onSyncProduct={handleSyncMeta} onEscalas={setProductForEscalas} />
         ) : (
           <div className="text-center py-5"><IconifyIcon icon="bx:box" className="fs-48 text-muted mb-2" /><h5 className="fw-semibold">No hay productos</h5></div>
         )}
       </CardBody></Card></Col></Row>
+
+      {productForEscalas && <ModalEscalasPrecio producto={productForEscalas} onHide={() => setProductForEscalas(null)} />}
 
       <DeleteConfirmationModal show={!!productToDelete} onHide={() => !isDeleting && setProductToDelete(null)}
         onConfirm={handleConfirmDelete} title="¿Eliminar producto?" message={`¿Eliminar "${productToDelete?.name}" de BD y WhatsApp?`}

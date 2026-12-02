@@ -43,10 +43,9 @@ export async function resolverUrlPublicaImagen(urlOPath?: string | null): Promis
       // 3. Es ruta local de assets o relativa
       const cleanPath = trimmed.replace(/^\//, '');
       const possiblePaths = [
-        path.resolve('c:/Users/Administrator/Desktop/crm-whatssap-practica', cleanPath),
         path.resolve(process.cwd(), '..', cleanPath),
         path.resolve(process.cwd(), cleanPath),
-        path.resolve('c:/Users/Administrator/Desktop/crm-whatssap-practica/src/assets/images/products', path.basename(cleanPath)),
+        path.resolve(process.cwd(), '..', 'src', 'assets', 'images', 'products', path.basename(cleanPath)),
       ];
 
       for (const p of possiblePaths) {
@@ -60,9 +59,15 @@ export async function resolverUrlPublicaImagen(urlOPath?: string | null): Promis
       }
     }
 
-    if (fileBuffer) {
+    // La clave del CDN solo se lee del entorno (SEC-03): sin ella no se sube nada.
+    const apiKey = process.env.FREEIMAGE_API_KEY?.trim();
+    if (fileBuffer && !apiKey) {
+      logger.warn('[MetaImages] FREEIMAGE_API_KEY no está definida; se usa la imagen por defecto.');
+    }
+
+    if (fileBuffer && apiKey) {
       const form = new FormData();
-      form.append('key', '6d207e02198a847aa98d0a2a901485a5');
+      form.append('key', apiKey);
       form.append('action', 'upload');
       form.append('format', 'json');
       form.append('source', new Blob([fileBuffer as any], { type: mimeType }), fileName);

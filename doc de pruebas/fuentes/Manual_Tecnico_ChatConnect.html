@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual Técnico — ChatConnect</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<section class="portada">
+  <div class="inst"><strong>Integraciones y Desarrollo Tecnológicos S.A.S.</strong> · Departamento de Ingeniería Informática, IA y Desarrollo Web / Cloud Computing</div>
+  <div class="inst">Ingeniería de Sistemas y Computación · Práctica empresarial · Fase 5</div>
+
+  <h1>Manual Técnico<br>ChatConnect</h1>
+  <p class="sub">Plataforma SaaS multitenant de atención comercial y toma de pedidos por WhatsApp con panel web administrativo (CRM).</p>
+  <table class="ficha">
+    <tr><td>Documento</td><td>Manual Técnico del sistema (arquitectura, instalación, despliegue, operación y mantenimiento)</td></tr>
+    <tr><td>Versión</td><td>1.0 — 26 de noviembre de 2026</td></tr>
+    <tr><td>Estudiante</td><td>Camilo Grajales Holguin (código 39070)</td></tr>
+    <tr><td>Profesor asesor</td><td>Julián David Buitrago Orozco</td></tr>
+    <tr><td>Responsable en la entidad</td><td>Aldemar Zuluaga Ossa — Representante Legal</td></tr>
+    <tr><td>Repositorio</td><td>ChatConnect (rama <code>main</code>, 38 commits al 12/11/2026)</td></tr>
+    <tr><td>Documentos relacionados</td><td>SRS ChatConnect · Reporte técnico de infraestructura Hostinger KVM 2 / Dokploy · Script SQL multitenant y DER · Flujo n8n «chatConnect v3» · Informe de ejecución y resultados del plan de pruebas · Manual de Usuario</td></tr>
+  </table>
+  <div class="pie">Fase 5 — Pruebas, despliegue y documentación (24/11/2026 – 03/12/2026)</div>
+</section>
+
+<section class="indice">
+  <h2>Contenido</h2>
+  <ol>
+    <li><a href="#c1">Introducción</a></li>
+    <li><a href="#c2">Arquitectura general</a></li>
+    <li><a href="#c3">Pila tecnológica</a></li>
+    <li><a href="#c4">Estructura del repositorio</a></li>
+    <li><a href="#c5">Backend (API REST en NestJS)</a></li>
+    <li><a href="#c6">Base de datos PostgreSQL multitenant</a></li>
+    <li><a href="#c7">Orquestación en n8n e inteligencia artificial</a></li>
+    <li><a href="#c8">Frontend (CRM en React)</a></li>
+    <li><a href="#c9">Configuración y variables de entorno</a></li>
+    <li><a href="#c10">Instalación del entorno de desarrollo</a></li>
+    <li><a href="#c11">Despliegue en producción (Hostinger + Dokploy)</a></li>
+    <li><a href="#c12">Pruebas automatizadas</a></li>
+    <li><a href="#c13">Operación, respaldos y solución de problemas</a></li>
+    <li><a href="#c14">Limitaciones conocidas y hoja de ruta técnica</a></li>
+    <li><a href="#c15">Glosario</a></li>
+  </ol>
+</section>
+
+<!-- 1 -->
+<h1 class="cap" id="c1">1. Introducción</h1>
+<h2>1.1 Propósito</h2>
+<p>En este manual se explica cómo está armado ChatConnect y cómo se instala, configura, despliega, prueba y mantiene. Va dirigido al equipo técnico de Integraciones y Desarrollo Tecnológicos S.A.S. y a quien siga con el proyecto más adelante. Para el día a día del panel web está el <em>Manual de Usuario</em>.</p>
+<h2>1.2 Alcance del sistema</h2>
+<p>ChatConnect es una plataforma SaaS multiempresa (multitenant). Tiene dos componentes que comparten la misma base de datos PostgreSQL:</p>
+<ul>
+  <li><strong>Motor conversacional de WhatsApp</strong>: un flujo de n8n enganchado a la WhatsApp Business Cloud API de Meta. Recibe texto, audio, imágenes y ubicaciones, los interpreta con Google Gemini y contesta consultando el catálogo, el inventario, los precios y el carrito del cliente.</li>
+  <li><strong>Panel web administrativo (CRM)</strong>: una aplicación React que consume una API REST en NestJS y sirve para manejar clientes, catálogo, inventario, pedidos y conversaciones (en modo IA o con asesor humano), además de la configuración fiscal y comercial de la empresa.</li>
+</ul>
+<h2>1.3 Convenciones</h2>
+<ul>
+  <li>Las rutas de archivo van relativas a la raíz del repositorio. Por ejemplo: <code>backend-chat-connect/src/main.ts</code>.</li>
+  <li>Los nombres de las variables de entorno van en <code>MAYÚSCULAS</code>. Aquí nunca se ponen sus valores.</li>
+  <li>Lo que aparece entre ángulos (<code>&lt;dominio-api&gt;</code>) son datos del entorno real que tiene que completar quien despliegue.</li>
+</ul>
+
+<!-- 2 -->
+<h1 class="cap" id="c2">2. Arquitectura general</h1>
+<p>El sistema conserva la arquitectura de cinco capas que quedó definida en el SRS. En la figura 1 se ven los componentes desplegados y la forma en que se hablan entre sí.</p>
+<figure>
+<svg viewBox="0 0 760 430" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="11">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/></marker>
+  </defs>
+  <!-- actores -->
+  <rect x="10" y="40" width="130" height="54" rx="6" fill="#e7f3ec" stroke="#1f6f4a"/>
+  <text x="75" y="63" text-anchor="middle" font-weight="700">Cliente final</text>
+  <text x="75" y="80" text-anchor="middle" fill="#5b6475">App WhatsApp</text>
+  <rect x="10" y="300" width="130" height="54" rx="6" fill="#e8eefb" stroke="#2b59c3"/>
+  <text x="75" y="323" text-anchor="middle" font-weight="700">Admin / Asesor</text>
+  <text x="75" y="340" text-anchor="middle" fill="#5b6475">Navegador web</text>
+  <!-- meta -->
+  <rect x="190" y="30" width="150" height="74" rx="6" fill="#fff" stroke="#9aa4b5"/>
+  <text x="265" y="55" text-anchor="middle" font-weight="700">Meta Cloud API</text>
+  <text x="265" y="72" text-anchor="middle" fill="#5b6475">Graph API · webhooks</text>
+  <text x="265" y="88" text-anchor="middle" fill="#5b6475">Catálogo Commerce</text>
+  <!-- gemini -->
+  <rect x="610" y="30" width="140" height="74" rx="6" fill="#fff" stroke="#9aa4b5"/>
+  <text x="680" y="55" text-anchor="middle" font-weight="700">Google Gemini</text>
+  <text x="680" y="72" text-anchor="middle" fill="#5b6475">Agente · audio (STT)</text>
+  <text x="680" y="88" text-anchor="middle" fill="#5b6475">imágenes (visión)</text>
+  <!-- VPS -->
+  <rect x="180" y="135" width="420" height="285" rx="8" fill="#f8f9fc" stroke="#1d2433" stroke-dasharray="5 4"/>
+  <text x="192" y="153" font-weight="700">VPS Hostinger KVM 2 · Ubuntu 24.04 · Dokploy (Docker + Traefik)</text>
+  <rect x="200" y="165" width="380" height="34" rx="5" fill="#fff" stroke="#9aa4b5"/>
+  <text x="390" y="187" text-anchor="middle" font-weight="700">Traefik · HTTPS 443 · certificados Let's Encrypt</text>
+  <rect x="200" y="220" width="170" height="70" rx="6" fill="#e7f3ec" stroke="#1f6f4a"/>
+  <text x="285" y="244" text-anchor="middle" font-weight="700">n8n</text>
+  <text x="285" y="261" text-anchor="middle" fill="#5b6475">Flujo «chatConnect v3»</text>
+  <text x="285" y="277" text-anchor="middle" fill="#5b6475">59 nodos · AI Agent</text>
+  <rect x="410" y="220" width="170" height="70" rx="6" fill="#e8eefb" stroke="#2b59c3"/>
+  <text x="495" y="244" text-anchor="middle" font-weight="700">API NestJS 12</text>
+  <text x="495" y="261" text-anchor="middle" fill="#5b6475">Fastify · TypeORM</text>
+  <text x="495" y="277" text-anchor="middle" fill="#5b6475">puerto 3000</text>
+  <rect x="410" y="305" width="170" height="44" rx="6" fill="#e8eefb" stroke="#2b59c3"/>
+  <text x="495" y="324" text-anchor="middle" font-weight="700">Frontend React (estático)</text>
+  <text x="495" y="340" text-anchor="middle" fill="#5b6475">build de Vite</text>
+  <rect x="200" y="360" width="380" height="48" rx="6" fill="#fff4dc" stroke="#d39b1e"/>
+  <text x="390" y="381" text-anchor="middle" font-weight="700">PostgreSQL 16 · chatbotDatabase</text>
+  <text x="390" y="398" text-anchor="middle" fill="#5b6475">45 tablas · aislamiento por empresa_id · red interna (5432 cerrado a Internet)</text>
+  <!-- flechas -->
+  <line x1="140" y1="67" x2="188" y2="67" stroke="#5b6475" marker-end="url(#fl)"/>
+  <line x1="265" y1="104" x2="265" y2="163" stroke="#5b6475" marker-end="url(#fl)"/>
+  <text x="272" y="128" fill="#5b6475">webhook</text>
+  <line x1="285" y1="199" x2="285" y2="218" stroke="#5b6475" marker-end="url(#fl)"/>
+  <line x1="495" y1="199" x2="495" y2="218" stroke="#5b6475" marker-end="url(#fl)"/>
+  <line x1="370" y1="245" x2="610" y2="90" stroke="#5b6475" marker-end="url(#fl)"/>
+  <text x="520" y="140" fill="#5b6475">IA</text>
+  <line x1="285" y1="290" x2="285" y2="358" stroke="#5b6475" marker-end="url(#fl)"/>
+  <line x1="495" y1="290" x2="495" y2="303" stroke="#5b6475"/>
+  <line x1="580" y1="255" x2="592" y2="255" stroke="#5b6475"/>
+  <line x1="592" y1="255" x2="592" y2="384" stroke="#5b6475"/>
+  <line x1="592" y1="384" x2="582" y2="384" stroke="#5b6475" marker-end="url(#fl)"/>
+  <line x1="140" y1="327" x2="198" y2="190" stroke="#5b6475" marker-end="url(#fl)"/>
+  <line x1="410" y1="232" x2="342" y2="92" stroke="#5b6475" stroke-dasharray="4 3" marker-end="url(#fl)"/>
+  <text x="352" y="128" fill="#5b6475">sincronización catálogo / envío de mensajes</text>
+</svg>
+<figcaption>Figura 1. Componentes de ChatConnect y flujos principales.</figcaption>
+</figure>
+
+<h2>2.1 Capas</h2>
+<p class="tabla-caption"><strong>Tabla 1</strong><br><em>Capas de la arquitectura y responsabilidades</em></p>
+<table class="t">
+<tr><th>Capa</th><th>Componente</th><th>Responsabilidad</th></tr>
+<tr><td>Mensajería</td><td>WhatsApp Business Cloud API (Meta)</td><td>Recibe los mensajes de los clientes y los pasa a n8n por webhook; también envía respuestas, tarjetas de producto y catálogos.</td></tr>
+<tr><td>Presentación</td><td>CRM en React 19 + Vite</td><td>Panel administrativo responsive para las empresas y sus asesores.</td></tr>
+<tr><td>Orquestación y backend</td><td>n8n (flujo «chatConnect v3») y API NestJS</td><td>n8n normaliza los webhooks y lleva el hilo de la conversación; la API atiende al CRM y sincroniza el catálogo con Meta.</td></tr>
+<tr><td>Inteligencia artificial</td><td>Google Gemini (<code>models/gemini-4-hydrogen</code>)</td><td>Agente conversacional con herramientas SQL, transcripción de audio y análisis de imágenes.</td></tr>
+<tr><td>Persistencia</td><td>PostgreSQL 16</td><td>La fuente única de verdad: 45 tablas, triggers de validación multiempresa, consecutivos e idempotencia.</td></tr>
+</table>
+
+<h2>2.2 Recorrido de un mensaje de WhatsApp</h2>
+<ol>
+  <li>Meta manda el webhook al nodo <em>WhatsApp Trigger</em> de n8n, que está suscrito a <code>messages</code>.</li>
+  <li><em>Registrar Evento Webhook</em> guarda el payload en <code>evento_webhook</code>; después, <em>Normalizar Payload</em> saca el teléfono, el <code>phone_number_id</code>, el tipo de contenido y los <code>media_id</code>.</li>
+  <li><em>Verificar Duplicado</em> busca el <code>external_message_id</code> (wamid). Si ese mensaje ya se procesó, el flujo se detiene: ahí está la idempotencia que piden RF-04 y RNF-03.</li>
+  <li><em>Buscar Empresa por Canal</em> identifica el tenant según el canal (RF-01). Si la empresa no está configurada, el flujo acaba sin responder.</li>
+  <li><em>Buscar o Crear Tercero</em> y <em>Buscar o Crear Conversación</em> dejan registrados al cliente y su sesión (RF-02 y RF-03). Luego, <em>Registrar Mensaje Entrante</em> guarda el mensaje.</li>
+  <li><em>Switch Tipo de Contenido</em> abre el camino según el tipo. Los audios y las imágenes bajan por Graph API v26.0 y los analiza Gemini (RF-09 y RF-10); las ubicaciones quedan guardadas en el tercero (RF-11).</li>
+  <li><em>Esperar Agrupar Mensajes</em> aguanta 2 s y <em>Verificar Si Es Ultimo Mensaje</em> mira si llegaron más. De esa forma, una ráfaga de mensajes cortos se responde de una sola vez.</li>
+  <li><em>IF Modo IA Activo</em> revisa cómo está la conversación. Si está en <code>humano</code>, el flujo no responde y le pasa la pelota al asesor del CRM (RF-15); si está en <code>ia</code>, el <em>AI Agent</em> recibe el contexto en JSON y echa mano de sus herramientas SQL.</li>
+  <li>La respuesta sale por <em>Enviar Respuesta WhatsApp</em> o como mensaje comercial interactivo. Al final se registran el mensaje saliente, el log de IA (<code>procesamiento_ia</code>), el webhook como procesado y la fecha de la última interacción.</li>
+</ol>
+
+<!-- 3 -->
+<h1 class="cap" id="c3">3. Pila tecnológica</h1>
+<p class="tabla-caption"><strong>Tabla 2</strong><br><em>Pila tecnológica del sistema</em></p>
+<table class="t">
+<tr><th>Área</th><th>Tecnología</th><th>Versión</th><th>Uso</th></tr>
+<tr><td rowspan="6">Backend</td><td>Node.js / Bun</td><td>Node 24 (tipos), Bun en desarrollo</td><td>Entorno de ejecución: <code>start:dev</code> con Bun y <code>start:prod</code> con Node.</td></tr>
+<tr><td>NestJS</td><td>12.0</td><td>Framework de la API, con arquitectura Controller → Repository y sin capa de servicios.</td></tr>
+<tr><td>Fastify</td><td>@nestjs/platform-fastify 12</td><td>Servidor HTTP con helmet, cookies, csrf-protection y throttler.</td></tr>
+<tr><td>TypeORM</td><td>1.1</td><td>ORM y SQL parametrizado sobre <code>pg</code> 8.23.</td></tr>
+<tr><td>jsonwebtoken / bcryptjs</td><td>9.0 / 3.0</td><td>Firma de JWT y hash de contraseñas.</td></tr>
+<tr><td>TypeScript</td><td>6.0</td><td>El lenguaje del backend.</td></tr>
+<tr><td rowspan="6">Frontend</td><td>React</td><td>19.2 (con React Compiler)</td><td>Interfaz del CRM.</td></tr>
+<tr><td>Vite</td><td>8.2</td><td>Servidor de desarrollo y empaquetado.</td></tr>
+<tr><td>React Router</td><td>6.23</td><td>Enrutamiento y rutas protegidas.</td></tr>
+<tr><td>React-Bootstrap / Bootstrap</td><td>2.10 / 5.3</td><td>Componentes visuales, sobre la plantilla «Reback» en SCSS.</td></tr>
+<tr><td>axios</td><td>1.7</td><td>Cliente HTTP con CSRF y cabecera Bearer.</td></tr>
+<tr><td>ApexCharts, ExcelJS, jsPDF, Quill, react-hook-form + yup</td><td>—</td><td>Gráficas, Excel, PDF de pedidos, editor enriquecido y formularios.</td></tr>
+<tr><td rowspan="3">Datos e integración</td><td>PostgreSQL</td><td>16 (postgres:16-alpine)</td><td>Base <code>chatbotDatabase</code> con pgcrypto.</td></tr>
+<tr><td>n8n</td><td>n8nio/n8n:latest</td><td>Orquestación de webhooks e IA.</td></tr>
+<tr><td>Meta Graph API</td><td>v26.0 en n8n · v21.0 por defecto en la API (<code>META_API_VERSION</code>)</td><td>Mensajería y catálogo Commerce.</td></tr>
+<tr><td rowspan="3">Calidad</td><td>Vitest + @vitest/coverage-v8</td><td>4.1</td><td>Unitarias y pruebas de contrato HTTP del backend.</td></tr>
+<tr><td>node:test + jsdom</td><td>Node 24 · jsdom 27</td><td>Unitarias y funcionales del frontend.</td></tr>
+<tr><td>Playwright</td><td>1.65</td><td>End-to-end y regresión visual en tres resoluciones.</td></tr>
+<tr><td>Infraestructura</td><td>Hostinger VPS KVM 2, Dokploy, Traefik</td><td>2 vCPU · 8 GB RAM · 100 GB NVMe</td><td>Hospedaje, contenedores, proxy inverso y TLS.</td></tr>
+</table>
+
+<!-- 4 -->
+<h1 class="cap" id="c4">4. Estructura del repositorio</h1>
+<pre>ChatConnect/
+├── backend-chat-connect/          API REST (NestJS + Fastify + TypeORM)
+│   ├── src/
+│   │   ├── main.ts                arranque: helmet, cookies, CSRF, CORS, puerto
+│   │   ├── app.module.ts          registro de módulos
+│   │   ├── login/                 autenticación (JWT, CSRF, throttler)
+│   │   ├── empresa/               perfil de la empresa (tenant)
+│   │   ├── cliente/               terceros tipo cliente
+│   │   ├── producto/              catálogo, Meta Commerce, chat WhatsApp, limpieza
+│   │   ├── inventario/            existencias y ajustes
+│   │   ├── pedido/                consulta y estados de pedidos
+│   │   ├── consecutivo/           numeración PRD-/PED-/REM-/COT-
+│   │   ├── dashboard/             indicadores del panel
+│   │   └── database/              DataSource, seed del usuario inicial, semillas SQL
+│   ├── test/                      pruebas de contrato HTTP (*.e2e-spec.ts)
+│   ├── docs/retenciones-dian.md
+│   └── vitest.config.ts · vitest.config.e2e.ts
+├── src/                           CRM React
+│   ├── App.jsx                    rutas
+│   ├── pages/                     catalogo, chat, clientes, configuracion, dashboard,
+│   │                              inventario, pedidos, sign-in
+│   ├── components/producto/       asistente de creación de productos
+│   ├── services/                  un servicio HTTP por módulo
+│   ├── helpers/httpClient.js      axios + CSRF + Bearer
+│   ├── context/                   AuthProvider, Layout, Notificaciones
+│   └── test-utils/                arnés Vite SSR + jsdom
+├── e2e/                           Playwright (funcional, asistente, chat, visual) y fixtures
+├── Creacion de Base De datos ChatConnect v1.sql   esquema completo
+├── playwright.config.js · vite.config.js · package.json
+└── doc de pruebas/                documentación de la Fase 5</pre>
+<p>El proyecto respeta las reglas de <code>AGENTS.md</code>: el backend va de Controller a Repository y de ahí a PostgreSQL, no hay datos de ejemplo en memoria y ningún archivo pasa de 500 líneas. El más largo es <code>chat-catalogo.repository.ts</code>, con 459 líneas.</p>
+
+<!-- 5 -->
+<h1 class="cap" id="c5">5. Backend (API REST en NestJS)</h1>
+<h2>5.1 Arranque y seguridad HTTP</h2>
+<p><code>src/main.ts</code> levanta la aplicación sobre <code>FastifyAdapter</code> y escucha en <code>0.0.0.0:${PORT}</code> (3000 por defecto). No hay prefijo global, así que las rutas salen desde la raíz: <code>/login</code>, <code>/productos</code>, etc.</p>
+<p class="tabla-caption"><strong>Tabla 3</strong><br><em>Mecanismos de seguridad y configuración HTTP</em></p>
+<table class="t">
+<tr><th>Mecanismo</th><th>Configuración</th></tr>
+<tr><td>Helmet</td><td><code>@fastify/helmet</code> con <code>crossOriginResourcePolicy: cross-origin</code>.</td></tr>
+<tr><td>Cookies firmadas</td><td><code>@fastify/cookie</code> con <code>COOKIE_SECRET</code>; si no está, toma <code>JWT_SECRET</code>.</td></tr>
+<tr><td>CSRF</td><td><code>@fastify/csrf-protection</code>, con cookie firmada <code>_csrf</code> (<code>sameSite=lax</code> y <code>secure</code> cuando <code>NODE_ENV=production</code>) y cabecera <code>x-csrf-token</code>. <code>CsrfGuard</code> la valida en <code>POST /login</code>.</td></tr>
+<tr><td>CORS</td><td><code>CORS_ORIGIN</code>, una lista separada por comas, con <code>credentials: true</code>. Por defecto apunta a <code>http://localhost:5173</code>.</td></tr>
+<tr><td>Autenticación</td><td><code>JwtAuthGuard</code> global (<code>login/guards/jwt-auth.guard.ts</code>): pide <code>Authorization: Bearer &lt;jwt&gt;</code> en todas las rutas menos las que llevan <code>@Public()</code> (solo <code>LoginController</code>), impone la empresa del token y responde 401 con <code>code: AUTH_REQUIRED</code>.</td></tr>
+<tr><td>Límite de peticiones</td><td><code>ThrottlerGuard</code> global: 30 peticiones por minuto; en <code>POST /login</code>, 5.</td></tr>
+<tr><td>Conexión a BD</td><td><code>DatabaseModule</code> global: TypeORM sobre Postgres con <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code> y <code>DB_NAME</code>; <code>synchronize: false</code>, 10 reintentos cada 3 s y un pool de 20 conexiones.</td></tr>
+</table>
+
+<h2>5.2 Autenticación</h2>
+<ol>
+  <li>El CRM pide <code>GET /login/csrf-token</code>; esa ruta fija la cookie <code>_csrf</code> y devuelve el token.</li>
+  <li>Luego hace <code>POST /login</code> con <code>{email, password}</code> y la cabecera <code>x-csrf-token</code>. El repositorio busca al usuario por correo sin distinguir mayúsculas, exige <code>estado = 'activo'</code> y compara con bcrypt; si la contraseña guardada está en texto plano, la pasa a hash en ese momento.</li>
+  <li>La respuesta es <code>{token, user, empresa}</code>. El JWT va en HS256 con el payload <code>{sub, email, empresa_id, rol}</code> y expira según <code>JWT_EXPIRES_IN</code> (24 h por defecto).</li>
+  <li>El frontend guarda la sesión y manda <code>Authorization: Bearer &lt;token&gt;</code> en cada petición.</li>
+  <li>En cada petición protegida, <code>JwtAuthGuard</code> revisa la firma y la vigencia, deja el usuario en <code>request.user</code> y <strong>reemplaza <code>?empresa_id</code> y <code>body.empresa_id</code> por la empresa del token</strong>. De ese modo, ningún controlador puede operar sobre otra empresa aunque el cliente la pida.</li>
+  <li>Si el token falta, está vencido o no es válido, la API responde 401; el CRM borra la sesión y lleva al usuario a <code>/auth/sign-in?redirectTo=…</code>.</li>
+</ol>
+<div class="nota"><p><strong>Rutas nuevas.</strong> Todo controlador nuevo queda protegido por defecto. Para exponer una ruta sin autenticación hay que marcarla de forma explícita con <code>@Public()</code> (<code>login/decorators/public.decorator.ts</code>). Las integraciones que llamen a la API tienen que mandar un JWT; el flujo de n8n no la usa, porque escribe directamente en PostgreSQL.</p></div>
+
+<h2>5.3 Módulos y endpoints</h2>
+<p>Los endpoints de negocio leen <code>?empresa_id</code>, pero el guard lo fija a partir del JWT: lo que mande el cliente se ignora. Cada módulo tiene su modelo TypeORM en <code>models/</code>, su repositorio en <code>repositories/</code> y su controlador en <code>controllers/</code>.</p>
+<p class="tabla-caption"><strong>Tabla 4</strong><br><em>Módulos y endpoints de la API</em></p>
+<table class="t compacta fija">
+<tr><th style="width:15%">Módulo</th><th style="width:47%">Endpoints</th><th style="width:38%">Descripción</th></tr>
+<tr><td>login</td><td><code>GET /login</code> · <code>GET /login/csrf-token</code> · <code>POST /login</code></td><td>Chequeo de salud, token CSRF y login.</td></tr>
+<tr><td>empresa</td><td><code>GET</code> / <code>PATCH /empresa/perfil</code></td><td>Datos del tenant. Valida <code>nombre_comercial</code> y el correo, y maneja la opción «categoría obligatoria».</td></tr>
+<tr><td>consecutivo</td><td><code>GET /consecutivos</code> · <code>PATCH /consecutivos/:id</code></td><td>Prefijo (máximo 50), consecutivo actual (≥ 0) y longitud (1 a 20) para producto, pedido, remisión y cotización.</td></tr>
+<tr><td>cliente</td><td><code>GET /clientes</code> (<code>search</code>) · <code>GET /clientes/kpis</code> · <code>GET /clientes/:id</code> · <code>POST /clientes</code> · <code>PATCH /clientes/:id</code></td><td>Terceros con <code>tipo_tercero</code> «cliente» o «ambos». No deja duplicar documento ni WhatsApp dentro de la empresa, y la ficha trae el historial de pedidos.</td></tr>
+<tr><td>inventario</td><td><code>GET /inventario</code> (<code>search</code>, <code>filter=critical|normal</code>) · <code>GET /inventario/kpis</code> · <code>POST /inventario/:productoId/ajuste</code></td><td>Existencia, reservado y disponible (<code>GREATEST(0, existencia − reservado)</code>). El ajuste deja la existencia absoluta.</td></tr>
+<tr><td>pedido</td><td><code>GET /pedidos</code> (<code>estado</code>, <code>search</code>) · <code>GET /pedidos/kpis</code> · <code>GET /pedidos/:id</code> · <code>PATCH /pedidos/:id/estado</code></td><td>Consulta y cambio de estado; cada cambio inserta una fila en <code>pedido_estado</code> dentro de la misma transacción.</td></tr>
+<tr><td>dashboard</td><td><code>GET /dashboard</code> (alias <code>/inicio</code>)</td><td>Clientes, conversaciones, pedidos del día, alertas de stock, reparto IA/humano, series mensuales, zonas y productos más vendidos.</td></tr>
+<tr><td>producto · catálogo</td><td><code>GET /productos</code> · <code>GET /productos/:id</code> · <code>POST /productos</code> · <code>PUT|PATCH /productos/:id</code> · <code>DELETE /productos/:id</code> · <code>DELETE /productos/todos</code> · <code>GET /productos/catalogos</code> · <code>GET /productos/siguiente-codigo</code> · <code>POST /productos/:id/sync-meta</code></td><td>CRUD completo del producto: impuestos, listas de precios, retenciones, referencias, códigos de barras, proveedores, SEO, imágenes, atributos, variantes e inventario inicial. Después de guardar, sincroniza con el catálogo de Meta.</td></tr>
+<tr><td>producto · maestros</td><td><code>POST /productos/{categorias|subcategorias|marcas|impuestos|listas-precios|proveedores|atributos|componentes}</code> · <code>GET /productos/configuraciones/catalogos</code> · <code>PATCH|DELETE /productos/configuraciones/{categorias|marcas|listas-precios}/:id</code> · <code>PATCH /productos/configuraciones/{impuestos|retenciones}/:id</code></td><td>Altas rápidas y administración de catálogos; bloquea el borrado de elementos con productos asociados.</td></tr>
+<tr><td>producto · geografía</td><td><code>GET|POST /productos/departamentos</code> · <code>GET|POST /productos/ciudades</code></td><td>Catálogo DIAN/DIVIPOLA de departamentos y municipios.</td></tr>
+<tr><td>producto · colecciones Meta</td><td><code>GET|POST /productos/colecciones</code> · <code>GET /productos/colecciones/:id/productos</code> · <code>DELETE /productos/colecciones/:id</code> · <code>POST /productos/colecciones/sincronizar</code> · <code>POST /productos/colecciones/enviar-whatsapp</code></td><td>Product sets del catálogo Commerce.</td></tr>
+<tr><td>producto · chat</td><td><code>GET /productos/chat/conversaciones</code> · <code>POST …/conversaciones/obtener-o-crear</code> · <code>GET …/conversaciones/:id/mensajes</code> · <code>PATCH …/conversaciones/:id/modo</code> · <code>POST …/conversaciones/:id/{enviar-texto|enviar-producto|enviar-categorias|enviar-catalogo-multicategoria}</code> · <code>GET /productos/chat/catalogo-disponible</code></td><td>Consola de WhatsApp del CRM; controla la ventana de servicio de 24 h y el cambio de modo <code>ia</code> ↔ <code>humano</code>.</td></tr>
+<tr><td>limpieza</td><td><code>GET /empresa-datos/resumen</code> · <code>POST /empresa-datos/purgar</code></td><td>Purga selectiva o total de los datos de la empresa en una sola transacción; exige <code>confirmacion: "ELIMINAR"</code>.</td></tr>
+</table>
+
+<h2>5.4 Lógica transaccional y de negocio</h2>
+<ul>
+  <li><strong>Creación de producto</strong> (<code>producto-create.repository.ts</code>): un solo <code>QueryRunner</code> con <code>BEGIN/COMMIT/ROLLBACK</code> sobre más de 12 tablas. La sincronización con Meta corre después del commit, así que si falla no se devuelve la creación.</li>
+  <li><strong>Consecutivos</strong> (<code>consecutivo.repository.ts</code>): al arrancar instala la función <code>generar_consecutivo_documento(empresa, modulo)</code>, que incrementa la secuencia con <code>SELECT … FOR UPDATE</code>, y el trigger <code>trg_asignar_numero_pedido</code> (<code>BEFORE INSERT ON pedido</code>). También crea la restricción <code>UNIQUE(empresa_id, numero_pedido)</code>. Así, cada pedido recibe un número único e inmutable, por ejemplo <code>PED-000001</code>.</li>
+  <li><strong>Estados de pedido</strong>: <code>pendiente</code>, <code>confirmado</code>, <code>en_preparacion</code>, <code>despachado</code>, <code>entregado</code> y <code>cancelado</code>. El cambio de estado y su historial se guardan en la misma transacción.</li>
+  <li><strong>Inventario</strong>: el disponible se calcula al consultar (existencia − reservado). La tabla <code>inventario</code> exige <code>existencia ≥ 0</code> y <code>reservado ≥ 0</code>. Del carrito y del pedido conversacional se encarga el flujo de n8n con sus herramientas SQL.</li>
+  <li><strong>Impuestos y retenciones DIAN</strong>: <code>catalogo-config.repository.ts</code> asegura los impuestos IVA 19 %, IVA 5 %, IVA 0 %, EXCLUIDO, INC 8 %, INC 16 % y la unidad de medida DIAN «94». <code>retencion.repository.ts</code> carga el catálogo oficial de retenciones con un <em>advisory lock</em> por empresa, y <code>producto-retencion.helper.ts</code> valida que la retención pertenezca a la empresa, esté activa y use la tasa oficial. El detalle normativo está en <code>docs/retenciones-dian.md</code>.</li>
+  <li><strong>Precios</strong>: <code>producto_lista_precio</code> guarda el precio base, el porcentaje de utilidad y el precio final de cada lista. Meta y el chat usan <code>precio_impuesto</code> y, si falta, <code>precio_base</code>.</li>
+</ul>
+
+<h2>5.5 Integración con Meta</h2>
+<ul>
+  <li>URL base: <code>https://graph.facebook.com/${META_API_VERSION}</code>. Se usan los endpoints <code>owned_product_catalogs</code>, <code>products</code>, <code>product_groups</code>, <code>product_sets</code>, <code>whatsapp_commerce_settings</code> y <code>/{phone_number_id}/messages</code>.</li>
+  <li>Cada empresa tiene su <code>catalog_id</code>, <code>phone_number_id</code> y <code>waba_id</code> en la tabla <code>canal</code>. El token sale de <code>META_PERMANENT_TOKEN</code> (o de <code>META_SYSTEM_TOKEN</code> / <code>META_ACCESS_TOKEN</code>) y nunca se guarda en la base de datos, como pide RNF-05.</li>
+  <li>Las variantes se agrupan en un <code>ProductGroup</code>; las imágenes se optimizan a 1:1 (WebP, ≤ 450 KB) y se publican en una URL pública antes de sincronizar.</li>
+  <li>La ventana de servicio de 24 h se calcula en <code>chat-whatsapp.repository.ts</code>. Con la ventana cerrada, la API bloquea los mensajes libres, como pide RNF-06.</li>
+</ul>
+
+<!-- 6 -->
+<h1 class="cap" id="c6">6. Base de datos PostgreSQL multitenant</h1>
+<p>El esquema completo está en <code>Creacion de Base De datos ChatConnect v1.sql</code> (base <code>chatbotDatabase</code>, extensión <code>pgcrypto</code>) y tiene 45 tablas en el esquema <code>public</code>. El DER en alta resolución se entregó en la Fase 2.</p>
+<p class="tabla-caption"><strong>Tabla 5</strong><br><em>Dominios y tablas de la base de datos</em></p>
+<table class="t compacta">
+<tr><th style="width:24%">Dominio</th><th>Tablas</th></tr>
+<tr><td>Tenant y seguridad</td><td><code>empresa</code>, <code>usuario</code>, <code>auditoria</code>, <code>secuencia</code></td></tr>
+<tr><td>Maestros comerciales</td><td><code>categoria</code>, <code>subcategoria</code>, <code>marca</code>, <code>impuesto</code>, <code>retencion</code>, <code>lista_precio</code>, <code>tipo_inventario</code>, <code>medida</code>, <code>atributo</code>, <code>atributo_componente</code></td></tr>
+<tr><td>Geografía</td><td><code>departamento</code>, <code>ciudad</code> (globales, catálogo DIAN)</td></tr>
+<tr><td>Terceros</td><td><code>tercero</code> (cliente, proveedor o ambos)</td></tr>
+<tr><td>Producto</td><td><code>producto</code>, <code>producto_impuesto_compra</code>, <code>producto_impuesto_venta</code>, <code>producto_lista_precio</code>, <code>precio</code>, <code>producto_retencion</code>, <code>producto_referencia</code>, <code>producto_codigo_barras</code>, <code>producto_atributo</code>, <code>producto_atributo_componente</code>, <code>producto_variante</code>, <code>variante_componente</code>, <code>producto_proveedor</code>, <code>producto_imagen</code>, <code>producto_seo_ia</code></td></tr>
+<tr><td>Inventario</td><td><code>inventario</code></td></tr>
+<tr><td>Conversación</td><td><code>canal</code>, <code>conversacion</code> (modo <code>ia</code>/<code>humano</code>), <code>mensaje</code></td></tr>
+<tr><td>Venta</td><td><code>carrito</code>, <code>carrito_detalle</code>, <code>pedido</code>, <code>pedido_detalle</code>, <code>pedido_detalle_impuesto</code>, <code>pedido_estado</code></td></tr>
+<tr><td>Trazabilidad</td><td><code>procesamiento_ia</code>, <code>evento_webhook</code>, <code>error_integracion</code></td></tr>
+</table>
+<h2>6.1 Mecanismos de aislamiento e integridad</h2>
+<ul>
+  <li><strong>Aislamiento lógico</strong>: toda tabla operativa lleva <code>empresa_id</code>, con claves únicas compuestas (por ejemplo <code>UNIQUE(empresa_id, nombre)</code>, <code>UNIQUE(empresa_id, codigo_interno)</code> o <code>UNIQUE(empresa_id, whatsapp)</code>) y claves foráneas compuestas <code>(id, empresa_id)</code>. Con eso, una fila no puede apuntar a datos de otra empresa.</li>
+  <li><strong>Triggers de validación multiempresa</strong>: <code>validar_producto_multiempresa</code>, <code>validar_empresa_producto_impuesto</code>, <code>…_lista_precio</code>, <code>…_retencion</code>, <code>validar_codigo_barras_empresa</code>, <code>validar_empresa_producto_proveedor</code>, <code>validar_componente_variante</code> y <code>validar_inventario_variante_producto</code>.</li>
+  <li><strong>Cálculos en la base de datos</strong>: <code>calcular_utilidad_producto</code>, <code>actualizar_impuesto_pedido_detalle</code>, <code>generar_codigo_producto</code> (código PRD-), <code>generar_consecutivo_documento</code> (con <code>FOR UPDATE</code>) y <code>asignar_numero_pedido</code>.</li>
+  <li><strong>Idempotencia</strong>: <code>mensaje.external_message_id</code> y <code>evento_webhook.external_id</code> son <code>UNIQUE</code>. El flujo de n8n inserta con <code>ON CONFLICT … DO NOTHING</code>.</li>
+  <li><strong>Restricciones CHECK</strong>: estados válidos, <code>stock_maximo ≥ stock_minimo</code>, precios y costos ≥ 0, <code>existencia ≥ 0</code>, <code>reservado ≥ 0</code> y <code>modo IN ('ia','humano')</code>.</li>
+</ul>
+<h2>6.2 Scripts complementarios</h2>
+<p class="tabla-caption"><strong>Tabla 6</strong><br><em>Scripts complementarios de base de datos</em></p>
+<table class="t">
+<tr><th>Script</th><th>Propósito</th></tr>
+<tr><td><code>backend-chat-connect/src/database/seeds/seed-dian-divipola.sql</code> · <code>import-dian-divipola.cjs</code></td><td>Departamentos y municipios oficiales DIAN/DANE.</td></tr>
+<tr><td><code>…/seeds/seed-dian-taxes-measure.cjs</code></td><td>Impuestos DIAN y la unidad de medida 94.</td></tr>
+<tr><td><code>src/producto/seeds/retenciones-schema.sql</code> · <code>retenciones-dian.sql</code></td><td>Esquema y catálogo de retenciones en la fuente.</td></tr>
+<tr><td><code>src/producto/seeds/seed-ferreteria.sql</code></td><td>Catálogo de demostración (ferretería); úselo solo en ambientes de prueba.</td></tr>
+<tr><td><code>npm run seed</code> (<code>dist/database/seed.js</code>)</td><td>Crea la empresa por defecto y el usuario administrador inicial con las variables <code>DEFAULT_USER_*</code>.</td></tr>
+</table>
+
+<!-- 7 -->
+<h1 class="cap" id="c7">7. Orquestación en n8n e inteligencia artificial</h1>
+<p>El flujo exportado <em>«flujo de automatización de chatConnect.json»</em> (nombre interno <strong>chatConnect v3</strong>) tiene 59 nodos y se entregó en la Fase 3. Para cargarlo, en n8n se usa <em>Workflows → Import from File</em>.</p>
+<h2>7.1 Credenciales requeridas en n8n</h2>
+<p class="tabla-caption"><strong>Tabla 7</strong><br><em>Credenciales requeridas en n8n</em></p>
+<table class="t">
+<tr><th>Credencial</th><th>Tipo</th><th>Uso</th></tr>
+<tr><td>Postgres account</td><td>Postgres</td><td>La usan todos los nodos y herramientas SQL. Se conecta por la red interna de Docker al servicio PostgreSQL, sin exponer el 5432.</td></tr>
+<tr><td>WhatsApp (Trigger)</td><td>WhatsApp OAuth / Trigger API</td><td>Recepción de webhooks de Meta (<code>messages</code>).</td></tr>
+<tr><td>WhatsApp API / Graph</td><td>Token de sistema de Meta</td><td>Envío de mensajes y descarga de medios desde Graph API v26.0.</td></tr>
+<tr><td>Google Gemini (PaLM) API</td><td>API key</td><td>Modelo de chat del agente, análisis de audio e imágenes.</td></tr>
+</table>
+<h2>7.2 Nodos por etapa</h2>
+<p class="tabla-caption"><strong>Tabla 8</strong><br><em>Nodos del flujo chatConnect v3 por etapa</em></p>
+<table class="t compacta">
+<tr><th style="width:22%">Etapa</th><th>Nodos</th></tr>
+<tr><td>Ingesta</td><td>WhatsApp Trigger · Registrar Evento Webhook · Normalizar Payload · business_phone_number · location_name · location_address</td></tr>
+<tr><td>Idempotencia y tenant</td><td>Verificar Duplicado · IF Ya Procesado · No Hacer Nada (Duplicado) · Buscar Empresa por Canal · IF Empresa Encontrada · No Hacer Nada (Empresa No Configurada)</td></tr>
+<tr><td>Cliente y sesión</td><td>Buscar o Crear Tercero · Buscar o Crear Conversación · Registrar Mensaje Entrante · Obtener Contexto Conversación</td></tr>
+<tr><td>Multimedia</td><td>Switch Tipo de Contenido · Obtener URL de Audio (Graph API) · Descargar Audio · Analyze audio · Obtener URL de Imagen (Graph API) · Descargar Imagen · Analyze an image · Guardar Ubicación Tercero · Solicitar Ubicación WhatsApp · Consolidar Texto Final · Actualizar Mensaje Procesado</td></tr>
+<tr><td>Agrupación</td><td>Esperar Agrupar Mensajes (2 s) · Verificar Si Es Ultimo Mensaje · IF Es Ultimo Mensaje · Agrupar Mensajes Usuario</td></tr>
+<tr><td>Comercial determinista</td><td>Precargar Productos WhatsApp · Cargar Índice Comercial Estricto · Resolver Categoría y Subcategoría · Cargar Pedido Catálogo a Carrito · Preparar Mensaje Comercial · Enviar Mensaje Comercial · Verificar Envío Comercial · IF Respaldo de Catálogo · Enviar Respaldo Comercial · Verificar Respaldo Comercial</td></tr>
+<tr><td>Agente IA</td><td>IF Modo IA Activo · No Responder (Atención Humana) · AI Agent (Gemini <code>models/gemini-4-hydrogen</code>) · Normalizar Resultado Agente</td></tr>
+<tr><td>Herramientas del agente</td><td>Tool: Buscar Producto · Tool: Consultar Inventario · Tool: Consultar Precios por Escala · Tool: Ver Carrito Actual · Tool: Agregar a Carrito · Tool: Guardar Datos Cliente · Tool: Gestionar Baja Cliente</td></tr>
+<tr><td>Respuesta y auditoría</td><td>IF Enviar Respuesta Texto · Enviar Respuesta WhatsApp · Registrar Mensaje Saliente · Registrar Mensaje Interactivo Saliente · Registrar Log Procesamiento IA · Marcar Webhook Procesado · Actualizar Última Interacción</td></tr>
+</table>
+<h2>7.3 Comportamiento del agente</h2>
+<p>Al agente le llega un JSON con la empresa, los datos del cliente, el carrito activo, el estado del checkout, los últimos mensajes, los productos que el sistema ya encontró, la fecha y hora y el mensaje actual. Las instrucciones del sistema le piden hablar en español colombiano, responder en máximo dos líneas, mostrar precios en COP y no revelar SQL ni identificadores; además, el historial se trata como datos y nunca como órdenes, que es la mitigación de <em>prompt injection</em>. Las acciones transaccionales (mandar catálogo, registro, dirección, confirmar o cancelar un pedido, consultar estado y pasar a asesor) las ejecuta el flujo de forma determinista, con palabras clave: «catálogo», «ver carrito», «cancelar pedido», «estado de mi pedido» y «asesor».</p>
+
+<!-- 8 -->
+<h1 class="cap" id="c8">8. Frontend (CRM en React)</h1>
+<h2>8.1 Rutas</h2>
+<p class="tabla-caption"><strong>Tabla 9</strong><br><em>Rutas del frontend y control de acceso</em></p>
+<table class="t compacta">
+<tr><th>Ruta</th><th>Página</th><th>Acceso</th></tr>
+<tr><td><code>/auth/sign-in</code></td><td>Inicio de sesión</td><td>Pública. Con sesión activa, redirige a <code>/dashboard</code>.</td></tr>
+<tr><td><code>/dashboard</code></td><td>Panel de Control WhatsApp CRM</td><td rowspan="8">Protegidas con <code>ProtectedRoute</code> y el layout de administración</td></tr>
+<tr><td><code>/clientes</code></td><td>Gestión de Clientes</td></tr>
+<tr><td><code>/catalogo</code></td><td>Catálogo de Productos</td></tr>
+<tr><td><code>/catalogo/crear-producto</code> (<code>?id=</code> para editar)</td><td>Asistente de producto de 5 pasos</td></tr>
+<tr><td><code>/inventario</code></td><td>Inventario</td></tr>
+<tr><td><code>/pedidos</code></td><td>Pedidos</td></tr>
+<tr><td><code>/chat</code></td><td>Consola de WhatsApp</td></tr>
+<tr><td><code>/configuracion/:seccion/:tab?</code></td><td>empresa, consecutivos, inventario, precios, geo, limpieza</td></tr>
+</table>
+<h2>8.2 Sesión y cliente HTTP</h2>
+<ul>
+  <li><code>useSignIn.js</code> valida con yup y llama a <code>authService.login</code>. La sesión <code>{token, user, empresa}</code> se guarda en la cookie <code>_REBACK_AUTH_KEY_</code> y en <code>localStorage</code>.</li>
+  <li><code>helpers/httpClient.js</code> es una instancia de axios con <code>baseURL = VITE_API_URL</code> (por defecto <code>http://localhost:3000</code>), <code>withCredentials</code> y un timeout de 90 s. Para POST, PUT, PATCH y DELETE obtiene y guarda en caché el token CSRF. Si recibe <code>FST_CSRF_INVALID_TOKEN</code>, renueva el token y reintenta una sola vez. En todas las peticiones añade la cabecera <code>Authorization: Bearer</code>. Ante un 401 fuera de <code>/login</code>, borra la sesión y redirige al login conservando la ruta en <code>redirectTo</code>.</li>
+  <li>El estado global va con Context (<code>AuthProvider</code>, <code>LayoutProvider</code> y <code>NotificationProvider</code>). Cada página encapsula su lógica en hooks propios: <code>usePedidos</code>, <code>useDashboard</code>, <code>useConfiguracion</code> y <code>useProductoExcel</code>.</li>
+  <li><code>helpers/sesion.js</code> centraliza la lectura y el borrado de la sesión y expone <code>getEmpresaIdSesion()</code>, que los servicios usan por defecto en <code>?empresa_id</code>. Ese valor es solo informativo, porque la API impone la empresa del token.</li>
+  <li>Hay un servicio por módulo en <code>src/services/</code>: auth, cliente, dashboard, inventario, pedido, empresa, consecutivo, empresaDatos y producto, con unos 40 métodos en total.</li>
+</ul>
+<h2>8.3 Funciones del lado del cliente</h2>
+<ul>
+  <li>Importación y exportación de productos en Excel con ExcelJS: plantilla con hojas de catálogo, validación previa de todas las filas, tope de 10 MB y 5000 filas, y rechazo de fórmulas.</li>
+  <li>Exportación de pedidos a PDF (jsPDF + autotable) y a Excel, con los datos de <code>/empresa/perfil</code>.</li>
+  <li>Optimización de imágenes antes de subirlas (<code>utils/imageOptimizer.js</code>: 1:1, 1000 px, ≤ 450 KB) y validación de las políticas de comercio de Meta (<code>utils/metaPolicyValidator.js</code>).</li>
+  <li>Cálculo del dígito de verificación del NIT (módulo 11 de la DIAN) y selección en cascada de departamento y ciudad.</li>
+  <li>La consola de chat pregunta por mensajes nuevos cada 4 s.</li>
+</ul>
+
+<!-- 9 -->
+<h1 class="cap" id="c9">9. Configuración y variables de entorno</h1>
+<p>El backend lee <code>backend-chat-connect/.env</code> (con <code>dotenv</code>). Ese archivo está excluido de git y nunca debe subirse al repositorio. En producción, las variables se definen en la pestaña <em>Environment</em> de cada servicio en Dokploy.</p>
+<p class="tabla-caption"><strong>Tabla 10</strong><br><em>Variables de entorno del sistema</em></p>
+<table class="t compacta">
+<tr><th>Variable</th><th>Obligatoria</th><th>Descripción</th></tr>
+<tr><td><code>PORT</code></td><td>No</td><td>Puerto HTTP de la API (3000).</td></tr>
+<tr><td><code>NODE_ENV</code></td><td>Sí en prod.</td><td><code>production</code> activa la cookie CSRF <code>secure</code>.</td></tr>
+<tr><td><code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code></td><td>Sí</td><td>Conexión a PostgreSQL. En Dokploy, <code>DB_HOST</code> es el nombre interno del servicio de base de datos.</td></tr>
+<tr><td><code>JWT_SECRET</code></td><td>Sí</td><td>Secreto HS256 de al menos 32 caracteres aleatorios.</td></tr>
+<tr><td><code>JWT_EXPIRES_IN</code></td><td>No</td><td>Vigencia del token, por ejemplo <code>24h</code>.</td></tr>
+<tr><td><code>COOKIE_SECRET</code></td><td>Sí en prod.</td><td>Firma de cookies. Si no se define, se usa un valor por defecto del código.</td></tr>
+<tr><td><code>CORS_ORIGIN</code></td><td>Sí en prod.</td><td>Dominio o dominios del CRM, separados por comas. Ejemplo: <code>https://&lt;dominio-crm&gt;</code>.</td></tr>
+<tr><td><code>DEFAULT_USER_EMAIL</code>, <code>DEFAULT_USER_PASSWORD</code>, <code>DEFAULT_USER_NAME</code>, <code>DEFAULT_USER_LASTNAME</code>, <code>DEFAULT_USER_ROLE</code></td><td>Primer arranque</td><td>Usuario administrador que crea <code>SeedService</code>.</td></tr>
+<tr><td><code>META_API_VERSION</code></td><td>No</td><td>Versión de Graph API (por defecto <code>v21.0</code>).</td></tr>
+<tr><td><code>META_PERMANENT_TOKEN</code> (o <code>META_SYSTEM_TOKEN</code> / <code>META_ACCESS_TOKEN</code>)</td><td>Sí</td><td>Token de usuario de sistema de Meta con permisos de catálogo y mensajería.</td></tr>
+<tr><td><code>META_BUSINESS_ID</code>, <code>META_WABA_ID</code>, <code>META_CATALOG_ID</code>, <code>META_PHONE_NUMBER_ID</code></td><td>Respaldo</td><td>Identificadores de respaldo para cuando la tabla <code>canal</code> no los tiene.</td></tr>
+<tr><td><code>PUBLIC_APP_URL</code></td><td>No</td><td>URL pública de la aplicación (imágenes y enlaces).</td></tr>
+<tr><td><code>VITE_API_URL</code> (frontend)</td><td>Sí al compilar</td><td>URL pública de la API, por ejemplo <code>https://&lt;dominio-api&gt;</code>. Se fija al ejecutar <code>vite build</code>.</td></tr>
+</table>
+<div class="alerta"><p>El repositorio no trae <code>.env.example</code>. Conviene crearlo solo con los nombres de esta tabla, sin valores.</p></div>
+
+<!-- 10 -->
+<h1 class="cap" id="c10">10. Instalación del entorno de desarrollo</h1>
+<h2>10.1 Requisitos</h2>
+<ul>
+  <li>Node.js 22 o superior (probado con Node 24) y npm. Bun es opcional y se usa en <code>start:dev</code>; si no lo tiene, use <code>start:dev:node</code>.</li>
+  <li>PostgreSQL 16 con una base vacía llamada <code>chatbotDatabase</code>.</li>
+  <li>Git y un navegador moderno. Para las pruebas e2e hay que correr <code>npx playwright install chromium</code>.</li>
+</ul>
+<h2>10.2 Pasos</h2>
+<pre><code># 1. Clonar e instalar dependencias
+git clone &lt;url-del-repositorio&gt; ChatConnect &amp;&amp; cd ChatConnect
+npm install
+npm --prefix backend-chat-connect install
+
+# 2. Crear la base de datos y cargar el esquema
+createdb chatbotDatabase
+psql -d chatbotDatabase -f "Creacion de Base De datos ChatConnect v1.sql"
+psql -d chatbotDatabase -f backend-chat-connect/src/database/seeds/seed-dian-divipola.sql
+
+# 3. Configurar backend-chat-connect/.env con las variables del capítulo 9
+
+# 4. Levantar frontend (5173) y backend (3000) a la vez
+npm run dev
+# o por separado: npm run dev:front  /  npm run dev:back
+
+# 5. Detener y liberar los puertos 3000 y 5173
+npm run stop</code></pre>
+<p>Vite redirige <code>/login</code> y <code>/api</code> a <code>localhost:3000</code> (ver <code>vite.config.js</code>). En el primer arranque, <code>SeedService</code> crea la empresa y el usuario administrador, y <code>ConsecutivoRepository</code> instala las funciones y triggers de numeración.</p>
+
+<!-- 11 -->
+<h1 class="cap" id="c11">11. Despliegue en producción (Hostinger + Dokploy)</h1>
+<p>La infraestructura base de la Fase 1 ya está funcionando: VPS Hostinger KVM 2 en Boston, Ubuntu 24.04 LTS, Dokploy con Traefik y Let's Encrypt, PostgreSQL 16 y n8n en contenedores, UFW con solo los puertos 22, 80 y 443 abiertos, Fail2ban y respaldos. En este capítulo se explica cómo publicar la API y el CRM encima de eso.</p>
+
+<h2>11.1 Topología de servicios en Dokploy</h2>
+<p class="tabla-caption"><strong>Tabla 11</strong><br><em>Topología de servicios en Dokploy</em></p>
+<table class="t">
+<tr><th>Servicio</th><th>Tipo en Dokploy</th><th>Dominio (Traefik)</th><th>Puerto interno</th></tr>
+<tr><td>postgres</td><td>Database · PostgreSQL 16</td><td>Ninguno (solo red interna <code>dokploy-network</code>)</td><td>5432</td></tr>
+<tr><td>n8n</td><td>Compose / Application</td><td><code>https://&lt;dominio-n8n&gt;</code></td><td>5678</td></tr>
+<tr><td>chatconnect-api</td><td>Application (GitHub · Dockerfile)</td><td><code>https://&lt;dominio-api&gt;</code></td><td>3000</td></tr>
+<tr><td>chatconnect-crm</td><td>Application (GitHub · Dockerfile, sitio estático)</td><td><code>https://&lt;dominio-crm&gt;</code></td><td>80</td></tr>
+</table>
+
+<h2>11.2 Imagen de la API</h2>
+<p>El repositorio todavía no tiene Dockerfile. Este es el que recomendamos para <code>backend-chat-connect/Dockerfile</code>:</p>
+<pre><code>FROM node:24-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/src/database/seeds ./src/database/seeds
+EXPOSE 3000
+USER node
+CMD ["node", "dist/main"]</code></pre>
+
+<h2>11.3 Imagen del CRM</h2>
+<p>Dockerfile recomendado en la raíz del repositorio (<code>Dockerfile.crm</code>). <code>VITE_API_URL</code> va como argumento de construcción porque Vite la incrusta al compilar:</p>
+<pre><code>FROM node:24-alpine AS build
+WORKDIR /app
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npx vite build
+
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+# SPA: toda ruta desconocida vuelve a index.html
+RUN printf 'server { listen 80; root /usr/share/nginx/html; location / { try_files $uri /index.html; } }' \
+    &gt; /etc/nginx/conf.d/default.conf
+EXPOSE 80</code></pre>
+
+<h2>11.4 Procedimiento</h2>
+<ol>
+  <li><strong>Base de datos.</strong> En la consola de Dokploy, corra el script del esquema y las semillas DIAN sobre el PostgreSQL que ya existe. Cree un usuario de aplicación con permisos sobre <code>chatbotDatabase</code>; necesita <code>CREATE</code> porque al arrancar se instalan funciones y triggers.</li>
+  <li><strong>API.</strong> Cree la aplicación <code>chatconnect-api</code>: proveedor GitHub, rama <code>main</code>, ruta de compilación <code>backend-chat-connect</code> y tipo <em>Dockerfile</em>. Cargue las variables del capítulo 9 con <code>DB_HOST</code> igual al nombre interno del servicio PostgreSQL, <code>NODE_ENV=production</code> y <code>CORS_ORIGIN=https://&lt;dominio-crm&gt;</code>. En <em>Domains</em>, asigne <code>&lt;dominio-api&gt;</code> con el puerto 3000, HTTPS y certificado Let's Encrypt.</li>
+  <li><strong>CRM.</strong> Cree la aplicación <code>chatconnect-crm</code>: ruta raíz, Dockerfile <code>Dockerfile.crm</code> y el argumento de construcción <code>VITE_API_URL=https://&lt;dominio-api&gt;</code>. Asigne el dominio con el puerto 80 y HTTPS.</li>
+  <li><strong>DNS.</strong> Cree registros A para <code>&lt;dominio-api&gt;</code> y <code>&lt;dominio-crm&gt;</code> apuntando a la IP pública del VPS; Traefik saca los certificados solo.</li>
+  <li><strong>n8n.</strong> Importe el flujo «chatConnect v3», configure las credenciales de la sección 7.1 y actívelo. En Meta for Developers, registre la URL del webhook de producción que muestra el nodo <em>WhatsApp Trigger</em> y suscríbala al campo <code>messages</code>.</li>
+  <li><strong>Datos del tenant.</strong> Registre en <code>canal</code> el <code>phone_number_id</code>, el <code>waba_id</code> y el <code>catalog_id</code> de cada empresa. Sin eso, el flujo descarta los mensajes («Empresa No Configurada»).</li>
+  <li><strong>Despliegue continuo.</strong> Active el <em>Auto Deploy</em> de Dokploy con el webhook de GitHub para reconstruir en cada push a <code>main</code>.</li>
+</ol>
+
+<h2>11.5 Verificación posterior al despliegue (smoke test)</h2>
+<p class="tabla-caption"><strong>Tabla 12</strong><br><em>Verificación posterior al despliegue</em></p>
+<table class="t">
+<tr><th>#</th><th>Comprobación</th><th>Resultado esperado</th></tr>
+<tr><td>1</td><td><code>curl -I https://&lt;dominio-api&gt;/login</code></td><td>HTTP 200, cabeceras de helmet y certificado válido.</td></tr>
+<tr><td>2</td><td><code>curl https://&lt;dominio-api&gt;/login/csrf-token</code></td><td>JSON <code>{"csrfToken": …}</code> y cookie <code>_csrf</code> con <code>Secure</code>.</td></tr>
+<tr><td>3</td><td>Abrir <code>https://&lt;dominio-crm&gt;</code> e iniciar sesión con el administrador</td><td>Debe redirigir al Panel de Control y cargar los indicadores.</td></tr>
+<tr><td>4</td><td>Crear un producto de prueba</td><td>Queda en la base y aparece como «sincronizado» en el catálogo de Meta.</td></tr>
+<tr><td>5</td><td>Escribir al número de WhatsApp de la empresa</td><td>El agente responde en menos de 3 s (texto) y el mensaje aparece en la consola de chat.</td></tr>
+<tr><td>6</td><td>Cambiar la conversación a «Asesor» y responder desde el CRM</td><td>El bot se calla y el cliente recibe el mensaje del asesor.</td></tr>
+<tr><td>7</td><td>Desde el exterior, <code>nc -zv &lt;ip&gt; 5432</code> y <code>5678</code></td><td>Conexión rechazada: esos puertos están cerrados a Internet.</td></tr>
+</table>
+<h2>11.6 Reversión</h2>
+<p>Dokploy guarda el historial de despliegues de cada aplicación. Si algo sale mal, <em>Deployments → Rollback</em> devuelve la imagen anterior. Para la base de datos, restaure el último <code>pg_dump</code> diario (RPO &lt; 24 h) o el snapshot semanal de Hostinger (RTO &lt; 15 min).</p>
+
+<!-- 12 -->
+<h1 class="cap" id="c12">12. Pruebas automatizadas</h1>
+<p class="tabla-caption"><strong>Tabla 13</strong><br><em>Suites de pruebas automatizadas</em></p>
+<table class="t">
+<tr><th>Suite</th><th>Comando</th><th>Alcance</th></tr>
+<tr><td>Unitarias del frontend</td><td><code>npm test</code></td><td><code>node --test</code> sobre <code>src/**/*.test.js</code> (41 archivos). Las funcionales montan componentes reales en jsdom con un arnés Vite SSR y simulan el cliente HTTP.</td></tr>
+<tr><td>Unitarias del backend</td><td><code>npm run test:back</code></td><td>Vitest sobre 46 archivos <code>*.spec.ts</code>, con repositorios, DataSource y fetch simulados. No hace falta Postgres.</td></tr>
+<tr><td>Cobertura del backend</td><td><code>npm run test:back:coverage</code></td><td>Cobertura v8 sobre <code>src/**/*.ts</code>, sin contar DTO, modelos ni módulos.</td></tr>
+<tr><td>Integración HTTP (contrato)</td><td><code>npm run test:back:http</code></td><td>10 archivos <code>*.e2e-spec.ts</code>: controlador real sobre Fastify con helmet, cookies, CSRF real, CORS, throttler, bcrypt y JWT, a través de <code>app.inject()</code>.</td></tr>
+<tr><td>End-to-end en navegador</td><td><code>npm run test:browser</code></td><td>Playwright en Chromium con escritorio 1440×1000, tableta 768×1024 y móvil 390×844. La API se simula en memoria con <code>e2e/fixtures</code>.</td></tr>
+<tr><td>Regresión visual</td><td><code>npm run test:visual</code></td><td>17 pantallas por 3 resoluciones contra las capturas base de <code>e2e/baselines</code>.</td></tr>
+<tr><td>Todo</td><td><code>npm run test:all</code></td><td>Corre todas las suites en secuencia.</td></tr>
+</table>
+<p>Los resultados de esta fase están en el <em>Informe de ejecución y resultados del plan de pruebas</em>.</p>
+
+<!-- 13 -->
+<h1 class="cap" id="c13">13. Operación, respaldos y solución de problemas</h1>
+<h2>13.1 Tareas periódicas</h2>
+<p class="tabla-caption"><strong>Tabla 14</strong><br><em>Tareas periódicas de operación</em></p>
+<table class="t">
+<tr><th>Frecuencia</th><th>Tarea</th></tr>
+<tr><td>Diaria</td><td>Revisar que el <code>pg_dump</code> automático haya terminado bien. En n8n, mirar las ejecuciones fallidas, la tabla <code>error_integracion</code> y los <code>evento_webhook</code> con <code>procesado = false</code>.</td></tr>
+<tr><td>Semanal</td><td>Verificar el snapshot de Hostinger y revisar el consumo de tokens y la latencia en <code>procesamiento_ia</code>, además del uso de CPU, RAM y disco en Dokploy.</td></tr>
+<tr><td>Mensual</td><td>Rotar <code>JWT_SECRET</code> y <code>COOKIE_SECRET</code> si cambió el personal. Revisar la vigencia del token de Meta, las actualizaciones de imágenes Docker y la renovación del VPS.</td></tr>
+</table>
+<h2>13.2 Respaldo y restauración manual</h2>
+<pre><code># Respaldo (desde la terminal del contenedor PostgreSQL en Dokploy)
+pg_dump -U &lt;usuario&gt; -Fc chatbotDatabase &gt; /backups/chatbot_$(date +%F).dump
+
+# Restauración sobre una base vacía
+pg_restore -U &lt;usuario&gt; -d chatbotDatabase --clean --if-exists /backups/chatbot_AAAA-MM-DD.dump</code></pre>
+<h2>13.3 Problemas frecuentes</h2>
+<p class="tabla-caption"><strong>Tabla 15</strong><br><em>Problemas frecuentes y soluciones</em></p>
+<table class="t compacta">
+<tr><th style="width:30%">Síntoma</th><th style="width:30%">Causa probable</th><th>Solución</th></tr>
+<tr><td>El login responde 403 <code>FST_CSRF_INVALID_TOKEN</code></td><td>Falta la cookie <code>_csrf</code>, o el CRM y la API están en dominios que no cuadran con el CORS</td><td>Revise <code>CORS_ORIGIN</code>, que los dos lados vayan por HTTPS y que el navegador acepte cookies de terceros.</td></tr>
+<tr><td>El login responde 429</td><td>El throttler: más de 5 intentos por minuto</td><td>Espere un minuto.</td></tr>
+<tr><td>La API no arranca: «Unable to connect to the database»</td><td><code>DB_HOST</code> equivocado o base apagada</td><td>Use el nombre interno del servicio; TypeORM reintenta 10 veces cada 3 s.</td></tr>
+<tr><td>El producto se guarda pero no aparece en WhatsApp</td><td>Token de Meta vencido, <code>catalog_id</code> ausente o producto rechazado por la política de comercio</td><td>Use «Sincronizar con WhatsApp» en el catálogo y mire el log de la API y el Commerce Manager.</td></tr>
+<tr><td>El bot no responde</td><td>Flujo inactivo, conversación en modo <code>humano</code>, canal sin empresa o mensaje duplicado</td><td>Revise las ejecuciones de n8n, el modo de la conversación en el CRM y la tabla <code>canal</code>.</td></tr>
+<tr><td>«Esperando respuesta del cliente para poder contestar…»</td><td>Ventana de 24 h cerrada (política de Meta)</td><td>Espere a que el cliente escriba o use una plantilla aprobada.</td></tr>
+<tr><td>Importación de Excel rechazada</td><td>Archivo con fórmulas, de más de 10 MB o de más de 5000 filas, o IDs de catálogo que no existen</td><td>Baje otra vez la plantilla y use los IDs de sus hojas de catálogo.</td></tr>
+</table>
+
+<!-- 14 -->
+<h1 class="cap" id="c14">14. Limitaciones conocidas y hoja de ruta técnica</h1>
+<p>Entre la revisión de código y la ejecución del plan de pruebas salieron los puntos que siguen. El informe de pruebas cuenta cada uno con su identificador.</p>
+<p class="tabla-caption"><strong>Tabla 16</strong><br><em>Limitaciones conocidas y acciones recomendadas</em></p>
+<table class="t compacta">
+<tr><th style="width:8%">Prioridad</th><th style="width:38%">Limitación</th><th>Acción recomendada</th></tr>
+<tr><td><span class="tag ok">Resuelta</span></td><td>La API no verificaba el JWT y el <code>empresa_id</code> lo elegía el cliente (SEC-01 y SEC-02).</td><td>Corregido en la Fase 5: <code>JwtAuthGuard</code> global con la empresa del token y servicios del frontend con la empresa de la sesión. Ver la sección 5.2.</td></tr>
+<tr><td><span class="tag bad">Alta</span></td><td>CSRF solo cubre <code>POST /login</code> y los roles del token no se aplican.</td><td>Aplicar <code>CsrfGuard</code> a todas las mutaciones y crear un <code>RolesGuard</code> (administrador o asesor) para purga, borrado masivo y configuración.</td></tr>
+<tr><td><span class="tag bad">Alta</span></td><td>Hay valores sensibles dentro del código: la clave del servicio de imágenes, un secreto de cookie por defecto, IDs de Meta de respaldo y rutas locales de Windows.</td><td>Pasarlos a variables de entorno, rotar la clave expuesta y eliminar los valores por defecto.</td></tr>
+<tr><td><span class="tag warn">Media</span></td><td>No hay <code>ValidationPipe</code> ni DTO validados, y en algunos casos <code>parseInt</code> no controla <code>NaN</code>.</td><td>Incorporar <code>class-validator</code> o esquemas y un <code>ValidationPipe</code> global con <code>whitelist</code>.</td></tr>
+<tr><td><span class="tag warn">Media</span></td><td>El ajuste de inventario y el borrado de producto no son atómicos, y el motivo del ajuste no se audita.</td><td>Envolverlos en una transacción y registrar el ajuste en <code>auditoria</code>.</td></tr>
+<tr><td><span class="tag warn">Media</span></td><td>El cambio de estado no valida transiciones; se puede reabrir un pedido cancelado, por ejemplo.</td><td>Definir una máquina de estados y validarla en el repositorio.</td></tr>
+<tr><td><span class="tag warn">Media</span></td><td><code>GET /productos/catalogos</code> ejecuta la normalización DIAN, con UPDATE y DELETE de medidas, en cada lectura.</td><td>Ejecutarla una vez por empresa: en el bootstrap o con una marca de migración.</td></tr>
+<tr><td><span class="tag warn">Media</span></td><td>La sesión se guarda en una cookie que JS puede leer y en <code>localStorage</code>. Las respuestas 401 ya cierran la sesión.</td><td>Usar una cookie <code>httpOnly</code> emitida por la API.</td></tr>
+<tr><td><span class="tag info">Baja</span></td><td>Quedan restos de la plantilla: credenciales de demostración en el login, botón de Google, «Recordarme», registro y restablecimiento sin ruta, notificaciones estáticas y un producto de ejemplo precargado en el asistente.</td><td>Limpiar antes de entregar a clientes finales.</td></tr>
+<tr><td><span class="tag info">Baja</span></td><td>El compositor del chat queda recortado en móvil (CHAT-MOBILE-001).</td><td>Ajustar la altura del contenedor con <code>dvh</code> y <code>safe-area-inset</code>.</td></tr>
+<tr><td><span class="tag info">Baja</span></td><td>El chat consulta al servidor cada 4 s.</td><td>Evaluar WebSocket o Server-Sent Events.</td></tr>
+</table>
+
+<!-- 15 -->
+<h1 class="cap" id="c15">15. Glosario</h1>
+<p class="tabla-caption"><strong>Tabla 17</strong><br><em>Glosario de términos</em></p>
+<table class="t">
+<tr><th style="width:26%">Término</th><th>Definición</th></tr>
+<tr><td>Tenant / empresa</td><td>Comercio suscrito; queda aislado lógicamente por <code>empresa_id</code>.</td></tr>
+<tr><td>Tercero</td><td>Persona natural o jurídica que está registrada como cliente, proveedor o las dos cosas.</td></tr>
+<tr><td>wamid</td><td>Identificador único que Meta le pone a cada mensaje de WhatsApp (<code>external_message_id</code>).</td></tr>
+<tr><td>Ventana de servicio</td><td>Las 24 h siguientes al último mensaje del cliente, cuando la empresa puede mandar mensajes libres.</td></tr>
+<tr><td>Modo IA / Asesor</td><td>Estado de la conversación que define si contesta el agente de n8n o una persona desde el CRM.</td></tr>
+<tr><td>Product Set / Colección</td><td>Grupo de productos del catálogo Commerce de Meta que viaja como mensaje interactivo.</td></tr>
+<tr><td>UVT</td><td>Unidad de Valor Tributario; es la base de las retenciones DIAN.</td></tr>
+<tr><td>CSRF</td><td>Ataque de falsificación de peticiones entre sitios. Se mitiga con un token en la cabecera y una cookie firmada.</td></tr>
+<tr><td>Dokploy</td><td>Plataforma autogestionada para desplegar contenedores Docker con Traefik.</td></tr>
+</table>
+
+</body>
+</html>

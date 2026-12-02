@@ -173,7 +173,7 @@ export class ProductoDeleteRepository {
         `SELECT catalog_id FROM public.canal WHERE empresa_id = $1 AND tipo = 'whatsapp' LIMIT 1;`,
         [empresaId],
       );
-      const catalogId = canalRows[0]?.catalog_id || process.env.META_CATALOG_ID || '912267985057130';
+      const catalogId = canalRows[0]?.catalog_id || process.env.META_CATALOG_ID;
 
       if (metaToken && catalogId) {
         this.logger.log(`[EliminarTodos] Consultando productos y grupos en catálogo Meta ${catalogId}...`);
@@ -219,8 +219,8 @@ export class ProductoDeleteRepository {
           );
         }
 
-        const phoneId = process.env.META_PHONE_NUMBER_ID || '1305340429332213';
-        await fetch(`https://graph.facebook.com/${apiVersion}/${phoneId}/whatsapp_commerce_settings`, {
+        const phoneId = process.env.META_PHONE_NUMBER_ID;
+        if (phoneId) await fetch(`https://graph.facebook.com/${apiVersion}/${phoneId}/whatsapp_commerce_settings`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${metaToken}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ is_catalog_visible: false, is_cart_enabled: true }),
@@ -276,8 +276,6 @@ export class ProductoDeleteRepository {
       const possiblePaths = [
         path.resolve(process.cwd(), 'dist', 'producto', 'seeds', 'seed-ferreteria.sql'),
         path.resolve(process.cwd(), 'src', 'producto', 'seeds', 'seed-ferreteria.sql'),
-        path.resolve('c:/Users/Administrator/Desktop/crm-whatssap-practica/backend-chat-connect/src/producto/seeds/seed-ferreteria.sql'),
-        path.resolve('c:/Users/Administrator/Desktop/crm-whatssap-practica/backend-chat-connect/dist/producto/seeds/seed-ferreteria.sql'),
       ];
 
       let sql = '';

@@ -1,0 +1,177 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 <repo>/backend-chat-connect
+      Coverage enabled with v8
+
+ ✓ src/producto/seeds/retenciones-sql.spec.ts (9 tests) 8ms
+ ✓ src/producto/repositories/meta-catalog.repository.spec.ts (12 tests) 51ms
+ ✓ src/producto/repositories/retencion.repository.spec.ts (25 tests) 47ms
+ ✓ src/database/seed.service.spec.ts (9 tests) 376ms
+ ✓ src/producto/repositories/chat-catalogo.repository.spec.ts (36 tests) 34ms
+ ✓ src/producto/repositories/meta-coleccion.repository.spec.ts (18 tests) 23ms
+ ✓ src/producto/repositories/meta-catalog.helper.spec.ts (21 tests) 38ms
+ ✓ src/producto/repositories/producto-delete.repository.spec.ts (11 tests) 43ms
+[Nest] 80907  - 11/26/2026, 2:04:43 PM   ERROR [CatalogoRepository] Error al obtener catálogos en repositorio: boom
+Error: boom
+    at <repo>/backend-chat-connect/src/producto/repositories/catalogo.repository.spec.ts:162:42
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64
+ ✓ src/producto/repositories/catalogo.repository.spec.ts (24 tests) 22ms
+ ✓ src/producto/repositories/chat-whatsapp.repository.spec.ts (12 tests) 21ms
+ ✓ src/producto/repositories/meta-sync.repository.spec.ts (11 tests) 50ms
+[Nest] 80917  - 11/26/2026, 2:04:44 PM     LOG [ImageUploadHelper] ✓ [MetaImages] Imagen local "upload_1795719884245.png" subida a CDN permanente: https://cdn/x.png
+[Nest] 80917  - 11/26/2026, 2:04:44 PM     LOG [ImageUploadHelper] ✓ [MetaImages] Imagen local "package.json" subida a CDN permanente: https://cdn/local.png
+[Nest] 80917  - 11/26/2026, 2:04:44 PM    WARN [ImageUploadHelper] [MetaCatalog] Advertencia resolviendo URL de imagen pública: red caída
+ ✓ src/producto/repositories/image-upload.helper.spec.ts (7 tests) 36ms
+ ✓ src/producto/repositories/producto-create.repository.spec.ts (13 tests) 17ms
+ ✓ src/producto/repositories/producto-retenciones.regression.spec.ts (35 tests) 74ms
+ ✓ src/producto/repositories/geografia-proveedor.repository.spec.ts (18 tests) 40ms
+ ✓ src/producto/repositories/producto-retencion.helper.integration.spec.ts (21 tests) 63ms
+ ✓ src/producto/repositories/producto-retencion.helper.spec.ts (75 tests) 13ms
+ ✓ src/inventario/repositories/inventario-stock.spec.ts (8 tests) 9ms
+ ✓ src/producto/repositories/producto-update.repository.spec.ts (18 tests) 22ms
+ ✓ src/producto/repositories/producto-query.repository.spec.ts (8 tests) 16ms
+ ✓ src/producto/controllers/producto.controller.spec.ts (38 tests) 14ms
+[Nest] 80931  - 11/26/2026, 2:04:45 PM    WARN [LoginController] Login fallido: usuario no encontrado (nadie@correo.com)
+[Nest] 80931  - 11/26/2026, 2:04:45 PM    WARN [LoginController] Login fallido: contraseña incorrecta (camilo@correo.com)
+[Nest] 80931  - 11/26/2026, 2:04:45 PM    WARN [LoginController] Login fallido: contraseña incorrecta (camilo@correo.com)
+[Nest] 80931  - 11/26/2026, 2:04:45 PM     LOG [LoginController] Auto-encriptando contraseña con Bcrypt para usuario ID 1
+ ✓ src/login/controllers/login.controller.spec.ts (13 tests) 8ms
+ ✓ src/login/guards/csrf.guard.spec.ts (10 tests) 6ms
+[Nest] 80939  - 11/26/2026, 2:04:46 PM     LOG [EmpresaLimpiezaRepository] ✓ Purga completada exitosamente para empresa 1: {"procesamientos_ia":0,"mensajes":0,"conversaciones":0}
+[Nest] 80939  - 11/26/2026, 2:04:46 PM     LOG [EmpresaLimpiezaRepository] ✓ Purga completada exitosamente para empresa 2: {"pedido_detalle_impuestos":4,"pedido_detalles":4,"pedidos":4,"carritos":4,"procesamientos_ia":4,"mensajes":4,"conversaciones":4,"productos":4,"clientes":4,"categorias":4,"marcas":4}
+[Nest] 80939  - 11/26/2026, 2:04:46 PM     LOG [EmpresaLimpiezaRepository] ✓ Purga completada exitosamente para empresa 1: {"procesamientos_ia":3,"mensajes":3,"conversaciones":3}
+[Nest] 80939  - 11/26/2026, 2:04:46 PM     LOG [EmpresaLimpiezaRepository] ✓ Purga completada exitosamente para empresa 1: {"clientes":6}
+[Nest] 80939  - 11/26/2026, 2:04:46 PM     LOG [EmpresaLimpiezaRepository] ✓ Purga completada exitosamente para empresa 1: {"pedido_detalle_impuestos":5,"pedido_detalles":5,"pedidos":5,"carritos":5,"productos":5}
+[Nest] 80939  - 11/26/2026, 2:04:46 PM   ERROR [EmpresaLimpiezaRepository] Error purgando datos de empresa 1: fallo de FK
+Error: fallo de FK
+    at <repo>/backend-chat-connect/src/producto/repositories/empresa-limpieza.repository.spec.ts:154:30
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64
+ ✓ src/producto/repositories/empresa-limpieza.repository.spec.ts (9 tests) 10ms
+ ✓ src/pedido/repositories/pedido.repository.spec.ts (14 tests) 11ms
+ ✓ src/dashboard/repositories/dashboard.repository.spec.ts (5 tests) 9ms
+ ✓ src/cliente/repositories/cliente.repository.spec.ts (14 tests) 8ms
+ ✓ src/producto/repositories/producto.repository.spec.ts (11 tests) 15ms
+[Nest] 80947  - 11/26/2026, 2:04:46 PM    WARN [CatalogoConfigRepository] Error asegurando configuración DIAN para empresa 1: db caída
+[Nest] 80947  - 11/26/2026, 2:04:46 PM   ERROR [CatalogoConfigRepository] Error al obtener catálogos de configuración: boom
+Error: boom
+    at <repo>/backend-chat-connect/src/producto/repositories/catalogo-config.repository.spec.ts:156:33
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)
+    at file://<repo>/backend-chat-connect/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64
+ ✓ src/producto/repositories/catalogo-config.repository.spec.ts (6 tests) 12ms
+ ✓ src/producto/repositories/chat-whatsapp-modo.repository.spec.ts (10 tests) 11ms
+ ✓ src/inventario/controllers/inventario.controller.spec.ts (6 tests) 5ms
+ ✓ src/consecutivo/repositories/consecutivo.repository.spec.ts (36 tests) 13ms
+ ✓ src/dashboard/repositories/dashboard-operacion.repository.spec.ts (12 tests) 5ms
+ ✓ src/dashboard/repositories/dashboard-chat.repository.spec.ts (8 tests) 4ms
+ ✓ src/consecutivo/repositories/consecutivo-bootstrap.spec.ts (8 tests) 13ms
+ ✓ src/empresa/repositories/empresa.repository.spec.ts (4 tests) 5ms
+ ✓ src/cliente/controllers/cliente.controller.spec.ts (10 tests) 5ms
+ ✓ src/producto/controllers/empresa-limpieza.controller.spec.ts (5 tests) 5ms
+ ✓ src/consecutivo/controllers/consecutivo.controller.spec.ts (5 tests) 5ms
+ ✓ src/database/database.service.spec.ts (3 tests) 16ms
+ ✓ src/inventario/repositories/inventario.repository.spec.ts (4 tests) 7ms
+ ✓ src/pedido/controllers/pedido.controller.spec.ts (8 tests) 4ms
+ ✓ src/empresa/controllers/empresa.controller.spec.ts (2 tests) 22ms
+ ✓ src/dashboard/controllers/dashboard.controller.spec.ts (2 tests) 5ms
+ ✓ src/login/repositories/login.repository.spec.ts (4 tests) 5ms
+
+ Test Files  45 passed (45)
+      Tests  638 passed (638)
+   Start at  14:04:42
+   Duration  8.04s (transform 963ms, setup 0ms, import 14.97s, tests 1.23s, environment 3ms)
+
+JSON report written to <resultados>/back-unit.json
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   87.68 |    72.63 |   84.15 |   89.32 |                   
+ src               |       0 |        0 |       0 |       0 |                   
+  main.ts          |       0 |        0 |       0 |       0 | 24-91             
+ ...te/controllers |     100 |    91.66 |     100 |     100 |                   
+  ...controller.ts |     100 |    91.66 |     100 |     100 | 14                
+ ...e/repositories |   97.67 |    69.95 |     100 |   98.76 |                   
+  ...repository.ts |   97.67 |    69.95 |     100 |   98.76 | 262               
+ ...vo/controllers |     100 |    83.33 |     100 |     100 |                   
+  ...controller.ts |     100 |    83.33 |     100 |     100 | 5                 
+ ...o/repositories |     100 |    96.61 |     100 |     100 |                   
+  ...repository.ts |     100 |    96.61 |     100 |     100 | 21,166            
+ ...rd/controllers |     100 |       75 |     100 |     100 |                   
+  ...controller.ts |     100 |       75 |     100 |     100 | 10                
+ ...d/repositories |     100 |    91.04 |     100 |     100 |                   
+  ...repository.ts |     100 |    82.35 |     100 |     100 | 10,29,72          
+  ...repository.ts |     100 |    94.87 |     100 |     100 | 12,179            
+  ...repository.ts |     100 |     90.9 |     100 |     100 | 12                
+ src/database      |   76.27 |       80 |   85.71 |   76.27 |                   
+  ...se.service.ts |     100 |       50 |     100 |     100 | 11                
+  seed.ts          |       0 |        0 |       0 |       0 | 12-36             
+ ...sa/controllers |     100 |    66.66 |     100 |     100 |                   
+  ...controller.ts |     100 |    66.66 |     100 |     100 | 5,19              
+ ...a/repositories |     100 |       75 |     100 |     100 |                   
+  ...repository.ts |     100 |       75 |     100 |     100 | 37-42             
+ ...io/controllers |     100 |     87.5 |     100 |     100 |                   
+  ...controller.ts |     100 |     87.5 |     100 |     100 | 13                
+ ...o/repositories |     100 |    92.15 |     100 |     100 |                   
+  ...repository.ts |     100 |    92.15 |     100 |     100 | 4,79-81           
+ ...in/controllers |   97.43 |    97.22 |   83.33 |   97.43 |                   
+  ...controller.ts |   97.43 |    97.22 |   83.33 |   97.43 | 84                
+ ...do/controllers |     100 |       90 |     100 |     100 |                   
+  ...controller.ts |     100 |       90 |     100 |     100 | 18                
+ ...o/repositories |   98.03 |    88.63 |     100 |   97.91 |                   
+  ...repository.ts |   98.03 |    88.63 |     100 |   97.91 | 216               
+ ...to/controllers |     100 |     62.3 |     100 |     100 |                   
+  ...controller.ts |     100 |     87.5 |     100 |     100 | 11                
+  ...controller.ts |     100 |    60.65 |     100 |     100 | ...29,248,285-420 
+ ...o/repositories |   85.29 |    70.29 |   73.79 |   87.53 |                   
+  ...repository.ts |     100 |       85 |     100 |     100 | 146-152,164       
+  ...repository.ts |   88.95 |    76.69 |     100 |   94.28 | ...90,307,324-326 
+  ...repository.ts |   60.73 |    46.21 |   57.14 |   65.98 | ...40,323,431-446 
+  ...repository.ts |   73.27 |    45.91 |   78.57 |   72.72 | ...76,392,413-415 
+  ...repository.ts |     100 |     86.3 |     100 |     100 | ...69,180-181,200 
+  ...repository.ts |   86.55 |    83.11 |     100 |   88.11 | ...92-196,201-207 
+  ...oad.helper.ts |   95.12 |    87.09 |     100 |     100 | 39-41,56-57       
+  ...log.helper.ts |     100 |    92.37 |     100 |     100 | ...26,157,160-163 
+  ...repository.ts |   86.58 |       80 |   66.66 |   89.33 | ...70,174,205-209 
+  ...repository.ts |   96.09 |    80.39 |     100 |   95.93 | 282-293           
+  ...repository.ts |   90.06 |    59.89 |     100 |    92.8 | ...04,220,224,244 
+  ...repository.ts |   78.22 |     63.7 |     100 |   78.15 | ...43-247,281-295 
+  ...repository.ts |    86.5 |    73.84 |   26.92 |   95.77 | ...05,204,217,227 
+  ...repository.ts |   94.11 |    78.08 |   86.66 |   94.11 | 309,329           
+  ...repository.ts |   84.92 |    60.76 |     100 |   84.74 | ...56-259,283-288 
+  ...repository.ts |   59.67 |    47.72 |      50 |   59.67 | ...85,206-218,234 
+  ...repository.ts |     100 |    95.23 |     100 |     100 | 133               
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 87.68% ( 2100/2395 )
+Branches     : 72.63% ( 1916/2638 )
+Functions    : 84.15% ( 340/404 )
+Lines        : 89.32% ( 1974/2210 )
+================================================================================
+real 8.54
+user 18.22
+sys 4.20
+exit=0

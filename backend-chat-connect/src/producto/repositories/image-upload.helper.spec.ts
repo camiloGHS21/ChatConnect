@@ -10,10 +10,18 @@ describe('resolverUrlPublicaImagen', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.stubGlobal('fetch', fetchMock);
+    vi.stubEnv('FREEIMAGE_API_KEY', 'clave-de-prueba');
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('no sube nada si FREEIMAGE_API_KEY no está definida (SEC-03)', async () => {
+    vi.stubEnv('FREEIMAGE_API_KEY', '');
+    expect(await resolverUrlPublicaImagen(BASE64_PNG)).toBe(DEFAULT_URL);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('retorna la URL por defecto para entradas vacías o nulas', async () => {
@@ -48,8 +56,8 @@ describe('resolverUrlPublicaImagen', () => {
     expect(url).toBe('https://freeimage.host/api/1/upload');
     expect(options.method).toBe('POST');
     const form = options.body as FormData;
-    // Se valida el formato, no el valor: la clave no debe copiarse en las pruebas (SEC-03).
-    expect(form.get('key')).toMatch(/^[0-9a-f]{32}$/);
+    // La clave sale de FREEIMAGE_API_KEY, no del código (SEC-03).
+    expect(form.get('key')).toBe('clave-de-prueba');
     expect(form.get('action')).toBe('upload');
     expect(form.get('format')).toBe('json');
     expect(form.get('source')).toBeTruthy();

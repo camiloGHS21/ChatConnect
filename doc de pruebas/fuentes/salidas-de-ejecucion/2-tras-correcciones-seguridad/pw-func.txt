@@ -1,0 +1,496 @@
+
+Running 54 tests using 2 workers
+
+[WebServer] 2:33:10 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:10 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:10 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:10 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓   2 [desktop] › e2e/functional.spec.js:29:1 › una ruta protegida sin sesión redirige al login sin consultar pedidos (6.9s)
+  ✓   1 [desktop] › e2e/chat-layout.spec.js:6:1 › @known-issue el compositor y los mensajes del chat no deben quedar recortados (6.9s)
+[WebServer] 2:33:13 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:13 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:13 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:13 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓   3 [desktop] › e2e/functional.spec.js:38:1 › correo inválido y contraseña vacía muestran validaciones sin POST de login (3.3s)
+[WebServer] 2:33:16 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:16 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:16 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:16 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓   4 [desktop] › e2e/functional.spec.js:49:1 › login exitoso envía credenciales, persiste sesión y conserva acceso al recargar (5.9s)
+  ✓   5 [desktop] › e2e/functional.spec.js:67:1 › credenciales rechazadas muestran el mensaje y permiten reintentar sin sesión (2.7s)
+[WebServer] 2:33:18 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:18 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:18 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:18 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓   6 [desktop] › e2e/functional.spec.js:91:3 › búsqueda de catálogo filtra, muestra vacío y restaura filas sin volver al API (2.3s)
+  ✓   7 [desktop] › e2e/functional.spec.js:91:3 › búsqueda de clientes filtra, muestra vacío y restaura filas sin volver al API (2.3s)
+[WebServer] 2:33:21 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:21 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:21 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:21 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓   8 [desktop] › e2e/functional.spec.js:91:3 › búsqueda de inventario filtra, muestra vacío y restaura filas sin volver al API (2.7s)
+  ✓   9 [desktop] › e2e/functional.spec.js:91:3 › búsqueda de pedidos filtra, muestra vacío y restaura filas sin volver al API (2.8s)
+[WebServer] 2:33:23 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:23 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:24 PM [vite] (client) [console.error] Error al cargar inventario desde PostgreSQL: AxiosError: Request failed with status code 500
+[WebServer]     at settle (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2078:14)
+[WebServer]     at XMLHttpRequest.onloadend (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2539:4)
+[WebServer]     at Axios$1.request (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:3391:37)
+[WebServer]     at async Object.getInventario (http://127.0.0.1:4179/src/services/inventarioService.js:19:15)
+[WebServer]     at async Promise.all (index 0)
+[WebServer]     at async http://127.0.0.1:4179/src/pages/inventario/page.jsx:30:29
+[WebServer] 2:33:24 PM [vite] (client) [console.error] Error al cargar inventario desde PostgreSQL: AxiosError: Request failed with status code 500
+[WebServer]     at settle (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2078:14)
+[WebServer]     at XMLHttpRequest.onloadend (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2539:4)
+[WebServer]     at Axios$1.request (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:3391:37)
+[WebServer]     at async Object.getInventario (http://127.0.0.1:4179/src/services/inventarioService.js:19:15)
+[WebServer]     at async Promise.all (index 0)
+[WebServer]     at async http://127.0.0.1:4179/src/pages/inventario/page.jsx:30:29
+[WebServer] 2:33:24 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:24 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  10 [desktop] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias (2.8s)
+  ✓  11 [desktop] › e2e/functional.spec.js:129:1 › retenciones permite buscar, muestra vacío y restaura el catálogo (2.8s)
+[WebServer] 2:33:26 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:26 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:26 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:26 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  12 [desktop] › e2e/functional.spec.js:144:1 › alternar retención confirma PATCH y cambia estado visible en ambos sentidos (2.1s)
+  ✓  13 [desktop] › e2e/functional.spec.js:158:1 › retención rechazada conserva estado y permite reintentar tras el error (1.9s)
+[WebServer] 2:33:28 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:28 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:28 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:28 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  15 [desktop] › e2e/functional.spec.js:192:1 › empresa rechazada conserva edición y sesión anterior sin confirmar éxito (1.9s)
+  ✓  14 [desktop] › e2e/functional.spec.js:175:1 › guardar empresa envía datos editados y actualiza formulario y sesión (1.9s)
+[WebServer] 2:33:30 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:30 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:30 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:30 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  16 [desktop] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros (1.9s)
+  ✓  17 [desktop] › e2e/product-wizard.spec.js:12:1 › producto de bajo precio conserva retención al cambiar precios y navegar por pasos (2.5s)
+[WebServer] 2:33:32 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:32 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  18 [desktop] › e2e/product-wizard.spec.js:32:1 › ReteIVA informa base IVA, mantiene tarifa de catálogo y enlaza la configuración (1.7s)
+[WebServer] 2:33:33 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:33 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  19 [tablet] › e2e/chat-layout.spec.js:6:1 › @known-issue el compositor y los mensajes del chat no deben quedar recortados (1.9s)
+[WebServer] 2:33:35 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:35 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  20 [tablet] › e2e/functional.spec.js:29:1 › una ruta protegida sin sesión redirige al login sin consultar pedidos (2.4s)
+[WebServer] 2:33:36 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:36 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  21 [tablet] › e2e/functional.spec.js:38:1 › correo inválido y contraseña vacía muestran validaciones sin POST de login (2.2s)
+[WebServer] 2:33:37 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:37 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:37 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:37 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  23 [tablet] › e2e/functional.spec.js:67:1 › credenciales rechazadas muestran el mensaje y permiten reintentar sin sesión (2.1s)
+[WebServer] 2:33:39 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:39 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  22 [tablet] › e2e/functional.spec.js:49:1 › login exitoso envía credenciales, persiste sesión y conserva acceso al recargar (3.7s)
+[WebServer] 2:33:40 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:40 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:41 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:41 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  24 [tablet] › e2e/functional.spec.js:91:3 › búsqueda de catálogo filtra, muestra vacío y restaura filas sin volver al API (2.5s)
+  ✓  25 [tablet] › e2e/functional.spec.js:91:3 › búsqueda de clientes filtra, muestra vacío y restaura filas sin volver al API (2.3s)
+[WebServer] 2:33:42 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:42 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:43 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:43 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  26 [tablet] › e2e/functional.spec.js:91:3 › búsqueda de inventario filtra, muestra vacío y restaura filas sin volver al API (2.0s)
+  ✓  27 [tablet] › e2e/functional.spec.js:91:3 › búsqueda de pedidos filtra, muestra vacío y restaura filas sin volver al API (2.0s)
+[WebServer] 2:33:44 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:44 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:44 PM [vite] (client) [console.error] Error al cargar inventario desde PostgreSQL: AxiosError: Request failed with status code 500
+[WebServer]     at settle (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2078:14)
+[WebServer]     at XMLHttpRequest.onloadend (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2539:4)
+[WebServer]     at Axios$1.request (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:3391:37)
+[WebServer]     at async Object.getInventario (http://127.0.0.1:4179/src/services/inventarioService.js:19:15)
+[WebServer]     at async Promise.all (index 0)
+[WebServer]     at async http://127.0.0.1:4179/src/pages/inventario/page.jsx:30:29
+[WebServer] 2:33:44 PM [vite] (client) [console.error] Error al cargar inventario desde PostgreSQL: AxiosError: Request failed with status code 500
+[WebServer]     at settle (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2078:14)
+[WebServer]     at XMLHttpRequest.onloadend (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2539:4)
+[WebServer]     at Axios$1.request (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:3391:37)
+[WebServer]     at async Object.getInventario (http://127.0.0.1:4179/src/services/inventarioService.js:19:15)
+[WebServer]     at async Promise.all (index 0)
+[WebServer]     at async http://127.0.0.1:4179/src/pages/inventario/page.jsx:30:29
+[WebServer] 2:33:45 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:45 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  28 [tablet] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias (3.4s)
+  ✓  29 [tablet] › e2e/functional.spec.js:129:1 › retenciones permite buscar, muestra vacío y restaura el catálogo (3.6s)
+[WebServer] 2:33:49 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:49 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:49 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:49 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  30 [tablet] › e2e/functional.spec.js:144:1 › alternar retención confirma PATCH y cambia estado visible en ambos sentidos (3.8s)
+  ✓  31 [tablet] › e2e/functional.spec.js:158:1 › retención rechazada conserva estado y permite reintentar tras el error (3.6s)
+[WebServer] 2:33:52 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:52 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:52 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:52 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  32 [tablet] › e2e/functional.spec.js:175:1 › guardar empresa envía datos editados y actualiza formulario y sesión (3.5s)
+  ✓  33 [tablet] › e2e/functional.spec.js:192:1 › empresa rechazada conserva edición y sesión anterior sin confirmar éxito (3.1s)
+[WebServer] 2:33:58 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:58 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:33:58 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:33:58 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  35 [tablet] › e2e/product-wizard.spec.js:12:1 › producto de bajo precio conserva retención al cambiar precios y navegar por pasos (9.9s)
+  ✓  34 [tablet] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros (9.8s)
+[WebServer] 2:34:11 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:11 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  36 [tablet] › e2e/product-wizard.spec.js:32:1 › ReteIVA informa base IVA, mantiene tarifa de catálogo y enlaza la configuración (10.0s)
+[WebServer] 2:34:15 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:15 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✘  37 [mobile] › e2e/chat-layout.spec.js:6:1 › @known-issue el compositor y los mensajes del chat no deben quedar recortados (4.7s)
+[WebServer] 2:34:17 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:17 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  39 [mobile] › e2e/functional.spec.js:38:1 › correo inválido y contraseña vacía muestran validaciones sin POST de login (2.3s)
+[WebServer] 2:34:18 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:18 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  38 [mobile] › e2e/functional.spec.js:29:1 › una ruta protegida sin sesión redirige al login sin consultar pedidos (2.3s)
+[WebServer] 2:34:20 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:20 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:34:20 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:20 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  41 [mobile] › e2e/functional.spec.js:67:1 › credenciales rechazadas muestran el mensaje y permiten reintentar sin sesión (2.6s)
+[WebServer] 2:34:22 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:22 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  40 [mobile] › e2e/functional.spec.js:49:1 › login exitoso envía credenciales, persiste sesión y conserva acceso al recargar (4.8s)
+[WebServer] 2:34:24 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:24 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  42 [mobile] › e2e/functional.spec.js:91:3 › búsqueda de catálogo filtra, muestra vacío y restaura filas sin volver al API (3.5s)
+[WebServer] 2:34:25 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:25 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  43 [mobile] › e2e/functional.spec.js:91:3 › búsqueda de clientes filtra, muestra vacío y restaura filas sin volver al API (3.1s)
+[WebServer] 2:34:28 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:28 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:34:28 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:28 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  44 [mobile] › e2e/functional.spec.js:91:3 › búsqueda de inventario filtra, muestra vacío y restaura filas sin volver al API (4.8s)
+  ✓  45 [mobile] › e2e/functional.spec.js:91:3 › búsqueda de pedidos filtra, muestra vacío y restaura filas sin volver al API (3.6s)
+[WebServer] 2:34:32 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:32 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:34:32 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:32 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+[WebServer] 2:34:32 PM [vite] (client) [console.error] Error al cargar inventario desde PostgreSQL: AxiosError: Request failed with status code 500
+[WebServer]     at settle (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2078:14)
+[WebServer]     at XMLHttpRequest.onloadend (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2539:4)
+[WebServer]     at Axios$1.request (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:3391:37)
+[WebServer]     at async Object.getInventario (http://127.0.0.1:4179/src/services/inventarioService.js:19:15)
+[WebServer]     at async Promise.all (index 0)
+[WebServer]     at async http://127.0.0.1:4179/src/pages/inventario/page.jsx:30:29
+[WebServer] 2:34:32 PM [vite] (client) [console.error] Error al cargar inventario desde PostgreSQL: AxiosError: Request failed with status code 500
+[WebServer]     at settle (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2078:14)
+[WebServer]     at XMLHttpRequest.onloadend (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:2539:4)
+[WebServer]     at Axios$1.request (http://127.0.0.1:4179/node_modules/.vite/deps/axios.js?v=68668a65:3391:37)
+[WebServer]     at async Object.getInventario (http://127.0.0.1:4179/src/services/inventarioService.js:19:15)
+[WebServer]     at async Promise.all (index 0)
+[WebServer]     at async http://127.0.0.1:4179/src/pages/inventario/page.jsx:30:29
+  ✓  47 [mobile] › e2e/functional.spec.js:129:1 › retenciones permite buscar, muestra vacío y restaura el catálogo (3.4s)
+[WebServer] 2:34:36 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:36 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  48 [mobile] › e2e/functional.spec.js:144:1 › alternar retención confirma PATCH y cambia estado visible en ambos sentidos (5.3s)
+[WebServer] 2:34:40 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:40 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  49 [mobile] › e2e/functional.spec.js:158:1 › retención rechazada conserva estado y permite reintentar tras el error (3.9s)
+[WebServer] 2:34:45 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:45 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  50 [mobile] › e2e/functional.spec.js:175:1 › guardar empresa envía datos editados y actualiza formulario y sesión (3.6s)
+[WebServer] 2:34:48 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:48 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  51 [mobile] › e2e/functional.spec.js:192:1 › empresa rechazada conserva edición y sesión anterior sin confirmar éxito (3.0s)
+[WebServer] 2:34:50 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:34:50 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✘  46 [mobile] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias (31.4s)
+[WebServer] 2:35:04 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:35:04 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  53 [mobile] › e2e/product-wizard.spec.js:12:1 › producto de bajo precio conserva retención al cambiar precios y navegar por pasos (3.0s)
+[WebServer] 2:35:07 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+[WebServer] 2:35:07 PM [vite] (client) [console.warn] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+  ✓  54 [mobile] › e2e/product-wizard.spec.js:32:1 › ReteIVA informa base IVA, mantiene tarifa de catálogo y enlaza la configuración (2.3s)
+  ✘  52 [mobile] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros (31.4s)
+
+
+  1) [mobile] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByTitle('Recargar datos de la BD', { exact: true })
+        - locator resolved to <button type="button" title="Recargar datos de la BD" class="d-flex align-items-center gap-1 btn btn-outline-secondary btn-sm">…</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      - retrying click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div class="container-xxl">…</div> intercepts pointer events
+      - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        12 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="container-xxl">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div class="container-xxl">…</div> intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div class="d-flex align-items-center gap-3 card-body">…</div> from <div class="g-3 mb-3 row">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      121 |   const before = requests(app, 'GET', '/inventario').length;
+      122 |   app.overrides.delete('GET /inventario');
+    > 123 |   await reload.click();
+          |                ^
+      124 |   await expect(page.getByTitle('Ajustar existencias físicas').first()).toBeVisible();
+      125 |   await expect(page.getByRole('alert')).toHaveCount(0);
+      126 |   expect(requests(app, 'GET', '/inventario')).toHaveLength(before + 1);
+        at <repo>/e2e/functional.spec.js:123:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/browser/functional-inventario-info-a6ed7-ar-recupera-las-existencias-mobile/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/browser/functional-inventario-info-a6ed7-ar-recupera-las-existencias-mobile/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/browser/functional-inventario-info-a6ed7-ar-recupera-las-existencias-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/browser/functional-inventario-info-a6ed7-ar-recupera-las-existencias-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Browser logs:
+
+    <launching> <home>/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/0m/jz0th3td54b_4w1d9pft6czr0000gn/T/playwright_chromiumdev_profile-KUC2t3 --remote-debugging-pipe --no-startup-window
+    <launched> pid=94291
+    [pid=94291][err] [1126/143413.343419:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143413.747637:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143414.135533:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143414.297738:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143415.476295:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143415.682815:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143415.683701:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143416.242580:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143416.481624:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143416.551864:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143416.563185:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143417.588817:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143417.726744:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143417.727013:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143418.533931:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143418.668620:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143418.762463:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143418.792938:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143420.202791:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143420.294508:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143420.295053:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143421.075097:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143421.185322:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143421.188151:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143422.160428:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143422.190856:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143422.191109:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143423.345876:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143423.493764:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143423.570880:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143423.611682:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143425.258115:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143425.354040:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143425.354965:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143426.403223:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143426.540528:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143426.662974:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143426.745634:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143428.622879:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143428.857944:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143428.858735:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143430.077225:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143430.265060:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143430.523376:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143430.530719:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143431.781090:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143432.016022:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143432.021601:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143433.560139:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143434.310228:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143434.556029:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143434.581392:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143436.131292:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143436.528569:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143436.531643:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143438.844065:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143439.171184:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143439.482824:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143439.508330:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143440.619695:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143440.731902:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143440.732653:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143442.882531:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143443.446968:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143443.595444:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143443.751271:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143444.987992:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143445.140804:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143445.142657:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143446.475215:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143447.257055:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143447.322437:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143447.344752:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143448.254808:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143448.422512:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143448.427716:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143449.442264:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143449.608029:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=94291][err] [1126/143449.705089:INFO:CONSOLE:859] "[vite] connecting...", source: http://127.0.0.1:4179/@vite/client (859)
+    [pid=94291][err] [1126/143449.722199:INFO:CONSOLE:968] "[vite] connected.", source: http://127.0.0.1:4179/@vite/client (968)
+    [pid=94291][err] [1126/143450.467182:INFO:CONSOLE:14336] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:4179/node_modules/.vite/deps/react-dom_client.js?v=189222c8 (14336)
+    [pid=94291][err] [1126/143450.636108:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291][err] [1126/143450.636474:INFO:CONSOLE:533] "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.", source: http://127.0.0.1:4179/@vite/client (533)
+    [pid=94291] <gracefully close start>
+    Call log:
+      - waiting for getByRole('button', { name: 'Nuevo Cliente', exact: true })
+        - locator resolved to <button type="button" class="d-flex align-items-center gap-1 btn btn-success btn-sm">…</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <input value="" type="text" class="form-control-sm form-control" placeholder="Buscar por nombre, WhatsApp, ciudad o coordenadas..."/> from <div class="search-bar">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not stable
+        - retrying click action
+          - waiting 100ms
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      13 × retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex align-items-center gap-2">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-transparent border-bottom card-header">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-transparent border-bottom card-header">…</div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-transparent border-bottom card-header">…</div> intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div class="d-flex align-items-center gap-2">…</div> intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      208 | test('cliente nuevo valida nombre y WhatsApp en el modal sin crear registros', async ({ page, app }) => {
+      209 |   await openAuthenticated(page, app, '/clientes');
+    > 210 |   await page.getByRole('button', { name: 'Nuevo Cliente', exact: true }).click();
+          |                                                                          ^
+      211 |   const dialog = page.getByRole('dialog');
+      212 |   await expect(dialog).toBeVisible();
+      213 |   await dialog.getByRole('button', { name: 'Guardar Cliente', exact: true }).click();
+        at <repo>/e2e/functional.spec.js:210:74
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/browser/functional-cliente-nuevo-v-8e1f9-l-modal-sin-crear-registros-mobile/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/browser/functional-cliente-nuevo-v-8e1f9-l-modal-sin-crear-registros-mobile/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/browser/functional-cliente-nuevo-v-8e1f9-l-modal-sin-crear-registros-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/browser/functional-cliente-nuevo-v-8e1f9-l-modal-sin-crear-registros-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [mobile] › e2e/functional.spec.js:115:1 › inventario informa fallo del API y recargar recupera las existencias 
+    [mobile] › e2e/functional.spec.js:208:1 › cliente nuevo valida nombre y WhatsApp en el modal sin crear registros 
+  52 passed (2.4m)

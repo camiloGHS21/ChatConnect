@@ -1,0 +1,203 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 <repo>/backend-chat-connect
+
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > forwards state and decoded search filters 851ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > defaults company and optional filters 14ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > decodes search, converts company ID and returns the repository response 860ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Consecutivos HTTP — explicit repository double, no bootstrap SQL > lists company-scoped numbering  810ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > serves public health with security and credentialed CORS headers 908ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > answers CSRF preflight and does not authorize an unknown origin 87ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > serves literal KPIs rather than parsing it as an ID 22ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > gets an order detail with its items 18ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > patches state and optional comment without passing body company 24ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > defaults company and preserves an empty response 39ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > resolves the literal KPI route before the numeric detail route 19ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > gets a numeric customer detail 20ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Consecutivos HTTP — explicit repository double, no bootstrap SQL > lists company-scoped numbering ?empresa_id=8 71ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Consecutivos HTTP — explicit repository double, no bootstrap SQL > patches numeric ID, selected company and the numbering DTO 26ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > issues an opaque token backed by a signed, same-site cookie 28ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > creates with 201 and scopes company from the query rather than body 134ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > patches a customer and uses the default company 42ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > rejects invalid path ID abc with the real ParseIntPipe 51ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > rejects invalid ID abc before repository calls 84ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > rejects invalid ID 31.2 before repository calls 33ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Consecutivos HTTP — explicit repository double, no bootstrap SQL > serializes simulated validation/not-found errors for 4 {"longitud":21} 222ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Consecutivos HTTP — explicit repository double, no bootstrap SQL > serializes simulated validation/not-found errors for abc {} 11ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Consecutivos HTTP — explicit repository double, no bootstrap SQL > serializes simulated validation/not-found errors for 99 {} 10ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > rejects missing-both before looking up credentials 149ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > rejects missing-token before looking up credentials 51ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Empresa datos HTTP — destructive operations are mocked, never executed > gets the selected company summary 41ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Empresa datos HTTP — destructive operations are mocked, never executed > delegates purge DTO with company precedence {"empresa_id":9,"confirmacion":"ELIMINAR"} 13ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Empresa datos HTTP — destructive operations are mocked, never executed > delegates purge DTO with company precedence {"confirmacion":"ELIMINAR"} 6ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Empresa datos HTTP — destructive operations are mocked, never executed > delegates purge DTO with company precedence {"confirmacion":"ELIMINAR"} 8ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Empresa datos HTTP — destructive operations are mocked, never executed > preserves simulated invalid confirmation rejection 9ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts > Empresa datos HTTP — destructive operations are mocked, never executed > sanitizes unexpected purge failures 10ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > rejects invalid ID 31abc before repository calls 156ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > forwards simulated invalid state rejection for {} 45ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > GET /productos/colecciones?empresa_id=8 preserves IDs and tenant selection 658ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > rejects invalid path ID 7.5 with the real ParseIntPipe 84ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > rejects invalid path ID 7abc with the real ParseIntPipe 38ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > GET /productos dispatches the intended route 789ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/categorias creates with body company precedence 716ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > rejects missing-cookie before looking up credentials 60ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > rejects wrong-token before looking up credentials 42ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > rejects tampered-cookie before looking up credentials 16ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > rejects other-session before looking up credentials 23ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > forwards simulated invalid state rejection for {"estado":"desconocido"} 70ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > preserves not-found detail errors 13ms
+ ✓ test/pedidos.e2e-spec.ts > pedidos HTTP — real routes and pipes > sanitizes unexpected state update errors 17ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > forwards state and decoded search filters 7ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > defaults company and optional filters 13ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > serves literal KPIs rather than parsing it as an ID 6ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > gets an order detail with its items 21ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > GET /productos/colecciones/meta-001/productos?empresa_id=8 preserves IDs and tenant selection 124ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > GET /productos/chat/conversaciones?empresa_id=8 preserves IDs and tenant selection 27ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > serializes POST repository failure as NaN 66ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > serializes POST repository failure as NaN 6ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > serializes GET repository failure as NaN 8ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > serializes PATCH repository failure as NaN 25ms
+ ✓ test/clientes.e2e-spec.ts > clientes HTTP — aliases, pipes and repository boundary > sanitizes unexpected list failures 16ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/subcategorias creates with body company precedence 62ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > GET /productos?empresa_id=8 dispatches the intended route 40ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > GET /productos/31?empresa_id=8 dispatches the intended route 25ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > GET /productos/siguiente-codigo dispatches the intended route 36ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > patches state and optional comment without passing body company 28ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > rejects invalid ID abc before repository calls 34ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > rejects invalid ID 31.2 before repository calls 9ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > rejects invalid ID 31abc before repository calls 19ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > decodes search, converts company ID and returns the repository response 33ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > defaults company and preserves an empty response 26ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > resolves the literal KPI route before the numeric detail route 12ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > gets a numeric customer detail 10ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > creates with 201 and scopes company from the query rather than body 11ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > logs in using real bcrypt and returns a verifiable, sanitized JWT response 55ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > GET /productos/catalogos?empresa_id=8 dispatches the intended route 88ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > forwards simulated invalid state rejection for {} 119ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > forwards simulated invalid state rejection for {"estado":"desconocido"} 11ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > preserves not-found detail errors 13ms
+ ✓ test/pedidos.e2e-spec.ts > pedido HTTP — real routes and pipes > sanitizes unexpected state update errors 20ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > GET /productos/chat/conversaciones/31/mensajes?empresa_id=8 preserves IDs and tenant selection 68ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > GET /productos/chat/catalogo-disponible preserves IDs and tenant selection 41ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > POST /productos/colecciones?empresa_id=8 delegates without contacting external APIs 52ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/marcas creates with body company precedence 131ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > patches a customer and uses the default company 43ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > rejects invalid path ID abc with the real ParseIntPipe 16ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > rejects invalid path ID 7.5 with the real ParseIntPipe 24ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > rejects invalid path ID 7abc with the real ParseIntPipe 166ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > DELETE /productos/colecciones/meta-001?empresa_id=8 delegates without contacting external APIs 139ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > POST /productos/colecciones/sincronizar?empresa_id=8 delegates without contacting external APIs 26ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > POST /productos/colecciones/enviar-whatsapp?empresa_id=8 delegates without contacting external APIs 21ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > creates a product with body/query/default company precedence {"nombre":"Tornillo","empresa_id":9} 117ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > creates a product with body/query/default company precedence {"nombre":"Tornillo"} 57ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/impuestos creates with body company precedence 198ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/listas-precios creates with body company precedence 18ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/proveedores creates with body company precedence 64ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > serializes POST repository failure as NaN 113ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > serializes POST repository failure as NaN 60ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > serializes GET repository failure as NaN 13ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > POST /productos/chat/conversaciones/obtener-o-crear?empresa_id=8 delegates without contacting external APIs 212ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > serializes PATCH repository failure as NaN 82ms
+ ✓ test/clientes.e2e-spec.ts > cliente HTTP — aliases, pipes and repository boundary > sanitizes unexpected list failures 24ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > creates a product with body/query/default company precedence {"nombre":"Tornillo"} 251ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > PUT updates using the same repository operation 71ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/atributos creates with body company precedence 169ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/componentes creates with body company precedence 22ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/categorias forwards a simulated invalid catalog rejection 41ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/subcategorias forwards a simulated invalid catalog rejection 16ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > PATCH /productos/chat/conversaciones/31/modo?empresa_id=8 delegates without contacting external APIs 100ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > POST /productos/chat/conversaciones/31/enviar-texto?empresa_id=8 delegates without contacting external APIs 14ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > POST /productos/chat/conversaciones/31/enviar-producto?empresa_id=8 delegates without contacting external APIs 50ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > POST /productos/chat/conversaciones/31/enviar-categorias?empresa_id=8 delegates without contacting external APIs 12ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > POST /productos/chat/conversaciones/31/enviar-catalogo-multicategoria?empresa_id=8 delegates without contacting external APIs 17ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > PATCH updates using the same repository operation 38ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > DELETE /productos/31?empresa_id=8 preserves explicit 200 status 17ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > DELETE /productos/todos?empresa_id=8 preserves explicit 200 status 12ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > POST /productos/eliminar-todos preserves explicit 200 status 10ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > POST /productos/seed-ferreteria?empresa_id=8 preserves explicit 200 status 50ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/marcas forwards a simulated invalid catalog rejection 52ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/impuestos forwards a simulated invalid catalog rejection 32ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/listas-precios forwards a simulated invalid catalog rejection 15ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/proveedores forwards a simulated invalid catalog rejection 46ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > propagates a simulated repository failure for /productos/chat/conversaciones/31/enviar-texto 13ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > propagates a simulated repository failure for /productos/chat/conversaciones/31/enviar-producto 50ms
+ ✓ test/chat-colecciones.e2e-spec.ts > Chat/colecciones HTTP — repository boundary only, no Meta or WhatsApp calls > propagates a simulated repository failure for /productos/colecciones/sincronizar 31ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > POST /productos/31/sync-meta?empresa_id=8 preserves explicit 200 status 9ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > serializes repository rejection POST /productos as crearProducto 25ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > serializes repository rejection POST /productos as crearProducto 12ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > serializes repository rejection GET /productos/99 as getProductoPorId 24ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > serializes repository rejection PATCH /productos/31 as actualizarProducto 12ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > serializes repository rejection DELETE /productos/31 as eliminarProducto 11ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > does not leak internal repository errors 9ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/atributos forwards a simulated invalid catalog rejection 21ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/componentes forwards a simulated invalid catalog rejection 8ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > serves configuration catalogs without confusing the product-by-ID route 13ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > PATCH configuration categorias uses query company, not body company 9ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > PATCH configuration marcas uses query company, not body company 10ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > PATCH configuration listas-precios uses query company, not body company 10ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > PATCH configuration impuestos uses query company, not body company 37ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > rejects malformed JSON before invoking the repository 49ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > documents that product IDs currently use parseInt, not a rejecting pipe 22ms
+ ✓ test/productos.e2e-spec.ts > Productos HTTP — CRUD contracts with repository doubles > returns 404 for an unregistered endpoint 18ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > migrates a legacy password via the repository double before issuing a token 838ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > returns 400 for incomplete credentials {} with valid CSRF 34ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > returns 400 for incomplete credentials {"email":"http@example.test"} with valid CSRF 24ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > returns 400 for incomplete credentials {"password":"test-password"} with valid CSRF 22ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > DELETE configuration categorias forwards ID and company 23ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > DELETE configuration marcas forwards ID and company 13ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > DELETE configuration listas-precios forwards ID and company 17ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > returns 401 for unknown without emitting tokens or updating last login 41ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > returns 401 for inactive without emitting tokens or updating last login 28ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > returns 401 for wrong-password without emitting tokens or updating last login 13ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > sanitizes an unexpected lookup failure as HTTP 500 10ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > still issues a valid token when the background last-login write rejects 18ms
+ ✓ test/login.e2e-spec.ts > Login HTTP — real CSRF, signed cookies, bcrypt, JWT and throttler > enforces the real five-attempt route limit, without a sixth repository call 13ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > preserves conflict errors when deleting a referenced category 67ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > updates a retention to activo through its dedicated repository 37ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > updates a retention to inactivo through its dedicated repository 41ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > serializes retention rejection for id=4 body={} 6ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > serializes retention rejection for id=4 body={"estado":"desconocido"} 6ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > serializes retention rejection for id=abc body={"estado":"activo"} 9ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > serializes retention rejection for id=99 body={"estado":"activo"} 6ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > GET /productos/departamentos serves geographic catalogs 6ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > GET /productos/ciudades serves geographic catalogs 12ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > GET /productos/ciudades?departamento_id=5 serves geographic catalogs 8ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/departamentos creates a geographic entry 18ms
+ ✓ test/catalogos-config.e2e-spec.ts > Catálogos/configuraciones HTTP — routing, payloads and repository errors > POST /productos/ciudades creates a geographic entry 29ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > dashboard HTTP > returns summary for company  245ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > dashboard HTTP > returns summary for company ?empresa_id=8 19ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > dashboard HTTP > does not leak unexpected summary failures 5ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > inicio HTTP > returns summary for company  3ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > inicio HTTP > returns summary for company ?empresa_id=8 4ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > inicio HTTP > does not leak unexpected summary failures 3ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > Empresa HTTP — profile > gets company profile  3ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > Empresa HTTP — profile > gets company profile ?empresa_id=8 5ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > Empresa HTTP — profile > patches the query-scoped profile and serializes dates 10ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > Empresa HTTP — profile > serializes GET repository error 6ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > Empresa HTTP — profile > serializes PATCH repository error 7ms
+ ✓ test/dashboard-empresa.e2e-spec.ts > Empresa HTTP — profile > serializes PATCH repository error 11ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > forwards search and stock filter 246ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > uses default company and optional filters 15ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > serves inventory KPIs 6ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > converts existencia=0 and returns the actual declared 201 status 6ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > converts existencia=15 and returns the actual declared 201 status 5ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > converts existencia=15.5 and returns the actual declared 201 status 4ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > rejects invalid product ID abc in the real pipe 6ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > rejects invalid product ID 31.5 in the real pipe 10ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > rejects invalid product ID 31abc in the real pipe 9ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > serializes simulated invalid stock errors for {"existencia":-1} 6ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > serializes simulated invalid stock errors for {"existencia":"incorrecto"} 4ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > serializes simulated invalid stock errors for {} 15ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > preserves a repository not-found error 7ms
+ ✓ test/inventario.e2e-spec.ts > Inventario HTTP — request conversion, pipes and error serialization > hides unexpected repository errors 5ms
+
+ Test Files  9 passed (9)
+      Tests  188 passed (188)
+   Start at  14:05:05
+   Duration  5.52s (transform 3.96s, setup 0ms, import 17.36s, tests 13.54s, environment 2ms)
+
+JSON report written to <resultados>/back-http.json
+real 6.03
+user 10.52
+sys 3.23
+exit=0

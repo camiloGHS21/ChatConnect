@@ -59,7 +59,7 @@ describe('MetaCatalogRepository', () => {
       expect(params).toEqual([5]);
     });
 
-    it('usa los valores por defecto cuando no hay canal ni variables', async () => {
+    it('no inventa IDs de Meta cuando no hay canal ni variables (SEC-03)', async () => {
       [
         ...TOKEN_ENVS,
         'META_BUSINESS_ID',
@@ -74,8 +74,8 @@ describe('MetaCatalogRepository', () => {
 
       const ctx = await repo.getMetaCatalogContext();
 
-      expect(ctx.catalogId).toBe('912267985057130');
-      expect(ctx.phoneId).toBe('1305340429332213');
+      expect(ctx.catalogId).toBeFalsy();
+      expect(ctx.phoneId).toBeFalsy();
       expect(ctx.apiVersion).toBe('v21.0');
       expect(ctx.metaToken).toBeFalsy();
       expect(ctx.wabaId).toBeFalsy();
@@ -174,7 +174,7 @@ describe('MetaCatalogRepository', () => {
       vi.stubEnv('META_PERMANENT_TOKEN', 'tok');
       vi.stubEnv('META_BUSINESS_ID', 'biz');
       vi.stubEnv('META_CATALOG_ID', 'CAT');
-      vi.stubEnv('META_PHONE_NUMBER_ID', '');
+      vi.stubEnv('META_PHONE_NUMBER_ID', 'PH');
       vi.stubEnv('META_WABA_ID', '');
       mockQuery.mockResolvedValueOnce([]);
       fetchMock.mockImplementation(async (url: string) =>

@@ -8,7 +8,7 @@ import { getCalculatedPrice, resolveProductImageUrl } from '@/helpers/product';
 import { getStockStatus } from '@/utils/other';
 import WhatsAppStatusBadge from './WhatsAppStatusBadge';
 
-const buildColumns = (onDeleteProduct, onSyncProduct) => [
+const buildColumns = (onDeleteProduct, onSyncProduct, onEscalas) => [
   {
     header: 'Nombre del producto',
     cell: ({
@@ -90,6 +90,14 @@ const buildColumns = (onDeleteProduct, onSyncProduct) => [
       <>
         <button
           type="button"
+          className="btn btn-sm btn-soft-info me-1"
+          title="Escalas de precio por cantidad"
+          onClick={() => onEscalas && onEscalas(original)}
+        >
+          <IconifyIcon icon="bx:layer" className="fs-18" />
+        </button>
+        <button
+          type="button"
           className="btn btn-sm btn-soft-success me-1"
           title="Sincronizar con WhatsApp"
           onClick={() => onSyncProduct && onSyncProduct(original)}
@@ -116,9 +124,9 @@ const buildColumns = (onDeleteProduct, onSyncProduct) => [
   },
 ];
 
-const CatalogoProductsTable = ({ products, onDeleteProduct, onSyncProduct }) => {
+const CatalogoProductsTable = ({ products, onDeleteProduct, onSyncProduct, onEscalas }) => {
   const pageSizeList = [2, 5, 10, 20, 50];
-  const columns = useMemo(() => buildColumns(onDeleteProduct, onSyncProduct), [onDeleteProduct, onSyncProduct]);
+  const columns = useMemo(() => buildColumns(onDeleteProduct, onSyncProduct, onEscalas), [onDeleteProduct, onSyncProduct, onEscalas]);
 
   return (
     <ReactTable

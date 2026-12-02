@@ -1,0 +1,30 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 <repo>/backend-chat-connect
+
+ ✓ test/auth-tenant.e2e-spec.ts (10 tests) 768ms
+     ✓ responde 401 sin cabecera Authorization y no llega al repositorio  373ms
+ ✓ test/pedidos.e2e-spec.ts (24 tests) 1121ms
+     ✓ forwards state and decoded search filters  664ms
+ ✓ test/clientes.e2e-spec.ts (28 tests) 1268ms
+     ✓ decodes search, converts company ID and returns the repository response  659ms
+ ✓ test/productos.e2e-spec.ts (24 tests) 1064ms
+     ✓ GET /productos dispatches the intended route  403ms
+ ✓ test/chat-colecciones.e2e-spec.ts (18 tests) 1022ms
+     ✓ GET /productos/colecciones?empresa_id=8 preserves IDs and tenant selection  398ms
+ ✓ test/catalogos-config.e2e-spec.ts (36 tests) 1237ms
+     ✓ POST /productos/categorias creates with body company precedence  460ms
+ ✓ test/login.e2e-spec.ts (20 tests) 1534ms
+     ✓ serves public health with security and credentialed CORS headers  736ms
+     ✓ migrates a legacy password via the repository double before issuing a token  404ms
+ ✓ test/consecutivos-limpieza.e2e-spec.ts (12 tests) 195ms
+ ✓ test/inventario.e2e-spec.ts (14 tests) 210ms
+ ✓ test/dashboard-empresa.e2e-spec.ts (12 tests) 188ms
+
+ Test Files  10 passed (10)
+      Tests  198 passed (198)
+   Start at  14:30:47
+   Duration  2.90s (transform 1.89s, setup 0ms, import 7.31s, tests 8.61s, environment 1ms)
+
+JSON report written to <resultados>/back-http.json
+exit=0

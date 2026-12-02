@@ -37,7 +37,11 @@ async function bootstrap() {
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   });
 
-  const cookieSecret = process.env.COOKIE_SECRET || process.env.JWT_SECRET || 'ChatConnect_Cookie_Secret_Key_32_Chars_Min';
+  // Sin valor por defecto (SEC-03): la API no arranca si falta el secreto de las cookies.
+  const cookieSecret = process.env.COOKIE_SECRET || process.env.JWT_SECRET;
+  if (!cookieSecret) {
+    throw new Error('COOKIE_SECRET (o JWT_SECRET) debe estar definido en el archivo .env');
+  }
 
   /**
    * Manejo de cookies firmadas

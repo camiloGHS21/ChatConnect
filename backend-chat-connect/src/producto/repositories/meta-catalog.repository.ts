@@ -32,8 +32,8 @@ export class MetaCatalogRepository {
     );
 
     const canal = canalRows[0];
-    const catalogId = canal?.catalog_id || process.env.META_CATALOG_ID || '912267985057130';
-    const phoneId = canal?.phone_number_id || canal?.configuracion?.phone_number_id || process.env.META_PHONE_NUMBER_ID || '1305340429332213';
+    const catalogId = canal?.catalog_id || process.env.META_CATALOG_ID;
+    const phoneId = canal?.phone_number_id || canal?.configuracion?.phone_number_id || process.env.META_PHONE_NUMBER_ID;
     const wabaId = canal?.waba_id || canal?.configuracion?.waba_id || process.env.META_WABA_ID;
 
     return {
@@ -149,8 +149,8 @@ export class MetaCatalogRepository {
   ): Promise<{ exitosos: number; fallidos: number; total: number }> {
     const { metaToken, businessId, apiVersion, catalogId, phoneId, wabaId } = await this.getMetaCatalogContext(empresaId);
 
-    if (!metaToken || !businessId) {
-      this.logger.warn(`[MetaCatalogBatch] Token de Meta o Business ID no configurados`);
+    if (!metaToken || !businessId || !catalogId) {
+      this.logger.warn(`[MetaCatalogBatch] Token de Meta, Business ID o catálogo no configurados`);
       return { exitosos: 0, fallidos: productoIds.length, total: productoIds.length };
     }
 

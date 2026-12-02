@@ -1,0 +1,6 @@
+src/producto/repositories/producto-delete.repository.spec.ts:191:21: warning eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+src/producto/repositories/meta-sync.repository.ts:5:3: warning eslint(no-unused-vars): Identifier 'buildMetaDescription' is imported but never used. help: Consider removing this import.
+src/producto/repositories/meta-sync.repository.ts:57:11: warning eslint(no-unused-vars): Variable 'wabaId' is assigned a value but never used. Unused variables should start with a '_'. help: Did you mean to use this variable?
+src/producto/repositories/meta-sync.repository.ts:58:11: warning eslint(no-unused-vars): Variable 'phoneId' is assigned a value but never used. Unused variables should start with a '_'. help: Did you mean to use this variable?
+src/producto/repositories/geografia-proveedor.repository.ts:172:54: warning eslint(no-unused-vars): Parameter 'empresaId' is declared but never used. Unused parameters should start with a '_'. help: Consider removing this parameter.
+exit=0

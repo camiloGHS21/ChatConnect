@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe de ejecución y resultados del plan de pruebas — ChatConnect</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<section class="portada">
+  <div class="inst"><strong>Integraciones y Desarrollo Tecnológicos S.A.S.</strong> · Departamento de Ingeniería Informática, IA y Desarrollo Web / Cloud Computing</div>
+  <div class="inst">Ingeniería de Sistemas y Computación · Práctica empresarial · Fase 5</div>
+
+  <h1>Informe de ejecución y resultados del plan de pruebas</h1>
+  <p class="sub">ChatConnect es una plataforma SaaS multitenant para atender clientes y tomar pedidos por WhatsApp. En este informe se recogen las pruebas unitarias, de integración y de extremo a extremo que le corrimos al sistema.</p>
+  <table class="ficha">
+    <tr><td>Fecha de ejecución</td><td>26 de noviembre de 2026</td></tr>
+    <tr><td>Versión evaluada</td><td>Rama <code>main</code>, commit <code>552448b</code>, más las suites de prueba de la Fase 5 que aún no están en un commit</td></tr>
+    <tr><td>Estudiante</td><td>Camilo Grajales Holguin (código 39070)</td></tr>
+    <tr><td>Profesor asesor</td><td>Julián David Buitrago Orozco</td></tr>
+    <tr><td>Responsable en la entidad</td><td>Aldemar Zuluaga Ossa — Representante Legal</td></tr>
+    <tr><td>Objetivo de la práctica evaluado</td><td>Poner a prueba la concurrencia, la idempotencia, la latencia y la consistencia transaccional de ChatConnect mediante un plan de pruebas unitarias, de integración y de extremo a extremo</td></tr>
+    <tr><td>Documentos relacionados</td><td>SRS (RF-01 a RF-22, RNF-01 a RNF-07) · Manual Técnico · Manual de Usuario</td></tr>
+  </table>
+  <div class="pie">Fase 5 — Pruebas, despliegue y documentación (24/11/2026 – 03/12/2026)</div>
+</section>
+
+<section class="indice">
+  <h2>Contenido</h2>
+  <ol>
+    <li><a href="#r1">Resumen ejecutivo</a></li>
+    <li><a href="#r2">Objetivos y alcance</a></li>
+    <li><a href="#r3">Estrategia y niveles de prueba</a></li>
+    <li><a href="#r4">Entorno de ejecución</a></li>
+    <li><a href="#r5">Resultados de las pruebas unitarias</a></li>
+    <li><a href="#r6">Resultados de las pruebas de integración HTTP</a></li>
+    <li><a href="#r7">Resultados de las pruebas end-to-end y de regresión visual</a></li>
+    <li><a href="#r8">Análisis estático, compilación y dependencias</a></li>
+    <li><a href="#r9">Matriz de trazabilidad con el SRS</a></li>
+    <li><a href="#r10">Evaluación de concurrencia, idempotencia, latencia y consistencia</a></li>
+    <li><a href="#r11">Defectos y hallazgos</a></li>
+    <li><a href="#r12">Estado de la puesta en producción</a></li>
+    <li><a href="#r13">Conclusiones y recomendaciones</a></li>
+    <li><a href="#rA">Anexos</a></li>
+  </ol>
+</section>
+
+<!-- 1 -->
+<h1 class="cap" id="r1">1. Resumen ejecutivo</h1>
+<p>El 26 de noviembre de 2026 corrimos las cinco suites automatizadas del proyecto: unitarias del frontend, unitarias del backend, integración HTTP, end-to-end funcionales y regresión visual. En la primera pasada salieron 1 244 casos y aprobaron 1 241. Cuando revisamos la seguridad aparecieron dos hallazgos de severidad alta (SEC-01 y SEC-02); los arreglamos ese mismo día, agregamos 36 pruebas para cubrirlos y volvimos a ejecutar todo (capítulo 11.1). La corrida final, que es la que sirve de base para este informe, llegó a <strong>1 280 ejecuciones de casos de prueba</strong> y <strong>1 277 aprobadas (99,77 %)</strong>. Las tres fallas que quedaron son de diseño responsive en la vista móvil de 390 px: se repitieron 3 de 3 veces y ninguna toca la lógica de negocio. El backend cerró con <strong>89,4 % de cobertura de líneas</strong>, y los dos proyectos compilan para producción sin errores.</p>
+<div class="kpis">
+  <div class="kpi"><div class="v">1 280</div><div class="l">ejecuciones de casos de prueba</div></div>
+  <div class="kpi"><div class="v" style="color:var(--ok)">99,77 %</div><div class="l">tasa de aprobación (1 277)</div></div>
+  <div class="kpi"><div class="v">89,4 %</div><div class="l">cobertura de líneas del backend</div></div>
+  <div class="kpi"><div class="v" style="color:var(--bad)">3</div><div class="l">fallas (diseño en móvil)</div></div>
+</div>
+<p class="tabla-caption"><strong>Tabla 1</strong><br><em>Resumen de las suites ejecutadas</em></p>
+<table class="t">
+<tr><th>Suite</th><th>Herramienta</th><th class="num">Archivos</th><th class="num">Ejecutadas</th><th class="num">Aprobadas</th><th class="num">Fallidas</th><th>Resultado</th></tr>
+<tr><td>Unitarias y funcionales del frontend</td><td>node:test + jsdom</td><td class="num">41</td><td class="num">322</td><td class="num">322</td><td class="num">0</td><td><span class="tag ok">Aprobada</span></td></tr>
+<tr><td>Unitarias del backend</td><td>Vitest 4.1 + cobertura v8</td><td class="num">46</td><td class="num">655</td><td class="num">655</td><td class="num">0</td><td><span class="tag ok">Aprobada</span></td></tr>
+<tr><td>Integración HTTP (contrato)</td><td>Vitest + Fastify inject</td><td class="num">10</td><td class="num">198</td><td class="num">198</td><td class="num">0</td><td><span class="tag ok">Aprobada</span></td></tr>
+<tr><td>End-to-end funcionales (3 resoluciones)</td><td>Playwright 1.65 · Chromium</td><td class="num">3</td><td class="num">54</td><td class="num">52</td><td class="num">2</td><td><span class="tag warn">Con observaciones</span></td></tr>
+<tr><td>Regresión visual (17 pantallas × 3 resoluciones)</td><td>Playwright <code>toHaveScreenshot</code></td><td class="num">1</td><td class="num">51</td><td class="num">50</td><td class="num">1</td><td><span class="tag warn">Con observaciones</span></td></tr>
+<tr><td><strong>Total</strong></td><td></td><td class="num"><strong>101</strong></td><td class="num"><strong>1 280</strong></td><td class="num"><strong>1 277</strong></td><td class="num"><strong>3</strong></td><td></td></tr>
+</table>
+<p><strong>Dictamen.</strong> Con las pruebas automatizadas se puede afirmar que el CRM y la API cumplen sus criterios de aceptación: catálogo, impuestos, retenciones DIAN, inventario, pedidos, clientes, chat, consecutivos, autenticación con CSRF, límite de intentos y purga de datos. Los dos hallazgos que impedían operar con varias empresas quedaron <strong>corregidos y comprobados</strong>: la API ya exige un JWT válido en todas las rutas menos en el login (SEC-01), y la empresa se toma siempre del token, no de lo que mande la petición (SEC-02). Quedan abiertos dos hallazgos altos que no rompen el aislamiento entre empresas, pero que hay que resolver antes de abrir comercialmente: una clave de API metida en el código (SEC-03) y varias dependencias vulnerables (DEP-01).</p>
+
+<!-- 2 -->
+<h1 class="cap" id="r2">2. Objetivos y alcance</h1>
+<h2>2.1 Objetivos del plan</h2>
+<ol>
+  <li>Comprobar, uno por uno, que los repositorios, controladores, guards, helpers, hooks y componentes React responden como dice su contrato cuando se prueban por separado.</li>
+  <li>Poner a prueba la capa HTTP real (rutas, pipes, helmet, cookies firmadas, CSRF, CORS, throttler, bcrypt y JWT) contra los repositorios, sin dobles en esa frontera.</li>
+  <li>Recorrer de punta a punta los flujos del usuario del CRM en el navegador, en escritorio, tableta y móvil.</li>
+  <li>Cazar regresiones visuales en las 17 pantallas principales.</li>
+  <li>Revisar los mecanismos de concurrencia, idempotencia, latencia y consistencia transaccional que pide el SRS (RNF-02, RNF-03 y RNF-04).</li>
+  <li>Dejar al descubierto defectos y riesgos antes de la puesta en producción.</li>
+</ol>
+<h2>2.2 Dentro del alcance</h2>
+<ul>
+  <li>La API en NestJS, con sus 9 módulos: login, empresa, consecutivo, cliente, inventario, pedido, dashboard, producto y database.</li>
+  <li>El CRM en React: inicio de sesión, panel, clientes, catálogo, asistente de producto, inventario, pedidos, chat y configuración.</li>
+  <li>El esquema de PostgreSQL: restricciones, triggers y funciones, revisados de forma estática sobre el script SQL y los scripts de semillas.</li>
+  <li>El flujo «chatConnect v3» de n8n: revisión estática de sus 59 nodos y de la lógica de idempotencia y de tenant.</li>
+</ul>
+<h2>2.3 Fuera del alcance de esta ejecución</h2>
+<ul>
+  <li>Llamadas reales a Meta Graph API y a Google Gemini. En su lugar se usan dobles (<em>stubs</em>), para no mandar mensajes de verdad ni gastar cuota.</li>
+  <li>Pruebas de carga contra el VPS de producción. El capítulo 10 deja el procedimiento armado, pero la medición sigue pendiente.</li>
+  <li>Pruebas de penetración formales. La revisión de seguridad fue sobre el código fuente, no sobre un entorno atacado desde fuera.</li>
+</ul>
+
+<!-- 3 -->
+<h1 class="cap" id="r3">3. Estrategia y niveles de prueba</h1>
+<p>La estrategia fue la clásica pirámide de pruebas: una base amplia de unitarias rápidas, una capa intermedia de integración en la frontera HTTP y, arriba, unos pocos flujos end-to-end de alto valor más una red de regresión visual. Así se cubre mucho terreno sin volver lenta la ejecución.</p>
+<p class="tabla-caption"><strong>Tabla 2</strong><br><em>Niveles de prueba y técnicas aplicadas</em></p>
+<table class="t">
+<tr><th style="width:18%">Nivel</th><th style="width:30%">Qué se prueba</th><th>Técnica</th></tr>
+<tr><td>Unitario (backend)</td><td>Repositorios, controladores, guards, helpers Meta/WhatsApp, semillas SQL</td><td>Vitest con <code>Repository</code>, <code>QueryBuilder</code>, <code>DataSource</code>, <code>QueryRunner</code> y <code>fetch</code> simulados. Se revisan el SQL parametrizado, los filtros por <code>empresa_id</code>, el manejo de BEGIN/COMMIT/ROLLBACK, las validaciones y los mensajes de error.</td></tr>
+<tr><td>Unitario y funcional (frontend)</td><td>Utilidades, validaciones, cálculos de precio y retención, Excel, hooks y componentes</td><td><code>node --test</code>. Las pruebas funcionales montan el componente de verdad en jsdom con un arnés Vite SSR, MemoryRouter y AuthProvider reales, y simulan cada método del cliente HTTP; si una petición no está configurada, la prueba falla.</td></tr>
+<tr><td>Integración HTTP</td><td>Contrato de cada endpoint</td><td>El controlador real se monta en Fastify con los mismos plugins de seguridad de <code>main.ts</code> (helmet, cookie firmada, csrf-protection, CORS y throttler) y se llama con <code>app.inject()</code>. Los repositorios van como dobles. Se miran los códigos HTTP, los alias de ruta, ParseIntPipe, cómo se serializan los errores y que no se escape ningún detalle interno.</td></tr>
+<tr><td>End-to-end</td><td>Flujos de usuario en el navegador</td><td>Playwright sobre Chromium (es-CO, America/Bogota, reloj fijo) en escritorio 1440×1000, tableta 768×1024 y móvil 390×844. La API se simula en memoria (<code>e2e/fixtures/mocks.js</code>) y el tráfico hacia fuera queda bloqueado; cualquier endpoint sin simular tumba la prueba.</td></tr>
+<tr><td>Regresión visual</td><td>17 pantallas</td><td>Comparación píxel a píxel contra las capturas base (<code>maxDiffPixelRatio 0,001</code>), más una revisión de que no aparezca desbordamiento horizontal.</td></tr>
+<tr><td>Estática</td><td>Calidad, compilación y dependencias</td><td>oxlint, <code>nest build</code>, <code>vite build</code>, <code>npm audit</code> y una revisión manual de seguridad.</td></tr>
+</table>
+<h2>3.1 Criterios de entrada y salida</h2>
+<ul>
+  <li><strong>Entrada:</strong> código que compile, dependencias instaladas desde los lockfiles y datos de prueba inventados (dominio <code>example.test</code>, teléfonos <code>+57 000…</code>).</li>
+  <li><strong>Salida:</strong> 100 % de aprobación en unitarias e integración, ningún defecto de lógica de negocio que bloquee, cobertura de líneas del backend de al menos 80 % y cada defecto anotado con severidad y responsable. <span class="tag ok">Cumplido</span>, con la salvedad de los hallazgos de seguridad, que quedan como condición para operar con varias empresas.</li>
+</ul>
+
+<!-- 4 -->
+<h1 class="cap" id="r4">4. Entorno de ejecución</h1>
+<p class="tabla-caption"><strong>Tabla 3</strong><br><em>Elementos del entorno de ejecución</em></p>
+<table class="t">
+<tr><th style="width:32%">Elemento</th><th>Valor</th></tr>
+<tr><td>Equipo</td><td>macOS (Apple Silicon, arm64), 8 núcleos, 8 GB de RAM</td></tr>
+<tr><td>Node.js</td><td>v24.21.0 · dependencias instaladas con Bun desde <code>bun.lock</code> (frontend y backend)</td></tr>
+<tr><td>Vitest / cobertura</td><td>4.1.11 / @vitest/coverage-v8</td></tr>
+<tr><td>Playwright / navegador</td><td>1.65 / Chromium 158.0.8127.18 (headless shell v1254)</td></tr>
+<tr><td>Configuración regional de las pruebas</td><td>es-CO, zona horaria America/Bogota, tema claro, animaciones reducidas</td></tr>
+<tr><td>Base de datos</td><td>No requerida. Las suites usan dobles de TypeORM. El esquema SQL se valida de forma estática.</td></tr>
+</table>
+<div class="nota"><p><strong>Nota de ejecución.</strong> La carpeta del repositorio estaba sincronizada con iCloud Drive y tenía activada la opción «Optimizar almacenamiento». Unos 56 000 archivos de <code>node_modules</code> eran marcadores sin contenido local, y por eso las primeras corridas se quedaban colgadas. Para evitarlo, ejecutamos las suites sobre una copia local exacta del código fuente (sin <code>node_modules</code>, <code>dist</code> ni <code>.git</code>) y reinstalamos las dependencias desde los mismos lockfiles. Al equipo le recomendamos sacar el repositorio de iCloud o desactivar la optimización de almacenamiento para esa carpeta.</p></div>
+
+<!-- 5 -->
+<h1 class="cap" id="r5">5. Resultados de las pruebas unitarias</h1>
+<h2>5.1 Backend</h2>
+<p><code>vitest run --coverage</code>: <strong>46 archivos y 655 pruebas, todas aprobadas</strong>, en 6,6 s.</p>
+<p class="tabla-caption"><strong>Tabla 4</strong><br><em>Cobertura de las pruebas unitarias del backend por módulo</em></p>
+<table class="t">
+<tr><th>Módulo</th><th class="num">Archivos de prueba</th><th class="num">Pruebas</th><th class="num">Líneas</th><th class="num">Ramas</th><th class="num">Funciones</th></tr>
+<tr><td>login (controlador, guards CSRF y JWT, repositorio)</td><td class="num">4</td><td class="num">44</td><td class="num">98,9 %</td><td class="num">98,6 %</td><td class="num">94,7 %</td></tr>
+<tr><td>empresa</td><td class="num">2</td><td class="num">6</td><td class="num">100 %</td><td class="num">72,7 %</td><td class="num">100 %</td></tr>
+<tr><td>consecutivo</td><td class="num">3</td><td class="num">49</td><td class="num">100 %</td><td class="num">95,4 %</td><td class="num">100 %</td></tr>
+<tr><td>cliente</td><td class="num">2</td><td class="num">24</td><td class="num">98,9 %</td><td class="num">71,1 %</td><td class="num">100 %</td></tr>
+<tr><td>inventario</td><td class="num">3</td><td class="num">18</td><td class="num">100 %</td><td class="num">91,5 %</td><td class="num">100 %</td></tr>
+<tr><td>pedido</td><td class="num">2</td><td class="num">22</td><td class="num">98,3 %</td><td class="num">88,8 %</td><td class="num">100 %</td></tr>
+<tr><td>dashboard</td><td class="num">4</td><td class="num">27</td><td class="num">100 %</td><td class="num">90,1 %</td><td class="num">100 %</td></tr>
+<tr><td>database (DataSource y seed)</td><td class="num">2</td><td class="num">12</td><td class="num">76,3 %</td><td class="num">80,0 %</td><td class="num">85,7 %</td></tr>
+<tr><td>producto (catálogo, Meta, chat, retenciones, limpieza)</td><td class="num">24</td><td class="num">453</td><td class="num">88,3 %</td><td class="num">69,8 %</td><td class="num">78,6 %</td></tr>
+<tr><td><strong>Total</strong> (<code>main.ts</code> excluido de hecho: 0 %)</td><td class="num"><strong>46</strong></td><td class="num"><strong>655</strong></td><td class="num"><strong>89,44 %</strong></td><td class="num"><strong>72,89 %</strong></td><td class="num"><strong>84,39 %</strong></td></tr>
+</table>
+<p>Por sentencias quedó en 87,82 % (2 128 de 2 423); en líneas, 2 000 de 2 236; en ramas, 1 942 de 2 664; y en funciones, 346 de 410.</p>
+<h3>Casos destacados</h3>
+<ul>
+  <li><strong>Transacciones:</strong> <code>producto-create</code> y <code>producto-update</code> comprueban BEGIN/COMMIT y también el ROLLBACK cuando algo falla a mitad de camino. <code>empresa-limpieza</code> confirma que la purga va en una sola transacción y que exige la palabra «ELIMINAR». En <code>pedido.repository</code> se verifica que el cambio de estado y la inserción en <code>pedido_estado</code> ocurran dentro de la misma transacción.</li>
+  <li><strong>Consecutivos y concurrencia:</strong> <code>consecutivo-bootstrap.spec</code> y <code>consecutivo.repository.spec</code> (44 casos) revisan la instalación de <code>generar_consecutivo_documento</code> con <code>FOR UPDATE</code>, la restricción <code>UNIQUE(empresa_id, numero_pedido)</code>, el trigger del pedido, el relleno con ceros y los límites de prefijo y longitud.</li>
+  <li><strong>Retenciones DIAN:</strong> hay 165 casos repartidos entre <code>producto-retencion.helper</code> (unitario, integración y regresión), <code>retencion.repository</code> y <code>retenciones-sql</code>. Pasan por pertenencia a la empresa, estado, tasa oficial contra tasa editada, PORCENTAJE y VALOR_FIJO, el <em>advisory lock</em> de la semilla y la integridad del SQL.</li>
+  <li><strong>Seguridad:</strong> <code>jwt-auth.guard.spec</code> (17 casos, 100 % de líneas) cubre rutas públicas, cabecera ausente, esquema distinto de Bearer, firma con otro secreto, token vencido, algoritmo <code>none</code>, empresa ausente o inválida, y que la empresa del token reemplace la de la petición. <code>csrf.guard.spec</code> (10 casos) mira token ausente, inválido y válido. <code>login.controller.spec</code> (13 casos) cubre usuario inactivo, contraseña equivocada, migración de contraseñas viejas y que la respuesta no exponga el hash.</li>
+  <li><strong>Integración con Meta:</strong> <code>meta-sync</code>, <code>meta-catalog</code>, <code>meta-coleccion</code>, <code>chat-catalogo</code> y <code>chat-whatsapp</code> (89 casos) revisan las cargas útiles de Graph API, la agrupación de variantes, la ventana de 24 h y el cambio de modo IA/humano, con <code>fetch</code> simulado.</li>
+</ul>
+
+<h2>5.2 Frontend</h2>
+<p><code>node --test "src/**/*.test.js"</code>: <strong>41 archivos y 322 pruebas aprobadas</strong> (ninguna cancelada), en 10,7 s. Siete de esos archivos son funcionales y montan componentes reales en jsdom.</p>
+<p class="tabla-caption"><strong>Tabla 5</strong><br><em>Pruebas unitarias y funcionales del frontend por área</em></p>
+<table class="t">
+<tr><th style="width:30%">Área</th><th>Archivos y alcance</th><th>Resultado</th></tr>
+<tr><td>Autenticación</td><td><code>LoginForm.functional</code>, <code>useAuthContext.functional</code>, <code>httpClient</code>, <code>sesion</code>: validación yup, sesión persistida, renovación de CSRF ante <code>FST_CSRF_INVALID_TOKEN</code>, cabecera Bearer, cierre de sesión y redirección al login ante un 401, y empresa tomada de la sesión. En conjunto, cubren el flujo completo de entrada y salida</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td>Asistente de producto</td><td><code>productValidation</code>, <code>initialProductState</code>, <code>pricingForm</code>, <code>RetencionesCard</code>, <code>RentabilidadSummaryCard</code>, <code>supplierUtils</code>, <code>productLocale</code>, <code>productQuillLocale</code>. Se prueban validaciones, estado inicial, precios, retenciones, rentabilidad, proveedores y textos locales</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td>Catálogo y Excel</td><td><code>productoExcel</code>, <code>productoExcelSchema</code>, <code>productoExcelRelations</code>, <code>imageOptimizer</code>, <code>metaPolicyValidator</code>. Cubren importación, exportación, optimización de imágenes y políticas de Meta</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td>Clientes</td><td><code>ModalNuevoCliente.functional</code>, <code>ClientesTable</code>, <code>ClienteMapa</code>, <code>ClienteUbicacion</code>, <code>ClientesMetricsCards</code>, <code>geo</code> (DV DIAN). Formulario, tabla, mapa, ubicación, métricas y dígito de verificación del NIT</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td>Pedidos</td><td><code>usePedidos.functional</code>, <code>usePedidos.export.functional</code>, <code>pedidoExcel</code>, <code>pedidoFormato</code>. Hooks, exportación y formatos de fecha y moneda</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td>Inventario y panel</td><td><code>ModalAjustarStock.functional</code>, <code>useDashboard.functional</code>. Ajuste de stock y tablero</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td>Chat y configuración</td><td><code>chat/page</code>, <code>retencionesConfig</code>, <code>ImpuestosConfigTab</code>, <code>menu</code>. Consola, retenciones, impuestos y menú</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td>Utilidades</td><td><code>date</code>, <code>layout</code>, <code>get-icons</code>, <code>change-casing</code>, <code>rename-object-keys</code>, <code>promise</code>, <code>other</code>, <code>product</code>. Fechas, layout, íconos, casing, claves, promesas y helpers de producto</td><td><span class="tag ok">Aprobado</span></td></tr>
+</table>
+
+<!-- 6 -->
+<h1 class="cap" id="r6">6. Resultados de las pruebas de integración HTTP</h1>
+<p><code>vitest run --config vitest.config.e2e.ts</code>: <strong>10 archivos, 198 pruebas y 198 aprobadas</strong>, en 2,9 s.</p>
+<p class="tabla-caption"><strong>Tabla 6</strong><br><em>Pruebas de integración HTTP por archivo</em></p>
+<table class="t">
+<tr><th>Archivo</th><th class="num">Pruebas</th><th>Qué valida</th><th>Resultado</th></tr>
+<tr><td><code>auth-tenant.e2e-spec.ts</code> (nuevo)</td><td class="num">10</td><td>Monta el <code>JwtAuthGuard</code> global tal como va en producción: da 401 cuando falta el token, cuando la firma es de otro secreto, cuando está vencido o cuando no trae empresa, y en todos esos casos ni siquiera llega al repositorio. Si un token de la empresa 4 pide la 99 por query o por body, la operación se hace sobre la 4. Un DELETE masivo sin token no corre. Login y CSRF siguen siendo públicos, y el JWT que emite el login es aceptado.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>login.e2e-spec.ts</code></td><td class="num">20</td><td>Usa CSRF real con cookie firmada, bcrypt real y un JWT que se puede verificar. Revisa las respuestas 400, 401 y 500 sin filtración de datos, la migración de contraseñas viejas y el límite de 5 intentos por minuto (el sexto ya no llega al repositorio).</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>productos.e2e-spec.ts</code></td><td class="num">24</td><td>CRUD, sincronización con Meta, borrado masivo, precedencia de <code>empresa_id</code>, JSON mal formado, 404 y que no se escapen errores internos.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>catalogos-config.e2e-spec.ts</code></td><td class="num">36</td><td>Altas de categorías, subcategorías, marcas, impuestos, listas, proveedores, atributos y componentes; configuración; conflicto al borrar una categoría que tiene productos; estados de retención y geografía.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>clientes.e2e-spec.ts</code></td><td class="num">28</td><td>Alias <code>/cliente</code> y <code>/clientes</code>, ParseIntPipe (rechaza <code>abc</code>, <code>7.5</code> y <code>7abc</code>), la ruta <code>/kpis</code> antes de <code>/:id</code> y el 201 al crear.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>pedidos.e2e-spec.ts</code></td><td class="num">24</td><td>Filtros por estado y búsqueda, detalle, cambio de estado y rechazo tanto de estados inválidos como de IDs no numéricos.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>chat-colecciones.e2e-spec.ts</code></td><td class="num">18</td><td>Conversaciones, mensajes, modo, envíos y colecciones, sin llamar a Meta.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>inventario.e2e-spec.ts</code></td><td class="num">14</td><td>Filtros, KPIs, ajustes (0, 15 y 15,5), existencias inválidas y respuestas 404 y 500.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>consecutivos-limpieza.e2e-spec.ts</code></td><td class="num">12</td><td>Listado y edición de consecutivos, resumen de datos y purga con confirmación.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>dashboard-empresa.e2e-spec.ts</code></td><td class="num">12</td><td><code>/dashboard</code>, su alias <code>/inicio</code> y el perfil de empresa (GET y PATCH).</td><td><span class="tag ok">Aprobado</span></td></tr>
+</table>
+<div class="nota"><p>Los 9 archivos originales montan cada controlador sin el guard global para probar su contrato aislado, y por eso todavía tienen casos como «uses default company». El comportamiento real, con el guard que impone la empresa del token, queda cubierto por <code>auth-tenant.e2e-spec.ts</code>. El arnés <code>createHttpApp</code> ahora recibe la opción <code>globalGuards</code>, con la que se montan los mismos guards de <code>LoginModule</code>.</p></div>
+
+<!-- 7 -->
+<h1 class="cap" id="r7">7. Resultados de las pruebas end-to-end y de regresión visual</h1>
+<h2>7.1 Flujos funcionales</h2>
+<p><code>playwright test --grep-invert @visual</code>: 18 escenarios por 3 resoluciones, o sea <strong>54 ejecuciones; 52 pasaron y 2 fallaron</strong>, en 1,8 min.</p>
+<p class="tabla-caption"><strong>Tabla 7</strong><br><em>Escenarios funcionales end-to-end por resolución</em></p>
+<table class="t compacta">
+<tr><th>Escenario</th><th>Escritorio</th><th>Tableta</th><th>Móvil</th></tr>
+<tr><td>Una ruta protegida sin sesión redirige al login sin consultar pedidos</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Un correo inválido activa las validaciones sin enviar el POST de login</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Credenciales rechazadas permiten reintentar sin crear sesión</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Login exitoso que conserva el acceso al recargar</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Búsqueda en catálogo que filtra sin volver a la API</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Búsqueda en clientes</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Búsqueda en inventario</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Búsqueda en pedidos</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Inventario informa el fallo de la API y «Recargar» recupera las existencias</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag bad">Falla · DEF-UI-02</span></td></tr>
+<tr><td>Retenciones: búsqueda, estado vacío y restauración del catálogo</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Alternar una retención mantiene el estado visible en ambos sentidos</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Una retención rechazada conserva el estado y permite reintentar</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Guardar empresa actualiza el formulario y la sesión</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Si la empresa rechaza el guardado, se conserva el estado anterior sin confirmar éxito</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Cliente nuevo: valida nombre y WhatsApp sin crear registros</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag bad">Falla · DEF-UI-01</span></td></tr>
+<tr><td>Asistente: la retención se conserva al cambiar precios y navegar por los pasos</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Asistente: ReteIVA informa la base, oculta las no seleccionables y enlaza a la configuración</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td></tr>
+<tr><td>Chat: el compositor y los mensajes no quedan recortados (<code>@known-issue</code>)</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag info">Falla esperada · CHAT-MOBILE-001</span></td></tr>
+</table>
+<p>Repetimos las dos fallas con <code>--repeat-each=3</code> y salieron 3 de 3 en cada una: son deterministas, no intermitentes. En los dos casos Playwright avisa que otro elemento <em>intercepta los clics</em> del botón, porque en 390 px la barra de herramientas se sale de la tarjeta (capítulo 11 y anexo C).</p>
+
+<h2>7.2 Regresión visual</h2>
+<p><code>playwright test --grep @visual</code>: 17 pantallas por 3 resoluciones, es decir <strong>51 ejecuciones; 50 aprobadas y 1 fallida</strong>, en 1,1 min.</p>
+<p class="tabla-caption"><strong>Tabla 8</strong><br><em>Resultados de la regresión visual por pantalla</em></p>
+<table class="t compacta">
+<tr><th>Pantallas</th><th>Escritorio</th><th>Tableta</th><th>Móvil</th></tr>
+<tr><td>Login, clientes, catálogo, crear producto, inventario, pedidos, chat, empresa, consecutivos, categorías, marcas, listas de precios, impuestos, retenciones, ciudades, limpieza (16)</td><td><span class="tag ok">16/16</span></td><td><span class="tag ok">16/16</span></td><td><span class="tag ok">16/16</span></td></tr>
+<tr><td>Panel de control (dashboard)</td><td><span class="tag ok">OK</span></td><td><span class="tag ok">OK</span></td><td><span class="tag bad">Falla · DEF-UI-03</span></td></tr>
+</table>
+<p>En el panel móvil la captura de referencia mide 390 × 2 739 px, pero la página no se queda quieta: dentro del mismo intento midió 2 789 y después 2 841 px. La diferencia llega al 7–8 % de los píxeles, muy por encima del 0,1 % permitido. Se repitió 3 de 3 veces.</p>
+
+<!-- 8 -->
+<h1 class="cap" id="r8">8. Análisis estático, compilación y dependencias</h1>
+<p class="tabla-caption"><strong>Tabla 9</strong><br><em>Resultados del análisis estático, la compilación y las dependencias</em></p>
+<table class="t">
+<tr><th style="width:26%">Verificación</th><th>Resultado</th><th style="width:16%">Estado</th></tr>
+<tr><td>Compilación del backend (<code>nest build</code>)</td><td>Compiló sin errores de TypeScript en 3,3 s y dejó <code>dist/main.js</code>.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td>Compilación del frontend (<code>vite build</code>)</td><td>Compiló sin errores en 7,2 s (12 MB con recursos). Queda el aviso de que el bundle principal pesa 2 235 kB (657 kB en gzip), por encima del umbral de 500 kB (BLD-01).</td><td><span class="tag warn">Con aviso</span></td></tr>
+<tr><td>oxlint en el frontend</td><td>Ningún error y 111 advertencias: 50 de <code>set-state-in-effect</code>, 46 de <code>no-unused-vars</code>, 12 de <code>only-export-components</code>, 2 de <code>incompatible-library</code> y 1 de <code>no-unsafe-optional-chaining</code>.</td><td><span class="tag warn">Con aviso</span></td></tr>
+<tr><td>oxlint en el backend</td><td>Sin errores y con 5 advertencias: 4 de <code>no-unused-vars</code> y 1 de <code>no-unsafe-optional-chaining</code>.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td>Límite de 500 líneas por archivo (AGENTS.md)</td><td>Se respeta en todo el repositorio; el archivo más largo es <code>chat-catalogo.repository.ts</code>, con 459 líneas.</td><td><span class="tag ok">Aprobado</span></td></tr>
+<tr><td><code>npm audit</code> del backend (según <code>package-lock.json</code>)</td><td>Salen 20 avisos: 1 crítico (<code>proxy-addr</code>, una transitiva), 10 altos (entre ellos <code>@nestjs/platform-fastify</code>, <code>fastify</code>, <code>multer</code> y <code>body-parser</code>), 7 moderados y 2 bajos. Todos se pueden corregir (DEP-01).</td><td><span class="tag bad">Requiere acción</span></td></tr>
+</table>
+
+<!-- 9 -->
+<h1 class="cap" id="r9">9. Matriz de trazabilidad con el SRS</h1>
+<p>Para leer la tabla: <span class="tag ok">Verificado</span> significa que hay pruebas automatizadas que pasan; <span class="tag info">Revisión</span>, que se comprobó a mano el flujo de n8n o el esquema SQL, sin prueba automatizada; <span class="tag warn">Parcial</span>, que se cumple con limitaciones; y <span class="tag bad">No cumple</span>, que no se cumple.</p>
+<p class="tabla-caption"><strong>Tabla 10</strong><br><em>Matriz de trazabilidad entre requisitos y evidencias</em></p>
+<table class="t compacta">
+<tr><th style="width:8%">Req.</th><th style="width:24%">Descripción</th><th>Evidencia</th><th style="width:12%">Estado</th></tr>
+<tr><td>RF-01</td><td>Identificación del tenant por canal</td><td>En n8n, Buscar Empresa por Canal → IF Empresa Encontrada; en las unitarias, <code>meta-catalog</code> resuelve el contexto por <code>canal</code>.</td><td><span class="tag info">Revisión</span></td></tr>
+<tr><td>RF-02</td><td>Registro y gestión de clientes</td><td>En n8n, Buscar o Crear Tercero; en código, <code>cliente.repository.spec</code>, <code>clientes.e2e-spec</code> y <code>ModalNuevoCliente.functional</code>. La tabla tiene <code>UNIQUE(empresa_id, whatsapp)</code>.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-03</td><td>Sesiones y modos ia/humano</td><td><code>chat-whatsapp-modo.repository.spec</code> (10), <code>chat-colecciones.e2e-spec</code> y la prueba de chat en el navegador.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-04</td><td>Idempotencia de mensajes</td><td>La columna <code>mensaje.external_message_id</code> es <code>UNIQUE</code>; en n8n, Verificar Duplicado → IF Ya Procesado y <code>ON CONFLICT DO NOTHING</code>.</td><td><span class="tag info">Revisión</span></td></tr>
+<tr><td>RF-05</td><td>Búsqueda en el catálogo</td><td>En n8n, Tool Buscar Producto y Cargar Índice Comercial; la búsqueda del CRM se verificó en e2e. El script SQL incluye ahora el índice GIN <code>idx_producto_busqueda_es</code> (español); la búsqueda del CRM sigue usando <code>LIKE</code>, y la del bot depende del flujo de n8n.</td><td><span class="tag info">Revisión</span></td></tr>
+<tr><td>RF-06</td><td>Listas de precios y escalas</td><td><code>producto-create/update.spec</code> cubre las listas de precios y <code>pricingForm.test</code> el formulario. Las escalas por cantidad existen en la tabla <code>precio</code> y en Tool Consultar Precios por Escala, pero el CRM todavía no las administra.</td><td><span class="tag warn">Parcial</span></td></tr>
+<tr><td>RF-07</td><td>Inventario disponible</td><td><code>inventario-stock.spec</code>, <code>inventario.repository.spec</code>, <code>inventario.e2e-spec</code> y <code>ModalAjustarStock.functional</code>. CHECK <code>existencia ≥ 0</code> y <code>reservado ≥ 0</code>.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-08</td><td>Carrito conversacional</td><td>n8n: Tool Agregar a Carrito, Ver Carrito Actual y Cargar Pedido Catálogo a Carrito.</td><td><span class="tag info">Revisión</span></td></tr>
+<tr><td>RF-09 / RF-10</td><td>Audio y visión</td><td>n8n: Obtener URL, Descargar, Analyze audio y Analyze an image (Gemini).</td><td><span class="tag info">Revisión</span></td></tr>
+<tr><td>RF-11</td><td>Ubicación GPS</td><td>n8n: Guardar Ubicación Tercero. <code>ClienteMapa</code> y <code>ClienteUbicacion</code> en el frontend.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-12</td><td>Pedido con número único</td><td><code>consecutivo-bootstrap.spec</code> (trigger y <code>UNIQUE(empresa_id, numero_pedido)</code>) y <code>consecutivo.repository.spec</code>.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-13</td><td>Reserva atómica de inventario</td><td>La columna <code>reservado</code> y sus restricciones existen, y la reserva se ejecuta en el flujo conversacional. Lo que falta es un endpoint transaccional de reserva con <code>FOR UPDATE</code> en la API que se pueda probar.</td><td><span class="tag warn">Parcial</span></td></tr>
+<tr><td>RF-14</td><td>Historial de estados</td><td><code>pedido.repository.spec</code> (estado e historial en una sola transacción), <code>pedidos.e2e-spec</code> y <code>usePedidos.functional</code>. Sin validación de transiciones (CAL-03).</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-15</td><td>Derivación a asesor</td><td>n8n: IF Modo IA Activo → No Responder. Cambio de modo desde el CRM probado.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-16 / RF-17 / RF-18</td><td>Auditoría de IA, webhooks y errores</td><td>n8n: Registrar Log Procesamiento IA, Registrar Evento Webhook y Marcar Webhook Procesado. Tabla <code>error_integracion</code> en el esquema.</td><td><span class="tag info">Revisión</span></td></tr>
+<tr><td>RF-19</td><td>CRM: clientes</td><td>Unitarias, integración, e2e (búsqueda y validación) y visual. Defecto móvil DEF-UI-01.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-20</td><td>CRM: catálogo e inventario</td><td>453 unitarias de producto, 60 de integración, e2e del asistente y de búsqueda, y visual.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-21</td><td>CRM: tablero de pedidos</td><td><code>usePedidos.functional</code> (incluye el refresco automático cada 15 s sin spinner y que un fallo no borra la lista) y exportación, <code>pedidos.e2e-spec</code>, búsqueda e2e y visual.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RF-22</td><td>CRM: chat en vivo</td><td><code>chat-whatsapp.spec</code> (ventana de 24 h), <code>chat-catalogo.spec</code> (36) y <code>chat/page.test</code>. Notas internas: <code>chat-nota.repository.spec</code>, <code>chat-nota.e2e-spec</code> y dos pruebas en <code>chat/page.test</code>; se guardan como <code>mensaje</code> de tipo <code>nota_interna</code> y nunca se envían a WhatsApp. Incidencia conocida CHAT-MOBILE-001.</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RNF-01</td><td>Aislamiento multitenant estricto</td><td>BD: claves compuestas y triggers multiempresa. Consultas parametrizadas con <code>empresa_id</code>. La API impone la empresa del JWT en toda ruta protegida (SEC-02 corregido; <code>jwt-auth.guard.spec</code> y <code>auth-tenant.e2e-spec</code>).</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RNF-02</td><td>Latencia</td><td>No se midió en producción durante esta ejecución; el procedimiento queda en el capítulo 10.</td><td><span class="tag warn">Pendiente</span></td></tr>
+<tr><td>RNF-03</td><td>Idempotencia</td><td>UNIQUE en <code>mensaje</code> y <code>evento_webhook</code> y verificación previa en n8n.</td><td><span class="tag info">Revisión</span></td></tr>
+<tr><td>RNF-04</td><td>Integridad y concurrencia</td><td>Transacciones probadas (producto, pedido y purga) y consecutivo con <code>FOR UPDATE</code>. El ajuste de inventario ya es atómico: una transacción con <code>FOR UPDATE</code> que no deja la existencia por debajo de lo reservado (<code>inventario-stock.spec</code>). El script SQL añade <code>CHECK (reservado &lt;= existencia)</code>; las bases ya creadas lo reciben con la migración <code>2026-12-02-rnf04-inventario-rf05-busqueda.sql</code>. Falta la prueba de estrés de la última unidad contra PostgreSQL real.</td><td><span class="tag warn">Parcial</span></td></tr>
+<tr><td>RNF-05</td><td>Seguridad, JWT y roles</td><td>Los tokens de Meta no se guardan en la BD. CSRF y throttler en el login, y la verificación del JWT en toda la API, están probados (SEC-01 corregido). Los roles Admin y Asesor ya se hacen cumplir en la API (<code>RolesGuard</code>, <code>roles.guard.spec</code> y <code>roles-usuarios.e2e-spec</code>): el asesor atiende chat, pedidos y clientes, y solo el administrador accede a productos, inventario, configuración y usuarios (<code>roles-catalogo.e2e-spec</code>). Hay sección de Usuarios para crear asesores. Limitación: el rol viaja en el JWT, así que un cambio de rol o una desactivación rige al vencer la sesión abierta. Falta sacar los secretos del código (SEC-03).</td><td><span class="tag warn">Parcial</span></td></tr>
+<tr><td>RNF-06</td><td>Políticas de Meta</td><td>Bloqueo fuera de la ventana de 24 h probado. <code>metaPolicyValidator</code> (15 casos).</td><td><span class="tag ok">Verificado</span></td></tr>
+<tr><td>RNF-07</td><td>Responsive</td><td>102 de 105 ejecuciones e2e y visuales aprobadas en 3 resoluciones; escritorio y tableta quedaron al 100 %. En móvil quedan DEF-UI-01, 02 y 03, y CHAT-MOBILE-001.</td><td><span class="tag warn">Parcial</span></td></tr>
+</table>
+
+<!-- 10 -->
+<h1 class="cap" id="r10">10. Evaluación de concurrencia, idempotencia, latencia y consistencia</h1>
+<p class="tabla-caption"><strong>Tabla 11</strong><br><em>Evaluación de concurrencia, idempotencia, latencia y consistencia</em></p>
+<table class="t fija">
+<tr><th style="width:15%">Atributo</th><th style="width:37%">Mecanismo implementado</th><th style="width:30%">Cómo se verificó</th><th style="width:18%">Conclusión</th></tr>
+<tr><td>Consistencia transaccional</td><td><code>QueryRunner</code> con BEGIN/COMMIT/ROLLBACK al crear y editar producto, al cambiar el estado de un pedido y al purgar. Además, claves foráneas compuestas y triggers que rechazan referencias a otra empresa.</td><td>Unitarias que provocan un fallo a mitad de la transacción y comprueban el ROLLBACK, más revisión del SQL.</td><td><span class="tag ok">Adecuada</span>, excepto por CAL-02</td></tr>
+<tr><td>Concurrencia</td><td><code>generar_consecutivo_documento</code> con <code>SELECT … FOR UPDATE</code> y <code>UNIQUE(empresa_id, numero_pedido)</code>; la semilla de retenciones usa <code>pg_advisory_xact_lock</code> por empresa.</td><td>Unitarias sobre el SQL instalado y revisión; no hubo prueba de estrés contra un PostgreSQL real.</td><td><span class="tag warn">Bien diseñado, pero sin medir</span></td></tr>
+<tr><td>Idempotencia</td><td><code>UNIQUE(external_message_id)</code>, <code>UNIQUE(external_id)</code>, verificación previa en n8n e <code>INSERT … ON CONFLICT DO NOTHING</code>.</td><td>Revisión del esquema y del flujo de n8n.</td><td><span class="tag info">Diseño correcto</span></td></tr>
+<tr><td>Latencia</td><td>Agrupación de mensajes cada 2 s, pool de 20 conexiones e índices.</td><td>No se midió en producción. Como las pruebas usan dobles de la base y de los servicios externos, sus tiempos no reflejan la latencia real.</td><td><span class="tag warn">Pendiente</span></td></tr>
+</table>
+<h2>10.1 Procedimiento pendiente en el ambiente de producción</h2>
+<p>Para cerrar RNF-02 y RNF-04 hay que hacer lo siguiente en el VPS, con una empresa de prueba, y anexar los resultados a este informe:</p>
+<ol>
+  <li><strong>Latencia de punta a punta:</strong> mandar 30 textos, 10 audios y 10 imágenes desde un número de prueba y sacar el percentil 95 de <code>procesamiento_ia.latencia</code> y de los tiempos de ejecución de n8n. La meta del SRS es texto &lt; 3,0 s y multimedia &lt; 6,0 s.</li>
+  <li><strong>Carga de la API:</strong> <code>npx autocannon -c 50 -d 30 https://&lt;dominio-api&gt;/pedidos?empresa_id=&lt;id&gt;</code>. Se busca un percentil 95 &lt; 1,5 s y cero errores 5xx; antes hay que ajustar el throttler o poner la IP en lista blanca.</li>
+  <li><strong>Última unidad:</strong> dejar un producto con existencia 1 y lanzar 20 confirmaciones al mismo tiempo por el flujo de pedido. Solo una reserva debe pasar, y siempre <code>reservado ≤ existencia</code>.</li>
+  <li><strong>Reintento de webhook:</strong> mandar 5 veces el mismo payload de Meta (mismo <code>wamid</code>) y confirmar que quede un solo registro en <code>mensaje</code> y una sola respuesta al cliente.</li>
+  <li><strong>Consecutivos:</strong> insertar 100 pedidos en paralelo con <code>pgbench</code> o un script, y comprobar que salgan 100 números distintos y consecutivos.</li>
+</ol>
+
+<!-- 11 -->
+<h1 class="cap" id="r11">11. Defectos y hallazgos</h1>
+<p>Las severidades se leen así: <span class="tag bad">Alta</span> es lo que bloquea la operación multiempresa o expone datos; <span class="tag warn">Media</span>, lo que afecta la funcionalidad o la calidad sin perder datos; y <span class="tag info">Baja</span>, lo cosmético o de mantenimiento.</p>
+<p class="tabla-caption"><strong>Tabla 12</strong><br><em>Registro de defectos y hallazgos</em></p>
+<table class="t compacta">
+<tr><th style="width:9%">ID</th><th style="width:8%">Severidad</th><th style="width:38%">Descripción</th><th>Evidencia y corrección recomendada</th></tr>
+<tr><td>SEC-01</td><td><span class="tag bad">Alta</span><br><span class="tag ok">Corregido</span></td><td>La API firmaba y devolvía el JWT en <code>POST /login</code>, pero después nadie lo revisaba. Cualquiera con acceso a la red podía llamar, por ejemplo, a <code>POST /empresa-datos/purgar</code> o a <code>DELETE /productos/todos</code>.</td><td><strong>Corrección:</strong> se creó un <code>JwtAuthGuard</code> global (<code>login/guards/jwt-auth.guard.ts</code>) que se registra en <code>LoginModule</code> y exige <code>Bearer</code> HS256 firmado con <code>JWT_SECRET</code>. Solo <code>LoginController</code> lleva <code>@Public()</code>. Quedó verificado con 17 pruebas unitarias y 10 HTTP.</td></tr>
+<tr><td>SEC-02</td><td><span class="tag bad">Alta</span><br><span class="tag ok">Corregido</span></td><td>El tenant llegaba en <code>?empresa_id</code> o en el cuerpo, y si faltaba se asumía 1. El frontend, además, mandaba <code>empresa_id=1</code> fijo en unas 60 llamadas.</td><td><strong>Corrección:</strong> el guard reemplaza <code>?empresa_id</code> y <code>body.empresa_id</code> por la empresa del token antes de que la petición llegue al controlador, en los 63 endpoints. En el frontend, los servicios toman por defecto la empresa de la sesión (<code>helpers/sesion.js</code>) y el cliente HTTP cierra la sesión ante un 401. Quedó verificado con pruebas HTTP de empresa cruzada y 9 pruebas nuevas del frontend.</td></tr>
+<tr><td>SEC-03</td><td><span class="tag bad">Alta</span></td><td>Quedaron valores sensibles dentro del código: la clave de API del servicio de imágenes (<code>image-upload.helper.ts:65</code>), un secreto de cookie por defecto, IDs de Meta de respaldo y rutas locales de Windows.</td><td>Pasarlos a variables de entorno, <strong>rotar la clave expuesta</strong> (ya está en el historial de git) y quitar los valores por defecto.</td></tr>
+<tr><td>SEC-04</td><td><span class="tag warn">Media</span></td><td>CSRF apenas protege <code>POST /login</code>, los roles del JWT no se usan en ninguna parte y la sesión del CRM vive en una cookie que JavaScript puede leer y en <code>localStorage</code>.</td><td>Aplicar <code>CsrfGuard</code> a las mutaciones, crear un <code>RolesGuard</code> y usar una cookie <code>httpOnly</code>.</td></tr>
+<tr><td>DEP-01</td><td><span class="tag bad">Alta</span></td><td><code>npm audit</code> reporta 1 vulnerabilidad crítica y 10 altas en dependencias del backend.</td><td>Ejecutar <code>npm audit fix</code> o actualizar <code>@nestjs/*</code> y <code>fastify</code>, y regenerar <code>package-lock.json</code> con el mismo árbol que <code>bun.lock</code>. Volver a ejecutar las suites.</td></tr>
+<tr><td>DEF-UI-01</td><td><span class="tag warn">Media</span></td><td>En Clientes móvil (390 px), la barra de búsqueda y los botones se salen de la tarjeta, la página se desplaza en horizontal y el botón «Nuevo Cliente» queda tapado, así que no recibe el clic.</td><td>Prueba e2e en móvil, 3 de 3 fallas (anexo C, figura C1). Usar <code>flex-wrap</code> y <code>min-width: 0</code> en la barra de herramientas y apilar los controles por debajo de 576 px.</td></tr>
+<tr><td>DEF-UI-02</td><td><span class="tag warn">Media</span></td><td>En Inventario móvil, el botón «Recargar datos de la BD» queda debajo de la fila de tarjetas KPI y del contenedor; después de un error no hay forma de recargar.</td><td>Prueba e2e en móvil, 3 de 3 fallas (figura C2). Es la misma corrección de DEF-UI-01 en la barra del inventario.</td></tr>
+<tr><td>DEF-UI-03</td><td><span class="tag info">Baja</span></td><td>En el Panel móvil la altura no se estabiliza (2 739 → 2 789 → 2 841 px) y la tabla de pedidos recientes se corta por la derecha.</td><td>Regresión visual, 3 de 3 fallas (figura C3). Fijar la altura de las gráficas ApexCharts, envolver la tabla en <code>.table-responsive</code> y regenerar la captura base.</td></tr>
+<tr><td>CHAT-MOBILE-001</td><td><span class="tag info">Baja</span></td><td>En móvil el compositor del chat se sale de la tarjeta visible. Ya está identificada y la prueba la marca como falla esperada.</td><td>Usar <code>100dvh</code> y <code>env(safe-area-inset-bottom)</code> en el contenedor del chat.</td></tr>
+<tr><td>CAL-01</td><td><span class="tag warn">Media</span></td><td>No hay validación declarativa de entrada: ni <code>ValidationPipe</code> ni DTO con decoradores. En producto se usa <code>parseInt</code> sin revisar <code>NaN</code>, algo que una prueba de integración ya documentó.</td><td>Incorporar <code>class-validator</code> y un <code>ValidationPipe</code> global con <code>whitelist</code> y <code>transform</code>.</td></tr>
+<tr><td>CAL-02</td><td><span class="tag warn">Media</span></td><td>El ajuste de inventario ya es transaccional (corregido). Siguen pendientes el borrado de producto, que hace varias sentencias sueltas, y guardar el «motivo» del ajuste.</td><td>Envolver en <code>QueryRunner</code> y registrar en <code>auditoria</code>.</td></tr>
+<tr><td>CAL-03</td><td><span class="tag warn">Media</span></td><td>El estado de un pedido acepta cualquier transición; se puede pasar, por ejemplo, de «cancelado» a «pendiente».</td><td>Definir y validar una tabla de transiciones permitidas.</td></tr>
+<tr><td>CAL-04</td><td><span class="tag warn">Media</span></td><td>Cada vez que se llama a <code>GET /productos/catalogos</code> se ejecutan UPDATE y DELETE de normalización DIAN.</td><td>Ejecutarlo una sola vez por empresa.</td></tr>
+<tr><td>BLD-01</td><td><span class="tag info">Baja</span></td><td>El bundle principal del frontend pesa 2,2 MB (657 kB en gzip), y eso puede complicar el tiempo de carga de 1,5 s que pide RNF-02 en redes móviles.</td><td>Cargar las páginas con <code>React.lazy</code> y dividir ApexCharts, ExcelJS, jsPDF y Quill en <em>chunks</em> separados.</td></tr>
+<tr><td>CAL-05</td><td><span class="tag info">Baja</span></td><td>Quedaron restos de la plantilla: credenciales de demostración precargadas en el login, botón de Google y «Recordarme» que no hacen nada, rutas de registro y restablecimiento que no existen, un producto de ejemplo precargado en el asistente y «Optimizar con IA» con textos fijos. Además hay 116 advertencias de lint.</td><td>Limpiar antes de entregar a clientes finales.</td></tr>
+</table>
+<p><strong>Resumen:</strong> en total quedaron 15 registros: 4 altos (SEC-01 y SEC-02 ya corregidos; SEC-03 y DEP-01 siguen abiertos), 7 medios y 4 bajos. <strong>Ningún defecto abierto toca la lógica de negocio</strong>: las reglas de catálogo, precios, impuestos, retenciones, consecutivos, pedidos e inventario pasaron todas sus pruebas.</p>
+
+
+<h2>11.1 Correcciones aplicadas y nueva ejecución</h2>
+<p>SEC-01 y SEC-02 se corrigieron el 26 de noviembre de 2026, una vez hecha la primera ejecución. Sobre ese código ya corregido volvimos a pasar todas las suites.</p>
+<p class="tabla-caption"><strong>Tabla 13</strong><br><em>Correcciones aplicadas a los hallazgos de seguridad</em></p>
+<table class="t compacta">
+<tr><th style="width:26%">Archivo</th><th>Cambio</th></tr>
+<tr><td><code>backend-chat-connect/src/login/guards/jwt-auth.guard.ts</code> (nuevo)</td><td>Guard global: verifica el JWT (HS256 con <code>JWT_SECRET</code>), exige un <code>empresa_id</code> entero positivo, deja el usuario en <code>request.user</code> e impone esa empresa en <code>?empresa_id</code> y en <code>body.empresa_id</code>. Si algo falla, responde 401 con <code>code: AUTH_REQUIRED</code>.</td></tr>
+<tr><td><code>…/login/decorators/public.decorator.ts</code> (nuevo)</td><td>Decorador <code>@Public()</code>, aplicado solo a <code>LoginController</code> (<code>GET /login</code>, <code>GET /login/csrf-token</code> y <code>POST /login</code>).</td></tr>
+<tr><td><code>…/login/login.module.ts</code></td><td>Registra <code>JwtAuthGuard</code> como <code>APP_GUARD</code>, justo después del throttler.</td></tr>
+<tr><td><code>src/helpers/sesion.js</code> (nuevo)</td><td>Lee y borra la sesión, y expone la empresa de la sesión activa.</td></tr>
+<tr><td><code>src/helpers/httpClient.js</code></td><td>Si llega un 401 fuera de <code>/login</code>, borra la sesión y manda a <code>/auth/sign-in?redirectTo=…</code>.</td></tr>
+<tr><td><code>src/services/*.js</code> y 10 páginas o hooks</td><td>Los servicios toman por defecto la empresa de la sesión y se quitaron los <code>1</code> fijos de las llamadas.</td></tr>
+<tr><td>Pruebas</td><td><code>jwt-auth.guard.spec.ts</code> (17), <code>auth-tenant.e2e-spec.ts</code> (10), <code>sesion.test.js</code> (5), 3 casos de 401 en <code>httpClient.test.js</code> y 1 de empresa de sesión en <code>ModalAjustarStock.functional</code>. El arnés HTTP ya acepta <code>globalGuards</code>.</td></tr>
+</table>
+<p class="tabla-caption"><strong>Tabla 14</strong><br><em>Comparación de resultados antes y después de las correcciones</em></p>
+<table class="t">
+<tr><th>Suite</th><th class="num">Primera ejecución</th><th class="num">Después de corregir</th><th>Regresiones</th></tr>
+<tr><td>Unitarias del frontend</td><td class="num">313 / 313</td><td class="num">322 / 322</td><td>Ninguna</td></tr>
+<tr><td>Unitarias del backend</td><td class="num">638 / 638</td><td class="num">655 / 655</td><td>Ninguna</td></tr>
+<tr><td>Integración HTTP</td><td class="num">188 / 188</td><td class="num">198 / 198</td><td>Ninguna</td></tr>
+<tr><td>End-to-end funcionales</td><td class="num">52 / 54</td><td class="num">52 / 54</td><td>Ninguna (las mismas 2 fallas en móvil)</td></tr>
+<tr><td>Regresión visual</td><td class="num">50 / 51</td><td class="num">50 / 51</td><td>Ninguna (la misma falla en móvil)</td></tr>
+<tr><td>Compilación y lint</td><td class="num">OK · 116 avisos</td><td class="num">OK · 116 avisos</td><td>Ninguna</td></tr>
+</table>
+<div class="nota"><p><strong>Impacto operativo.</strong> Toda integración que llame a la API tiene que mandar un JWT. El flujo de n8n sigue igual porque escribe directo en PostgreSQL. Las sesiones que ya estaban abiertas antes del despliegue aguantan hasta que venza su token (24 h por defecto).</p></div>
+
+<!-- 12 -->
+<h1 class="cap" id="r12">12. Estado de la puesta en producción</h1>
+<p class="tabla-caption"><strong>Tabla 15</strong><br><em>Estado de la puesta en producción</em></p>
+<table class="t">
+<tr><th style="width:36%">Componente</th><th>Estado verificable a la fecha</th><th style="width:15%">Estado</th></tr>
+<tr><td>Infraestructura (VPS Hostinger KVM 2, Ubuntu 24.04, Dokploy, Traefik, SSL, UFW, Fail2ban y respaldos)</td><td>Lleva en operación desde la Fase 1, según el reporte técnico de infraestructura.</td><td><span class="tag ok">Listo</span></td></tr>
+<tr><td>PostgreSQL 16 y n8n en contenedores</td><td>En operación desde la Fase 1; el flujo «chatConnect v3» se entregó en la Fase 3.</td><td><span class="tag ok">Listo</span></td></tr>
+<tr><td>Build de producción de la API y el CRM</td><td>Los dos compilan sin errores (capítulo 8).</td><td><span class="tag ok">Listo</span></td></tr>
+<tr><td>Artefactos de despliegue en el repositorio</td><td>El repositorio todavía no tiene Dockerfile ni <code>.env.example</code>. El Manual Técnico (capítulo 11) trae los Dockerfile recomendados y el paso a paso en Dokploy.</td><td><span class="tag warn">Pendiente</span></td></tr>
+<tr><td>Despliegue de la API y el CRM con dominio y HTTPS</td><td>Falta completar la lista de verificación posterior al despliegue del Manual Técnico (sección 11.5) y anexar aquí las URL y las capturas.</td><td><span class="tag warn">Por confirmar</span></td></tr>
+<tr><td>Aislamiento entre empresas en la API</td><td>SEC-01 y SEC-02 corregidos y comprobados (capítulo 11.1).</td><td><span class="tag ok">Listo</span></td></tr>
+<tr><td>Correcciones previas a la apertura comercial</td><td>SEC-03 (rotar la clave y sacarla del código) y DEP-01 (actualizar dependencias).</td><td><span class="tag bad">Requerido</span></td></tr>
+</table>
+<p><strong>Recomendación para salir a producción:</strong> arrancar en piloto con una sola empresa (Integraciones y Desarrollo Tecnológicos S.A.S. o algún comercio aliado), con la API detrás de HTTPS y el CORS limitado al dominio del CRM. El aislamiento entre empresas ya quedó resuelto en la API. Antes de abrirle la puerta a más empresas hay que cerrar SEC-03 y DEP-01 y volver a correr este plan de pruebas.</p>
+
+<!-- 13 -->
+<h1 class="cap" id="r13">13. Conclusiones y recomendaciones</h1>
+<ol>
+  <li>El plan se ejecutó completo: <strong>1 280 corridas y 99,77 % de aprobación</strong>. Las suites unitarias y de integración pasaron al 100 % (1 175 de 1 175), y la cobertura de líneas del backend llegó a 89,4 %, por encima de la meta del 80 %.</li>
+  <li>La lógica de negocio central es sólida y tiene una buena red de protección contra regresiones: catálogo con impuestos y retenciones DIAN, inventario, pedidos con número único, consecutivos con bloqueo, chat con ventana de 24 h y purga transaccional.</li>
+  <li>Las tres fallas son de responsive en 390 px y se arreglan con cambios de CSS bien localizados; ninguna toca datos.</li>
+  <li>En la revisión de seguridad vimos que la API no verificaba el JWT ni aislaba las empresas (SEC-01 y SEC-02). Los dos quedaron corregidos en esta fase con un guard global que impone la empresa del token, y los cubrimos con 36 pruebas nuevas sin regresiones; con eso, RNF-01 queda verificado. Después se implementaron los roles por tenant (SEC-04) con la sección de Usuarios. Lo que sigue para completar RNF-05 es SEC-03 (rotar la clave expuesta) y DEP-01 (dependencias).</li>
+  <li>La idempotencia y la concurrencia están bien pensadas en la base de datos y en n8n, aunque falta medirlas en producción; el procedimiento quedó listo en el capítulo 10.1.</li>
+  <li>Recomendamos meter <code>npm run test:all</code> en un pipeline de CI (GitHub Actions, por ejemplo) que bloquee los merges cuando alguna prueba falle, y sacar el repositorio de iCloud para no repetir los bloqueos de ejecución que vimos.</li>
+</ol>
+
+<div class="firmas">
+  <div>Camilo Grajales Holguin<br>Estudiante</div>
+  <div>Julián David Buitrago Orozco<br>Profesor asesor</div>
+  <div>Aldemar Zuluaga Ossa<br>Responsable en la entidad</div>
+</div>
+
+<!-- Anexos -->
+<h1 class="cap" id="rA">Anexos</h1>
+<h2>Anexo A. Comandos para reproducir la ejecución</h2>
+<pre><code># Desde la raíz del repositorio, con las dependencias instaladas
+npm test                          # unitarias y funcionales del frontend   (322)
+npm run test:back                 # unitarias del backend                  (655)
+npm run test:back:coverage        # con cobertura v8 (coverage/)
+npm run test:back:http            # integración HTTP                       (198)
+npx playwright install chromium   # solo la primera vez
+npm run test:browser              # e2e funcionales en 3 resoluciones      (54)
+npm run test:visual               # regresión visual                       (51)
+npm run test:all                  # todo en secuencia
+
+# Repetir una falla para descartar intermitencia
+npx playwright test e2e/functional.spec.js:208 --project=mobile --repeat-each=3</code></pre>
+
+<h2>Anexo B. Inventario de archivos de prueba del backend</h2>
+<p class="tabla-caption"><strong>Tabla 16</strong><br><em>Inventario de archivos de prueba del backend</em></p>
+<table class="t compacta">
+<tr><th>Archivo (<code>backend-chat-connect/src/</code>)</th><th class="num">Pruebas</th><th>Archivo</th><th class="num">Pruebas</th></tr>
+<tr><td>producto/…/producto-retencion.helper.spec.ts</td><td class="num">75</td><td>producto/…/meta-catalog.helper.spec.ts</td><td class="num">21</td></tr>
+<tr><td>producto/controllers/producto.controller.spec.ts</td><td class="num">38</td><td>producto/…/producto-retencion.helper.integration.spec.ts</td><td class="num">21</td></tr>
+<tr><td>producto/…/chat-catalogo.repository.spec.ts</td><td class="num">36</td><td>producto/…/geografia-proveedor.repository.spec.ts</td><td class="num">18</td></tr>
+<tr><td>consecutivo/…/consecutivo.repository.spec.ts</td><td class="num">36</td><td>producto/…/meta-coleccion.repository.spec.ts</td><td class="num">18</td></tr>
+<tr><td>producto/…/producto-retenciones.regression.spec.ts</td><td class="num">35</td><td>producto/…/producto-update.repository.spec.ts</td><td class="num">18</td></tr>
+<tr><td>producto/…/retencion.repository.spec.ts</td><td class="num">25</td><td>cliente/…/cliente.repository.spec.ts</td><td class="num">14</td></tr>
+<tr><td>producto/…/catalogo.repository.spec.ts</td><td class="num">24</td><td>pedido/…/pedido.repository.spec.ts</td><td class="num">14</td></tr>
+<tr><td>login/controllers/login.controller.spec.ts</td><td class="num">13</td><td>producto/…/producto-create.repository.spec.ts</td><td class="num">13</td></tr>
+<tr><td>producto/…/meta-catalog.repository.spec.ts</td><td class="num">12</td><td>producto/…/chat-whatsapp.repository.spec.ts</td><td class="num">12</td></tr>
+<tr><td>dashboard/…/dashboard-operacion.repository.spec.ts</td><td class="num">12</td><td>producto/…/meta-sync.repository.spec.ts</td><td class="num">11</td></tr>
+<tr><td>producto/…/producto-delete.repository.spec.ts</td><td class="num">11</td><td>producto/…/producto.repository.spec.ts</td><td class="num">11</td></tr>
+<tr><td>login/guards/csrf.guard.spec.ts</td><td class="num">10</td><td>producto/…/chat-whatsapp-modo.repository.spec.ts</td><td class="num">10</td></tr>
+<tr><td>cliente/controllers/cliente.controller.spec.ts</td><td class="num">10</td><td>producto/seeds/retenciones-sql.spec.ts</td><td class="num">9</td></tr>
+<tr><td>database/seed.service.spec.ts</td><td class="num">9</td><td>producto/…/empresa-limpieza.repository.spec.ts</td><td class="num">9</td></tr>
+<tr><td>consecutivo/…/consecutivo-bootstrap.spec.ts</td><td class="num">8</td><td>inventario/…/inventario-stock.spec.ts</td><td class="num">8</td></tr>
+<tr><td>dashboard/…/dashboard-chat.repository.spec.ts</td><td class="num">8</td><td>pedido/controllers/pedido.controller.spec.ts</td><td class="num">8</td></tr>
+<tr><td>producto/…/producto-query.repository.spec.ts</td><td class="num">8</td><td>producto/…/image-upload.helper.spec.ts</td><td class="num">7</td></tr>
+<tr><td>inventario/controllers/inventario.controller.spec.ts</td><td class="num">6</td><td>producto/…/catalogo-config.repository.spec.ts</td><td class="num">6</td></tr>
+<tr><td>consecutivo/controllers/consecutivo.controller.spec.ts</td><td class="num">5</td><td>dashboard/…/dashboard.repository.spec.ts</td><td class="num">5</td></tr>
+<tr><td>producto/controllers/empresa-limpieza.controller.spec.ts</td><td class="num">5</td><td>empresa/…/empresa.repository.spec.ts</td><td class="num">4</td></tr>
+<tr><td>inventario/…/inventario.repository.spec.ts</td><td class="num">4</td><td>login/…/login.repository.spec.ts</td><td class="num">4</td></tr>
+<tr><td>database/database.service.spec.ts</td><td class="num">3</td><td>dashboard/controllers/dashboard.controller.spec.ts</td><td class="num">2</td></tr>
+<tr><td>empresa/controllers/empresa.controller.spec.ts</td><td class="num">2</td><td>login/guards/jwt-auth.guard.spec.ts (nuevo)</td><td class="num">17</td></tr>
+<tr><td></td><td></td><td><strong>Total (46 archivos)</strong></td><td class="num"><strong>655</strong></td></tr>
+</table>
+
+<h2 class="salto">Anexo C. Evidencias de los defectos</h2>
+<div class="dos">
+  <figure class="movil"><img src="img/optimizado/evidencias/def-ui-01-clientes-movil.jpg" alt="DEF-UI-01"><figcaption>Figura C1. DEF-UI-01: Clientes a 390 px. La barra se sale de la tarjeta y deja el botón «Nuevo Cliente» fuera de alcance.</figcaption></figure>
+  <figure class="movil"><img src="img/optimizado/evidencias/def-ui-02-inventario-movil.jpg" alt="DEF-UI-02"><figcaption>Figura C2. DEF-UI-02: Inventario a 390 px después del error de la API; «Recargar» no recibe clics.</figcaption></figure>
+</div>
+<div class="dos">
+  <figure class="movil"><img src="img/optimizado/evidencias/def-ui-03-dashboard-movil-esperado.jpg" alt="DEF-UI-03 esperado"><figcaption>Figura C3a. Panel en móvil: captura base (2 739 px).</figcaption></figure>
+  <figure class="movil"><img src="img/optimizado/evidencias/def-ui-03-dashboard-movil-actual.jpg" alt="DEF-UI-03 obtenido"><figcaption>Figura C3b. Panel en móvil: resultado obtenido (2 841 px). La altura cambia y la tabla queda cortada.</figcaption></figure>
+</div>
+
+</body>
+</html>

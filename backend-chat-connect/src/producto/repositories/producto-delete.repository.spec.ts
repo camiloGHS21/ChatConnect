@@ -168,6 +168,7 @@ describe('ProductoDeleteRepository', () => {
 
     it('vacia el catálogo de Meta en lotes de 10 y cuenta los items eliminados', async () => {
       vi.stubEnv('META_PERMANENT_TOKEN', 'token-test');
+      vi.stubEnv('META_PHONE_NUMBER_ID', 'phone-test');
       const items = Array.from({ length: 12 }, (_, i) => ({ id: `prod-${i}` }));
       fetchMock.mockImplementation(async (url) => {
         if (String(url).includes('/products?')) return jsonResponse({ data: items });
@@ -187,13 +188,14 @@ describe('ProductoDeleteRepository', () => {
       // 2 listados + 12 deletes de items + 1 delete de grupo + 1 settings = 16
       expect(fetchMock).toHaveBeenCalledTimes(16);
       const settingsCall = fetchMock.mock.calls.find(([url]) => String(url).includes('whatsapp_commerce_settings'));
-      expect(settingsCall?.[0]).toBe('https://graph.facebook.com/v21.0/1305340429332213/whatsapp_commerce_settings');
+      expect(settingsCall?.[0]).toBe('https://graph.facebook.com/v21.0/phone-test/whatsapp_commerce_settings');
       const body = (settingsCall?.[1] as RequestInit).body as string;
       expect(JSON.parse(body)).toEqual({ is_catalog_visible: false, is_cart_enabled: true });
     });
 
-    it('usa el catálogo por defecto y reporta cero eliminados cuando no hay productos', async () => {
+    it('usa el catálogo de META_CATALOG_ID y reporta cero eliminados cuando no hay productos', async () => {
       vi.stubEnv('META_PERMANENT_TOKEN', 'token-test');
+      vi.stubEnv('META_CATALOG_ID', 'cat-env');
       fetchMock.mockImplementation(async (url) => {
         if (String(url).includes('/products?')) return jsonResponse({ data: [] });
         if (String(url).includes('/product_groups?')) return jsonResponse({ data: [] });
@@ -210,7 +212,18 @@ describe('ProductoDeleteRepository', () => {
       expect(res.eliminados).toBe(0);
       expect(res.meta_eliminados).toBe(0);
       const listCall = fetchMock.mock.calls.find(([url]) => String(url).includes('/products?'));
-      expect(String(listCall?.[0])).toContain('/912267985057130/products');
+      expect(String(listCall?.[0])).toContain('/cat-env/products');
+    });
+
+    it('no llama a Meta si no hay catálogo en el canal ni en el entorno (SEC-03)', async () => {
+      vi.stubEnv('META_PERMANENT_TOKEN', 'token-test');
+      vi.stubEnv('META_CATALOG_ID', '');
+      query.mockImplementation(async () => []);
+
+      const res = await repo.eliminarTodosLosProductos();
+
+      expect(res.meta_eliminados).toBe(0);
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('continúa el borrado en PostgreSQL si la comunicación con Meta falla', async () => {
