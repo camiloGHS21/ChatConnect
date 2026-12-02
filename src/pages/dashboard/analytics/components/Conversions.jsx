@@ -11,7 +11,7 @@ const Conversions = ({ automatizacion, series }) => {
   const chartOptions = {
     chart: {
       ...spanishChartLocale,
-      height: 292,
+      height: 260,
       type: 'radialBar',
     },
     plotOptions: {
@@ -147,13 +147,17 @@ const Conversions = ({ automatizacion, series }) => {
               <CardTitle as={'h5'} className="fw-bold">
                 Automatización WhatsApp
               </CardTitle>
-              <ReactApexChart
-                options={chartOptions}
-                series={chartOptions.series}
-                height={292}
-                type="radialBar"
-                className="apex-charts mb-2 mt-n2"
-              />
+              {/* Alto fijo: ApexCharts calcula el radio según el ancho al montar y
+                  sin este contenedor la altura de la página cambia entre cargas (DEF-UI-03). */}
+              <div className="mb-2 mt-n2 overflow-hidden" style={{ height: 260 }}>
+                <ReactApexChart
+                  options={chartOptions}
+                  series={chartOptions.series}
+                  height={260}
+                  type="radialBar"
+                  className="apex-charts"
+                />
+              </div>
               <Row className="text-center">
                 <Col xs={6}>
                   <p className="text-muted mb-1 fs-12">Atención IA (automática)</p>
@@ -184,7 +188,7 @@ const Conversions = ({ automatizacion, series }) => {
               <div className="alert alert-light border border-success-subtle d-flex align-items-center gap-2 py-2 px-3 mb-2" role="alert">
                 <span className="badge bg-success text-white p-1 rounded-circle">✓</span>
                 <span className="fs-12 text-muted">
-                  Canal Activo: <strong>+57 302 461 0721</strong> (Ferretería El Constructor). Base de datos sincronizada.
+                  Canal de WhatsApp Business activo. Base de datos sincronizada.
                 </span>
               </div>
               <div dir="ltr">

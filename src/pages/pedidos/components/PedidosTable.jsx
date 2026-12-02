@@ -25,7 +25,7 @@ const PedidosTable = ({
         </div>
 
         <div className="d-flex flex-wrap align-items-center gap-2">
-          <div className="btn-group btn-group-sm">
+          <div className="btn-group btn-group-sm flex-wrap">
             {[
               { id: 'all', label: 'Todos', variant: 'primary' },
               { id: 'pendiente', label: 'Pendientes', variant: 'secondary' },
