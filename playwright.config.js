@@ -26,11 +26,13 @@ export default defineConfig({
     { name: 'mobile', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: 'npm run dev:front -- --host 127.0.0.1 --port 4179 --strictPort',
+    // Sirve la compilación de producción: sin la compilación bajo demanda del servidor
+    // de desarrollo, la primera visita a cada página no agota el tiempo de las pruebas.
+    command: 'npx vite build --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --host 127.0.0.1 --port 4179 --strictPort',
     url: 'http://127.0.0.1:4179',
     env: { VITE_API_URL: 'http://127.0.0.1:4318' },
     reuseExistingServer: false,
-    timeout: 60000,
+    timeout: 180000,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 2000 },
   },
 });
