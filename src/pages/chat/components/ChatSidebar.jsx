@@ -8,7 +8,7 @@ const ChatSidebar = ({
   onSelectChat,
   searchContact,
   onSearchChange,
-  channelInfo = { name: 'Línea Ferretería', whatsapp: '+57 302 4610721' },
+  channelInfo = { name: 'Línea de WhatsApp', whatsapp: '' },
 }) => {
   const activeItemRef = useRef(null);
   // Scroll automático hacia la conversación activa si no está a la vista

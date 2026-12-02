@@ -1,7 +1,7 @@
 /**
  * CHATCONNECT DATA LAYER
  * Datos del modelo CRM WhatsApp según el SRS de ChatConnect
- * Empresa: Ferretería y Depósito El Constructor S.A.S. (+57 302 4610721)
+ * Empresa: Ferretería y Depósito El Constructor S.A.S.
  */
 
 import avatar1 from '@/assets/images/users/avatar-1.jpg';
