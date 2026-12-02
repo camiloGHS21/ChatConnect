@@ -43,4 +43,6 @@ test-results/
 skills/
 srs_extracted.txt
 *.pen
+chat-responsive.js
+responsive-views.js
 login_frontend_architecture.md
