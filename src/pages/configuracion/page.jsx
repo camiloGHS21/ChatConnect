@@ -14,6 +14,7 @@ import GeoConfigTab from './components/GeoConfigTab';
 import LimpiezaDatosTab from './components/LimpiezaDatosTab';
 import EmpresaConfigTab from './components/EmpresaConfigTab';
 import ConsecutivosConfigTab from './components/ConsecutivosConfigTab';
+import UsuariosConfigTab from './components/usuarios/UsuariosConfigTab';
 import { useConfiguracion } from './useConfiguracion';
 
 const SECTION_CONFIG = {
@@ -22,6 +23,13 @@ const SECTION_CONFIG = {
     subName: 'Identidad, Contacto y Ubicación',
     tabs: [
       { key: 'empresa', label: 'Mi Empresa', icon: 'bx:building-house', countKey: 'empresa' },
+    ],
+  },
+  usuarios: {
+    title: 'Usuarios y Roles',
+    subName: 'Administradores y Asesores de tu empresa',
+    tabs: [
+      { key: 'usuarios', label: 'Usuarios', icon: 'bx:user', countKey: 'usuarios' },
     ],
   },
   consecutivos: {
@@ -162,6 +170,7 @@ const ConfiguracionPage = () => {
         <>
           {activeMenu === 'empresa' && <EmpresaConfigTab />}
           {activeMenu === 'consecutivos' && <ConsecutivosConfigTab />}
+          {activeMenu === 'usuarios' && <UsuariosConfigTab />}
           {activeMenu === 'inventario' && activeTab === 'categorias' && (
             <CategoriasConfigTab
               categorias={catalogs.categorias}

@@ -9,10 +9,14 @@ const ChatInputBar = ({
   sending,
   mode = 'ia',
   ventanaServicio,
+  noteMode = false,
+  onToggleNote = () => {},
 }) => {
   const isBloqueadoPorVentana = Boolean(ventanaServicio && !ventanaServicio.activa);
   const isModoIA = mode === 'ia';
+  // La nota interna no sale por WhatsApp: no depende del modo IA ni de la ventana de 24 h.
   const isDeshabilitado = sending || isBloqueadoPorVentana || isModoIA;
+  const isInputDeshabilitado = noteMode ? sending : isDeshabilitado;
 
   const quickTemplates = [
     { label: '📄 Enviar Catálogo', text: '¡Hola! Te compartimos nuestro catálogo oficial con precios y disponibilidad en tiempo real.' },
@@ -21,6 +25,9 @@ const ChatInputBar = ({
   ];
 
   const getPlaceholder = () => {
+    if (noteMode) {
+      return 'Escribe una nota interna (solo la ve tu equipo, no se envía al cliente)...';
+    }
     if (isModoIA) {
       return 'Modo Bot IA activo. Cambia a Asesor para poder escribir...';
     }
@@ -32,14 +39,23 @@ const ChatInputBar = ({
 
   return (
     <div className="p-3 bg-body border-top">
+      <div className="btn-group btn-group-sm mb-2" role="group" aria-label="Tipo de mensaje">
+        <Button variant={noteMode ? 'outline-primary' : 'primary'} className="fs-12" onClick={() => noteMode && onToggleNote()}>
+          Responder al cliente
+        </Button>
+        <Button variant={noteMode ? 'warning' : 'outline-warning'} className="fs-12" onClick={() => !noteMode && onToggleNote()}>
+          📝 Nota interna
+        </Button>
+      </div>
+
       {/* Sugerencias Rápidas y Botón de Catálogo */}
       <div className="d-flex align-items-center gap-2 mb-2 overflow-auto pb-1">
         <Button
-          variant={isDeshabilitado ? 'secondary' : 'success'}
+          variant={isDeshabilitado || noteMode ? 'secondary' : 'success'}
           size="sm"
           className="text-nowrap py-1 px-2 fs-11 d-flex align-items-center gap-1 shadow-sm"
           onClick={onOpenSendCollection}
-          disabled={isDeshabilitado}
+          disabled={isDeshabilitado || noteMode}
         >
           <IconifyIcon icon="bxl:whatsapp" className="fs-14" />
           <strong>📦 Enviar Producto / Catálogo</strong>
@@ -53,7 +69,7 @@ const ChatInputBar = ({
             size="sm"
             className="fs-11 text-nowrap py-0 px-2"
             onClick={() => setInputText(t.text)}
-            disabled={isDeshabilitado}
+            disabled={isDeshabilitado || noteMode}
           >
             {t.label}
           </Button>
@@ -68,7 +84,7 @@ const ChatInputBar = ({
             type="button"
             title="Enviar Producto o Categorías"
             onClick={onOpenSendCollection}
-            disabled={isDeshabilitado}
+            disabled={isDeshabilitado || noteMode}
             className="border-end-0"
           >
             <IconifyIcon icon="bx:package" className="fs-18" />
@@ -79,17 +95,18 @@ const ChatInputBar = ({
             placeholder={getPlaceholder()}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            disabled={isDeshabilitado}
+            disabled={isInputDeshabilitado}
+            maxLength={noteMode ? 1000 : undefined}
           />
 
           <Button
-            variant={isModoIA ? 'secondary' : 'success'}
+            variant={noteMode ? 'warning' : isModoIA ? 'secondary' : 'success'}
             type="submit"
-            disabled={isDeshabilitado || !inputText.trim()}
+            disabled={isInputDeshabilitado || !inputText.trim()}
             className="d-flex align-items-center gap-1 px-3 shadow-sm"
           >
-            <IconifyIcon icon="mdi:send" className="fs-16" />
-            <span>Enviar</span>
+            <IconifyIcon icon={noteMode ? 'bx:note' : 'mdi:send'} className="fs-16" />
+            <span>{noteMode ? 'Guardar nota' : 'Enviar'}</span>
           </Button>
         </InputGroup>
       </Form>

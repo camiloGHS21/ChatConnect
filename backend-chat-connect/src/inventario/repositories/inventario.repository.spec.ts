@@ -8,6 +8,7 @@ describe('InventarioRepository', () => {
   const mockQuery = vi.fn();
   const mockDataSource = {
     query: mockQuery,
+    transaction: (work: (manager: { query: typeof mockQuery }) => unknown) => work({ query: mockQuery }),
   } as unknown as DataSource;
 
   beforeEach(() => {

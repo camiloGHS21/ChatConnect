@@ -1,4 +1,5 @@
 import { Controller, Get, Post, Put, Patch, Delete, Body, Query, Param, HttpCode, HttpStatus } from '@nestjs/common';
+import { PermitirAsesor, SoloAdmin, SoloAdminEscritura } from '../../login/decorators/roles.decorator.js';
 import { ProductoRepository } from '../repositories/producto.repository.js';
 import { RetencionRepository } from '../repositories/retencion.repository.js';
 import { CreateProductoDto } from '../dto/create-producto.dto.js';
@@ -15,6 +16,7 @@ import { EnviarCategoriasChatDto } from '../dto/enviar-categorias-chat.dto.js';
  * Flujo directo idéntico a LoginController:
  * Controller ──► Repository (TypeORM) ──► PostgreSQL
  */
+@SoloAdminEscritura()
 @Controller('productos')
 export class ProductoController {
   constructor(
@@ -22,12 +24,14 @@ export class ProductoController {
     private readonly retencionRepo: RetencionRepository,
   ) { }
 
+  @SoloAdmin()
   @Get('catalogos')
   async getCatalogos(@Query('empresa_id') empresaId?: string) {
     const id = empresaId ? parseInt(empresaId, 10) : 1;
     return await this.productoRepo.getCatalogos(id);
   }
 
+  @SoloAdmin()
   @Get('siguiente-codigo')
   async getSiguienteCodigo(@Query('empresa_id') empresaId?: string) {
     const id = empresaId ? parseInt(empresaId, 10) : 1;
@@ -112,12 +116,14 @@ export class ProductoController {
     return await this.productoRepo.crearComponente(dto, id);
   }
 
+  @SoloAdmin()
   @Get()
   async getProductos(@Query('empresa_id') empresaId?: string) {
     const id = empresaId ? parseInt(empresaId, 10) : 1;
     return await this.productoRepo.getProductos(id);
   }
 
+  @SoloAdmin()
   @Get(':id')
   async getProductoPorId(@Param('id') id: string, @Query('empresa_id') empresaId?: string) {
     const empId = empresaId ? parseInt(empresaId, 10) : 1;
@@ -171,6 +177,7 @@ export class ProductoController {
   // MÓDULO DE CONFIGURACIONES (renombrar catálogos maestros)
   // ==========================================================================
 
+  @SoloAdmin()
   @Get('configuraciones/catalogos')
   async getConfiguraciones(@Query('empresa_id') empresaId?: string) {
     const id = empresaId ? parseInt(empresaId, 10) : 1;
@@ -322,6 +329,7 @@ export class ProductoController {
     return await this.productoRepo.sincronizarColeccionesMeta(empId);
   }
 
+  @PermitirAsesor()
   @Post('colecciones/enviar-whatsapp')
   @HttpCode(HttpStatus.OK)
   async enviarColeccionWhatsApp(
@@ -342,6 +350,7 @@ export class ProductoController {
     return await this.productoRepo.getConversacionesChat(id);
   }
 
+  @PermitirAsesor()
   @Post('chat/conversaciones/obtener-o-crear')
   @HttpCode(HttpStatus.OK)
   async obtenerOCrearConversacion(
@@ -361,6 +370,7 @@ export class ProductoController {
     return await this.productoRepo.getMensajesConversacionChat(parseInt(id, 10), empId);
   }
 
+  @PermitirAsesor()
   @Patch('chat/conversaciones/:id/modo')
   @HttpCode(HttpStatus.OK)
   async cambiarModoConversacion(
@@ -372,6 +382,7 @@ export class ProductoController {
     return await this.productoRepo.cambiarModoConversacion(parseInt(id, 10), modo, empId);
   }
 
+  @PermitirAsesor()
   @Post('chat/conversaciones/:id/enviar-texto')
   @HttpCode(HttpStatus.OK)
   async enviarMensajeTextoChat(
@@ -389,6 +400,7 @@ export class ProductoController {
     return await this.productoRepo.getCatalogoDisponibleChat(id);
   }
 
+  @PermitirAsesor()
   @Post('chat/conversaciones/:id/enviar-producto')
   @HttpCode(HttpStatus.OK)
   async enviarProductoChat(
@@ -400,6 +412,7 @@ export class ProductoController {
     return await this.productoRepo.enviarProductoChat(parseInt(id, 10), dto, empId);
   }
 
+  @PermitirAsesor()
   @Post('chat/conversaciones/:id/enviar-categorias')
   @HttpCode(HttpStatus.OK)
   async enviarCategoriasChat(
@@ -411,6 +424,7 @@ export class ProductoController {
     return await this.productoRepo.enviarCategoriasChat(parseInt(id, 10), dto, empId);
   }
 
+  @PermitirAsesor()
   @Post('chat/conversaciones/:id/enviar-catalogo-multicategoria')
   @HttpCode(HttpStatus.OK)
   async enviarCatalogoMultiCategoria(

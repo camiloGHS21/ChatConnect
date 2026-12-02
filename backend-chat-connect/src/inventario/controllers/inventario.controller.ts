@@ -7,9 +7,11 @@ import {
   Body,
   ParseIntPipe,
 } from '@nestjs/common';
+import { SoloAdmin } from '../../login/decorators/roles.decorator.js';
 import { InventarioRepository } from '../repositories/inventario.repository.js';
 import { AjustarStockDto } from '../dto/ajustar-stock.dto.js';
 
+@SoloAdmin()
 @Controller('inventario')
 export class InventarioController {
   constructor(private readonly inventarioRepo: InventarioRepository) {}

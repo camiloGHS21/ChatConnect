@@ -1,7 +1,9 @@
 import { Body, Controller, Get, Patch, Query } from '@nestjs/common';
 import { UpdateEmpresaDto } from '../dto/update-empresa.dto.js';
 import { EmpresaRepository } from '../repositories/empresa.repository.js';
+import { SoloAdminEscritura } from '../../login/decorators/roles.decorator.js';
 
+@SoloAdminEscritura()
 @Controller('empresa')
 export class EmpresaController {
   constructor(private readonly empresaRepo: EmpresaRepository) {}

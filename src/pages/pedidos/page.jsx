@@ -3,7 +3,7 @@ import PageMetaData from '@/components/PageTitle';
 import PedidosKpiCards from './components/PedidosKpiCards';
 import PedidosTable from './components/PedidosTable';
 import PedidoDetailModal from './components/PedidoDetailModal';
-import usePedidos from './usePedidos';
+import usePedidos, { REFRESCO_PEDIDOS_MS } from './usePedidos';
 
 const PedidosPage = () => {
   const {
@@ -25,12 +25,18 @@ const PedidosPage = () => {
     handleNotificarDespachoChat,
     handleNavigateChat,
     handleExport,
+    ultimaActualizacion,
   } = usePedidos();
 
   return (
     <>
       <PageMetaData title="Pedidos WhatsApp - ChatConnect" />
       <PageBreadcrumb title="Gestión de Pedidos" subName="Órdenes WhatsApp Meta Cloud API" />
+
+      <p className="text-muted fs-12 mb-2" data-testid="pedidos-actualizacion">
+        Se actualiza solo cada {REFRESCO_PEDIDOS_MS / 1000} s
+        {ultimaActualizacion ? ` · última actualización ${new Date(ultimaActualizacion).toLocaleTimeString('es-CO')}` : ''}
+      </p>
 
       <PedidosKpiCards
         totalOrders={totalOrders}

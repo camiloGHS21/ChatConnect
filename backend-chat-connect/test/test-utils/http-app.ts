@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import type { Type } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import {
   FastifyAdapter,
@@ -12,6 +12,10 @@ import csrf from '@fastify/csrf-protection';
 import helmet from '@fastify/helmet';
 import { vi } from 'vitest';
 import { CsrfGuard } from '../../src/login/guards/csrf.guard.js';
+
+// Sin emitDecoratorMetadata (p. ej. en Vitest con oxc) el ThrottlerGuard real no resuelve su Reflector:
+// se declara el token del 3.er parámetro para poder montar los guards de producción en estas pruebas.
+Reflect.defineMetadata('design:paramtypes', [Object, Object, Reflector], ThrottlerGuard);
 
 export const TEST_ORIGIN = 'http://localhost:5173';
 export const TEST_JWT_SECRET = 'http-tests-only-not-a-deployment-secret';
@@ -30,7 +34,7 @@ export async function createHttpApp(
   controller: Type,
   dependencies: Dependency[],
   /** Guards globales extra, en el mismo orden que en producción (p. ej. JwtAuthGuard). */
-  options: { globalGuards?: Type[] } = {},
+  options: { globalGuards?: Type[]; rawBody?: boolean } = {},
 ) {
   // Vitest's TS transform does not emit constructor metadata. Declare the real
   // controller's ordered DI tokens explicitly; never replace its route methods.
@@ -56,6 +60,7 @@ export async function createHttpApp(
     new FastifyAdapter(),
     {
       logger: false,
+      ...(options.rawBody ? { rawBody: true } : {}),
     },
   );
   try {

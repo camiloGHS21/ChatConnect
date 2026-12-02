@@ -24,6 +24,8 @@ async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter(),
+    // rawBody: el webhook de Meta firma el cuerpo exacto (X-Hub-Signature-256) y hay que validarlo en bruto.
+    { rawBody: true },
   );
 
   /**

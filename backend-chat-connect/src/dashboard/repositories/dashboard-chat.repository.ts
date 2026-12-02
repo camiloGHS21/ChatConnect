@@ -23,7 +23,7 @@ export class DashboardChatRepository {
   /** Mensajes totales intercambiados por la empresa. */
   async contarMensajes(empresaId: number): Promise<number> {
     const rows = await this.dataSource.query(
-      `SELECT COUNT(*)::int AS total FROM public.mensaje WHERE empresa_id = $1;`,
+      `SELECT COUNT(*)::int AS total FROM public.mensaje WHERE empresa_id = $1 AND tipo <> 'nota_interna';`,
       [empresaId],
     );
     return Number(rows[0]?.total || 0);
@@ -65,6 +65,7 @@ export class DashboardChatRepository {
       `SELECT to_char(created_at, 'YYYY-MM') AS ym, COUNT(*)::int AS total
          FROM public.mensaje
         WHERE empresa_id = $1
+          AND tipo <> 'nota_interna'
           AND created_at >= date_trunc('month', now()) - interval '11 months'
         GROUP BY 1;`,
       [empresaId],

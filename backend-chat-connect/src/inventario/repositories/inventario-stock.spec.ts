@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DataSource } from 'typeorm';
 import { InventarioRepository } from './inventario.repository.js';
@@ -7,7 +8,8 @@ describe('InventarioRepository — uncovered stock writes and filters (mocked SQ
   let repository: InventarioRepository;
   beforeEach(() => {
     vi.resetAllMocks();
-    repository = new InventarioRepository({ query } as unknown as DataSource);
+    const transaction = vi.fn(async (work: (manager: { query: typeof query }) => unknown) => work({ query }));
+    repository = new InventarioRepository({ query, transaction } as unknown as DataSource);
   });
 
   it('inserts the first inventory row with company and product scope', async () => {
@@ -16,58 +18,67 @@ describe('InventarioRepository — uncovered stock writes and filters (mocked SQ
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([]);
     const updated = { producto_id: 31, existencia: 12, reservado: 0 };
-    const listar = vi
-      .spyOn(repository, 'listar')
-      .mockResolvedValue([updated] as any);
+    const listar = vi.spyOn(repository, 'listar').mockResolvedValue([updated] as any);
     await expect(repository.ajustarStock(31, 12, 8)).resolves.toBe(updated);
-    expect(query).toHaveBeenNthCalledWith(
-      1,
-      expect.stringContaining('id_producto = $1 AND empresa_id = $2'),
-      [31, 8],
-    );
-    expect(query).toHaveBeenNthCalledWith(
-      2,
-      expect.stringContaining('WHERE empresa_id = $1 AND producto_id = $2'),
-      [8, 31],
-    );
-    expect(query).toHaveBeenNthCalledWith(
-      3,
-      expect.stringContaining('INSERT INTO public.inventario'),
-      [8, 31, 12],
-    );
+    expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining('id_producto = $1 AND empresa_id = $2'), [31, 8]);
+    expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining('WHERE empresa_id = $1 AND producto_id = $2'), [8, 31]);
+    expect(query).toHaveBeenNthCalledWith(3, expect.stringContaining('INSERT INTO public.inventario'), [8, 31, 12]);
     expect(listar).toHaveBeenCalledExactlyOnceWith(8, { search: 'Tornillo' });
   });
 
-  it('updates the first inventory row and clears extra physical stock rows', async () => {
+  it('RNF-04: lee el inventario con FOR UPDATE dentro de una transacción', async () => {
+    query
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Tornillo' }])
+      .mockResolvedValueOnce([{ id_inventario: 101, existencia: 10, reservado: 2 }])
+      .mockResolvedValue([]);
+    vi.spyOn(repository, 'listar').mockResolvedValue([]);
+    await repository.ajustarStock(31, 10, 8);
+    expect(query.mock.calls[1][0]).toMatch(/FOR UPDATE/);
+    expect((repository as any).dataSource.transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('updates the first inventory row, keeps what is reserved there and clears extra rows', async () => {
     query
       .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Tornillo' }])
       .mockResolvedValueOnce([
-        { id_inventario: 101 },
-        { id_inventario: 102 },
+        { id_inventario: 101, reservado: 1 },
+        { id_inventario: 102, reservado: 2 },
         { id_inventario: 103 },
       ])
       .mockResolvedValue([]);
     vi.spyOn(repository, 'listar').mockResolvedValue([]);
-    await expect(repository.ajustarStock(31, 0, 8)).resolves.toEqual({
-      producto_id: 31,
-      existencia: 0,
-    });
-    expect(query).toHaveBeenNthCalledWith(
-      3,
-      expect.stringContaining('SET existencia = $1'),
-      [0, 101],
-    );
-    expect(query).toHaveBeenNthCalledWith(
-      4,
-      expect.stringContaining('SET existencia = 0'),
-      [102],
-    );
-    expect(query).toHaveBeenNthCalledWith(
-      5,
-      expect.stringContaining('SET existencia = 0'),
-      [103],
-    );
+    await expect(repository.ajustarStock(31, 5, 8)).resolves.toEqual({ producto_id: 31, existencia: 5 });
+    expect(query).toHaveBeenNthCalledWith(3, expect.stringContaining('SET existencia = $1, reservado = $2'), [5, 3, 101]);
+    expect(query).toHaveBeenNthCalledWith(4, expect.stringContaining('SET existencia = 0, reservado = 0'), [102]);
+    expect(query).toHaveBeenNthCalledWith(5, expect.stringContaining('SET existencia = 0, reservado = 0'), [103]);
     expect(query).toHaveBeenCalledTimes(5);
+  });
+
+  it('RNF-04: rechaza dejar la existencia por debajo de lo reservado y no escribe nada', async () => {
+    query
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Tornillo' }])
+      .mockResolvedValueOnce([{ id_inventario: 101, existencia: 10, reservado: 4 }, { id_inventario: 102, existencia: 0, reservado: 2 }]);
+    const listar = vi.spyOn(repository, 'listar');
+    const error = await repository.ajustarStock(31, 5, 8).catch((e) => e);
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect(error.message).toMatch(/6 unidad\(es\) reservada/);
+    expect(query).toHaveBeenCalledTimes(2);
+    expect(listar).not.toHaveBeenCalled();
+  });
+
+  it('permite dejar la existencia exactamente igual a lo reservado', async () => {
+    query
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Tornillo' }])
+      .mockResolvedValueOnce([{ id_inventario: 101, reservado: 4 }])
+      .mockResolvedValue([]);
+    vi.spyOn(repository, 'listar').mockResolvedValue([]);
+    await expect(repository.ajustarStock(31, 4, 8)).resolves.toBeDefined();
+    expect(query).toHaveBeenNthCalledWith(3, expect.any(String), [4, 4, 101]);
+  });
+
+  it.each([[1.5], [Number.NaN], [-1]])('rechaza una existencia inválida (%s) sin abrir transacción', async (valor) => {
+    await expect(repository.ajustarStock(31, valor as number, 8)).rejects.toThrow(BadRequestException);
+    expect(query).not.toHaveBeenCalled();
   });
 
   it('returns the exact product from the refreshed search result', async () => {
@@ -76,10 +87,7 @@ describe('InventarioRepository — uncovered stock writes and filters (mocked SQ
       .mockResolvedValueOnce([{ id_inventario: 101 }])
       .mockResolvedValueOnce([]);
     const item = { producto_id: 31, existencia: 9 };
-    vi.spyOn(repository, 'listar').mockResolvedValue([
-      { producto_id: 30 },
-      item,
-    ] as any);
+    vi.spyOn(repository, 'listar').mockResolvedValue([{ producto_id: 30 }, item] as any);
     await expect(repository.ajustarStock(31, 9)).resolves.toBe(item);
     expect(query).toHaveBeenNthCalledWith(1, expect.any(String), [31, 1]);
   });
@@ -90,9 +98,7 @@ describe('InventarioRepository — uncovered stock writes and filters (mocked SQ
       .mockResolvedValueOnce([])
       .mockRejectedValueOnce(new Error('inventory write failed'));
     const listar = vi.spyOn(repository, 'listar');
-    await expect(repository.ajustarStock(31, 12, 8)).rejects.toThrow(
-      'inventory write failed',
-    );
+    await expect(repository.ajustarStock(31, 12, 8)).rejects.toThrow('inventory write failed');
     expect(listar).not.toHaveBeenCalled();
   });
 

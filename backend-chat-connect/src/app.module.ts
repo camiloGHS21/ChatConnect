@@ -8,6 +8,9 @@ import { InventarioModule } from './inventario/inventario.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { EmpresaModule } from './empresa/empresa.module.js';
 import { ConsecutivoModule } from './consecutivo/consecutivo.module.js';
+import { UsuarioModule } from './usuario/usuario.module.js';
+import { ChatNotaModule } from './chat-nota/chat-nota.module.js';
+import { MetaWhatsappModule } from './meta-whatsapp/meta-whatsapp.module.js';
 
 @Module({
   imports: [
@@ -20,6 +23,9 @@ import { ConsecutivoModule } from './consecutivo/consecutivo.module.js';
     DashboardModule,
     EmpresaModule,
     ConsecutivoModule,
+    MetaWhatsappModule,
+    ChatNotaModule,
+    UsuarioModule,
   ],
 })
 export class AppModule {}

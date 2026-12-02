@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Query, HttpCode, HttpStatus } from '@nestjs/common';
 import { EmpresaLimpiezaRepository } from '../repositories/empresa-limpieza.repository.js';
 import { PurgarDatosDto } from '../dto/purgar-datos.dto.js';
+import { SoloAdmin } from '../../login/decorators/roles.decorator.js';
 
 /**
  * ============================================================================
@@ -8,6 +9,7 @@ import { PurgarDatosDto } from '../dto/purgar-datos.dto.js';
  * ============================================================================
  * Flujo directo: Controller ──► EmpresaLimpiezaRepository ──► PostgreSQL (RULE 1)
  */
+@SoloAdmin()
 @Controller('empresa-datos')
 export class EmpresaLimpiezaController {
   constructor(private readonly limpiezaRepo: EmpresaLimpiezaRepository) {}

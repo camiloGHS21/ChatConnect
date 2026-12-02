@@ -1,7 +1,9 @@
 import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { UpdateConsecutivoDto } from '../dto/update-consecutivo.dto.js';
 import { ConsecutivoRepository } from '../repositories/consecutivo.repository.js';
+import { SoloAdminEscritura } from '../../login/decorators/roles.decorator.js';
 
+@SoloAdminEscritura()
 @Controller('consecutivos')
 export class ConsecutivoController {
   constructor(private readonly consecutivoRepo: ConsecutivoRepository) {}

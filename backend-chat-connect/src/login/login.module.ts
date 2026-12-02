@@ -9,6 +9,7 @@ import { EmpresaModel, UsuarioModel } from './models/login.model.js';
 
 import { CsrfGuard } from './guards/csrf.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { RolesGuard } from './guards/roles.guard.js';
 
 /**
  * ============================================================================
@@ -42,6 +43,11 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    // Roles Admin/Asesor (RNF-05): se evalúa después del JWT, que deja request.user.
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
     },
   ],
   exports: [LoginRepository, CsrfGuard],

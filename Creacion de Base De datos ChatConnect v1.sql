@@ -1046,6 +1046,8 @@ CREATE TABLE public.inventario (
 
     CONSTRAINT inventario_existencia_check CHECK (existencia >= 0),
     CONSTRAINT inventario_reservado_check CHECK (reservado >= 0),
+    -- RNF-04: lo reservado nunca supera la existencia (la disponibilidad calculada no puede ser negativa).
+    CONSTRAINT inventario_reservado_lte_existencia_check CHECK (reservado <= existencia),
     CONSTRAINT inventario_empresa_fk
         FOREIGN KEY (empresa_id)
         REFERENCES public.empresa(id_empresa)
@@ -2198,6 +2200,12 @@ EXECUTE FUNCTION public.validar_empresa_pedido_detalle_impuesto();
 -- ============================================================
 -- 46. INDICES RECOMENDADOS POR EL DOC 02
 -- ============================================================
+-- RF-05: búsqueda textual en español sobre el catálogo (consultas con to_tsvector('spanish', ...) @@ websearch_to_tsquery('spanish', ...)).
+CREATE INDEX idx_producto_busqueda_es
+    ON public.producto
+    USING GIN (to_tsvector('spanish',
+        coalesce(nombre, '') || ' ' || coalesce(descripcion_corta, '') || ' ' || coalesce(codigo_interno, '')));
+
 CREATE INDEX idx_producto_empresa
     ON public.producto(empresa_id);
 CREATE INDEX idx_producto_codigo_interno

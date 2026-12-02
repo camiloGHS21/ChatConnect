@@ -54,3 +54,23 @@ test('findAllParent devuelve la cadena de padres de un ítem', () => {
   assert.deepEqual(menu.findAllParent(items, { parentKey: 'config-geo' }), ['config-geo', 'configuracion']);
   assert.deepEqual(menu.findAllParent(items, { parentKey: 'inexistente' }), []);
 });
+
+test('getMenuItems por rol: el asesor no ve Productos, Inventario ni Configuración; el administrador y los roles históricos sí', () => {
+  const claves = (rol) => menu.getMenuItems(rol).map((i) => i.key);
+  for (const oculto of ['configuracion', 'productos', 'inventario']) {
+    assert.ok(!claves('asesor').includes(oculto), `el asesor no debe ver ${oculto}`);
+    assert.ok(!claves('Asesor').includes(oculto));
+    assert.ok(claves('administrador').includes(oculto));
+  }
+  assert.ok(claves('Administrador').includes('configuracion'));
+  assert.ok(claves('usuario').includes('configuracion'));
+  for (const visible of ['dashboard', 'clientes', 'pedidos', 'chat']) {
+    assert.ok(claves('asesor').includes(visible), `el asesor sí debe ver ${visible}`);
+  }
+  assert.equal(menu.getMenuItems().length, 8, 'sin rol se conserva el menú completo');
+});
+
+test('Configuración incluye la sección Usuarios', () => {
+  const config = menu.getMenuItems().find((i) => i.key === 'configuracion');
+  assert.ok(config.children.some((c) => c.key === 'config-usuarios' && c.url === '/configuracion/usuarios'));
+});

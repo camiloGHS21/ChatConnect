@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { pedidoService } from '@/services/pedidoService';
 import { useNotificationContext } from '@/context/useNotificationContext';
@@ -11,6 +11,9 @@ import { exportPedidoToExcel } from './utils/pedidoExcel';
  * Hook personalizado para la gestión y orquestación del módulo de pedidos.
  * Conectado en tiempo real a PostgreSQL a través de la API NestJS /pedido.
  */
+/** RF-21: el tablero se actualiza solo con esta frecuencia mientras la pestaña está visible. */
+export const REFRESCO_PEDIDOS_MS = 15000;
+
 export const usePedidos = () => {
   const navigate = useNavigate();
   const { showNotification } = useNotificationContext();
@@ -29,6 +32,9 @@ export const usePedidos = () => {
     totalEntregados: 0,
   });
 
+  const [ultimaActualizacion, setUltimaActualizacion] = useState(null);
+  const refrescando = useRef(false);
+
   const cargarDatos = useCallback(async () => {
     try {
       setLoading(true);
@@ -38,6 +44,7 @@ export const usePedidos = () => {
       ]);
       setOrders(listaPedidos || []);
       if (metricas) setKpis(metricas);
+      setUltimaActualizacion(new Date().toISOString());
     } catch (err) {
       console.error('Error al cargar pedidos desde el backend:', err);
     } finally {
@@ -45,9 +52,43 @@ export const usePedidos = () => {
     }
   }, []);
 
+  /** Refresco en segundo plano: sin spinner y sin solapar peticiones; un fallo conserva lo ya mostrado. */
+  const refrescarSilencioso = useCallback(async () => {
+    if (refrescando.current) return;
+    refrescando.current = true;
+    try {
+      const [listaPedidos, metricas] = await Promise.all([
+        pedidoService.getPedidos(),
+        pedidoService.getKpis(),
+      ]);
+      setOrders(listaPedidos || []);
+      if (metricas) setKpis(metricas);
+      setUltimaActualizacion(new Date().toISOString());
+    } catch {
+      // Se reintenta en el siguiente ciclo; no se interrumpe al usuario.
+    } finally {
+      refrescando.current = false;
+    }
+  }, []);
+
   useEffect(() => {
     cargarDatos();
   }, [cargarDatos]);
+
+  useEffect(() => {
+    const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
+    const intervalo = setInterval(() => {
+      if (visible()) refrescarSilencioso();
+    }, REFRESCO_PEDIDOS_MS);
+    const alVolver = () => {
+      if (visible()) refrescarSilencioso();
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => {
+      clearInterval(intervalo);
+      document.removeEventListener('visibilitychange', alVolver);
+    };
+  }, [refrescarSilencioso]);
 
   const filteredOrders = orders.filter((o) => {
     const matchesStatus = statusFilter === 'all' || o.estado === statusFilter;
@@ -171,6 +212,7 @@ export const usePedidos = () => {
     totalEntregados,
     totalEnCurso,
     cargarDatos,
+    ultimaActualizacion,
     handleOpenDetail,
     handleUpdateStatus,
     handleNotificarDespachoChat,

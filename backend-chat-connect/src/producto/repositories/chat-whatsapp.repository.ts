@@ -80,7 +80,7 @@ export class ChatWhatsappRepository {
             LEFT JOIN LATERAL (
               SELECT contenido, tipo, created_at
               FROM public.mensaje
-              WHERE conversacion_id = c.id_conversacion
+              WHERE conversacion_id = c.id_conversacion AND tipo <> 'nota_interna'
               ORDER BY id_mensaje DESC
               LIMIT 1
             ) m ON true
@@ -328,7 +328,8 @@ export class ChatWhatsappRepository {
 
       return rows.map((m: any) => ({
         id: Number(m.id),
-        emisor: m.direccion === 'inbound' ? 'cliente' : m.metadata?.enviado_por_tool ? 'ia' : 'asesor',
+        emisor: m.tipo === 'nota_interna' ? 'nota' : m.direccion === 'inbound' ? 'cliente' : m.metadata?.enviado_por_tool ? 'ia' : 'asesor',
+        autor: m.tipo === 'nota_interna' ? m.metadata?.autor?.nombre ?? null : undefined,
         tipo: m.tipo,
         texto: m.contenido,
         media_url: m.media_url,

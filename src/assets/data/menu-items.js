@@ -52,6 +52,12 @@ export const MENU_ITEMS = [
         url: '/configuracion/empresa',
       },
       {
+        key: 'config-usuarios',
+        label: 'Usuarios',
+        parentKey: 'configuracion',
+        url: '/configuracion/usuarios',
+      },
+      {
         key: 'config-consecutivos',
         label: 'Consecutivos',
         parentKey: 'configuracion',

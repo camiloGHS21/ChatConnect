@@ -6,6 +6,7 @@ import { useRetencionesConfig } from './useRetencionesConfig';
 const TAB_TO_MENU = {
   empresa: 'empresa',
   consecutivos: 'consecutivos',
+  usuarios: 'usuarios',
   categorias: 'inventario',
   marcas: 'inventario',
   listas: 'precios',
@@ -19,6 +20,7 @@ const TAB_TO_MENU = {
 const MENU_DEFAULT_TAB = {
   empresa: 'empresa',
   consecutivos: 'consecutivos',
+  usuarios: 'usuarios',
   inventario: 'categorias',
   precios: 'listas',
   geo: 'geo',

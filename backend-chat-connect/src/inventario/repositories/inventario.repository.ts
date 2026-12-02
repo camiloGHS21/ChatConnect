@@ -134,46 +134,62 @@ export class InventarioRepository {
   }
 
   /**
-   * Ajusta la existencia física de un producto en la base de datos.
+   * Ajusta la existencia física de un producto de forma atómica (RNF-04): una sola transacción que
+   * bloquea las filas de inventario del producto (SELECT ... FOR UPDATE) para que un ajuste no se
+   * cruce con una reserva simultánea, y que no deja la existencia por debajo de lo ya reservado.
    */
   async ajustarStock(productoId: number, nuevaExistencia: number, empresaId = 1) {
-    if (nuevaExistencia < 0) {
-      throw new BadRequestException('La existencia física no puede ser menor a cero.');
+    if (!Number.isInteger(nuevaExistencia) || nuevaExistencia < 0) {
+      throw new BadRequestException('La existencia física debe ser un entero mayor o igual a cero.');
     }
 
-    const prod = await this.dataSource.query(
-      `SELECT id_producto, nombre FROM public.producto WHERE id_producto = $1 AND empresa_id = $2;`,
-      [productoId, empresaId],
-    );
-    if (!prod || prod.length === 0) {
-      throw new NotFoundException(`El producto con ID ${productoId} no existe.`);
-    }
-
-    const existing = await this.dataSource.query(
-      `SELECT id_inventario, existencia, reservado FROM public.inventario WHERE empresa_id = $1 AND producto_id = $2 ORDER BY id_inventario ASC;`,
-      [empresaId, productoId],
-    );
-
-    if (existing.length === 0) {
-      await this.dataSource.query(
-        `INSERT INTO public.inventario (empresa_id, producto_id, existencia, reservado, updated_at) VALUES ($1, $2, $3, 0, now());`,
-        [empresaId, productoId, nuevaExistencia],
+    const producto = await this.dataSource.transaction(async (manager) => {
+      const prod = await manager.query(
+        `SELECT id_producto, nombre FROM public.producto WHERE id_producto = $1 AND empresa_id = $2;`,
+        [productoId, empresaId],
       );
-    } else {
-      await this.dataSource.query(
-        `UPDATE public.inventario SET existencia = $1, updated_at = now() WHERE id_inventario = $2;`,
-        [nuevaExistencia, existing[0].id_inventario],
+      if (!prod || prod.length === 0) {
+        throw new NotFoundException(`El producto con ID ${productoId} no existe.`);
+      }
+
+      const filas = await manager.query(
+        `SELECT id_inventario, existencia, reservado FROM public.inventario
+          WHERE empresa_id = $1 AND producto_id = $2
+          ORDER BY id_inventario ASC
+          FOR UPDATE;`,
+        [empresaId, productoId],
       );
-      for (let i = 1; i < existing.length; i++) {
-        await this.dataSource.query(
-          `UPDATE public.inventario SET existencia = 0, updated_at = now() WHERE id_inventario = $1;`,
-          [existing[i].id_inventario],
+
+      const reservado = filas.reduce((suma: number, f: any) => suma + Number(f.reservado || 0), 0);
+      if (nuevaExistencia < reservado) {
+        throw new BadRequestException(
+          `No puedes dejar la existencia en ${nuevaExistencia}: hay ${reservado} unidad(es) reservada(s) por pedidos.`,
         );
       }
-    }
 
-    // Consulta el estado actualizado del producto
-    const updated = await this.listar(empresaId, { search: prod[0].nombre });
+      if (filas.length === 0) {
+        await manager.query(
+          `INSERT INTO public.inventario (empresa_id, producto_id, existencia, reservado, updated_at) VALUES ($1, $2, $3, 0, now());`,
+          [empresaId, productoId, nuevaExistencia],
+        );
+      } else {
+        // Toda la existencia y lo reservado quedan en la primera fila, así reservado <= existencia siempre se cumple.
+        await manager.query(
+          `UPDATE public.inventario SET existencia = $1, reservado = $2, updated_at = now() WHERE id_inventario = $3;`,
+          [nuevaExistencia, reservado, filas[0].id_inventario],
+        );
+        for (const extra of filas.slice(1)) {
+          await manager.query(
+            `UPDATE public.inventario SET existencia = 0, reservado = 0, updated_at = now() WHERE id_inventario = $1;`,
+            [extra.id_inventario],
+          );
+        }
+      }
+      return prod[0];
+    });
+
+    // Consulta el estado actualizado del producto (ya confirmado)
+    const updated = await this.listar(empresaId, { search: producto.nombre });
     return updated.find((p: any) => p.producto_id === productoId) || {
       producto_id: productoId,
       existencia: nuevaExistencia,

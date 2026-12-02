@@ -13,11 +13,19 @@ import AuthLayout from './layouts/AuthLayout';
 import AdminLayout from './layouts/AdminLayout';
 import AppProvidersWrapper from './components/wrappers/AppProvidersWrapper';
 import { useAuthContext } from './context/useAuthContext';
+import { esAdmin, rolDeSesion } from './helpers/roles';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuthContext();
   if (!isAuthenticated) return <Navigate to="/auth/sign-in" replace />;
   return <AdminLayout>{children}</AdminLayout>;
+}
+
+/** Rutas solo para administradores: el asesor vuelve al inicio (el backend igual responde 403). */
+function AdminRoute({ children }) {
+  const { user } = useAuthContext();
+  if (!esAdmin(rolDeSesion(user) ?? 'usuario')) return <Navigate to="/dashboard" replace />;
+  return <ProtectedRoute>{children}</ProtectedRoute>;
 }
 
 function AppRoutes() {
@@ -39,16 +47,16 @@ function AppRoutes() {
       />
       <Route path="/dashboard" element={<ProtectedRoute><AnalyticsDashboard /></ProtectedRoute>} />
       <Route path="/clientes" element={<ProtectedRoute><ClientesPage /></ProtectedRoute>} />
-      <Route path="/catalogo" element={<ProtectedRoute><CatalogoPage /></ProtectedRoute>} />
-      <Route path="/ecommerce/products" element={<ProtectedRoute><CatalogoPage /></ProtectedRoute>} />
-      <Route path="/catalogo/crear-producto" element={<ProtectedRoute><CreateProduct /></ProtectedRoute>} />
-      <Route path="/ecommerce/products/create" element={<ProtectedRoute><CreateProduct /></ProtectedRoute>} />
-      <Route path="/inventario" element={<ProtectedRoute><InventarioPage /></ProtectedRoute>} />
+      <Route path="/catalogo" element={<AdminRoute><CatalogoPage /></AdminRoute>} />
+      <Route path="/ecommerce/products" element={<AdminRoute><CatalogoPage /></AdminRoute>} />
+      <Route path="/catalogo/crear-producto" element={<AdminRoute><CreateProduct /></AdminRoute>} />
+      <Route path="/ecommerce/products/create" element={<AdminRoute><CreateProduct /></AdminRoute>} />
+      <Route path="/inventario" element={<AdminRoute><InventarioPage /></AdminRoute>} />
       <Route path="/pedidos" element={<ProtectedRoute><PedidosPage /></ProtectedRoute>} />
       <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
       <Route path="/configuracion" element={<Navigate to="/configuracion/empresa" replace />} />
-      <Route path="/configuracion/:seccion" element={<ProtectedRoute><ConfiguracionPage /></ProtectedRoute>} />
-      <Route path="/configuracion/:seccion/:tab" element={<ProtectedRoute><ConfiguracionPage /></ProtectedRoute>} />
+      <Route path="/configuracion/:seccion" element={<AdminRoute><ConfiguracionPage /></AdminRoute>} />
+      <Route path="/configuracion/:seccion/:tab" element={<AdminRoute><ConfiguracionPage /></AdminRoute>} />
       <Route path="/" element={<Navigate to={isAuthenticated ? '/dashboard' : '/auth/sign-in'} replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -1,6 +1,15 @@
 import { MENU_ITEMS } from '@/assets/data/menu-items';
-export const getMenuItems = () => {
-  return MENU_ITEMS;
+import { esAdmin } from '@/helpers/roles';
+
+/** Opciones que solo ve el administrador (el backend también las bloquea con 403 para el asesor). El asesor atiende chat, pedidos y clientes. */
+const CLAVES_SOLO_ADMIN = new Set(['productos', 'inventario', 'configuracion']);
+
+/**
+ * Menú principal. Sin `rol` devuelve todo (compatibilidad); con `rol`, oculta lo que el asesor no puede usar.
+ */
+export const getMenuItems = (rol) => {
+  if (rol === undefined) return MENU_ITEMS;
+  return esAdmin(rol) ? MENU_ITEMS : MENU_ITEMS.filter((item) => !CLAVES_SOLO_ADMIN.has(item.key));
 };
 export const findAllParent = (menuItems, menuItem) => {
   let parents = [];

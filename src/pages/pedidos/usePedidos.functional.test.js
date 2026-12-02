@@ -216,3 +216,23 @@ test('exportación que falla al completar detalle muestra error y conserva los p
   assert.match(h.query('.toast.bg-danger').textContent, /No se pudo generar el archivo: Detalle no disponible/);
   assert.deepEqual(state().orders, orders);
 });
+
+test('RF-21: se actualiza solo cada 15 s sin spinner y conserva lo mostrado si un refresco falla', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  await mount();
+  assert.deepEqual(ids(), [11, 12, 13]);
+  const llamadas = () => h.http.get.mock.calls.length;
+  const antes = llamadas();
+
+  const nuevo = { id: 14, numero_pedido: 'PED-14', cliente_nombre: 'Nuevo', estado: 'pendiente', total: 1000 };
+  h.http.get.mock.mockImplementation(async (url) => ({ data: url === listUrl ? [...structuredClone(orders), nuevo] : metrics }));
+  await act(async () => { t.mock.timers.tick(15000); });
+  assert.equal(llamadas(), antes + 2, 'lista y KPIs se vuelven a pedir');
+  assert.deepEqual(ids(), [11, 12, 13, 14], 'el pedido nuevo aparece sin recargar');
+  assert.equal(state().loading, false, 'el refresco no muestra spinner');
+  assert.ok(state().ultimaActualizacion);
+
+  h.http.get.mock.mockImplementation(async () => { throw new Error('red caída'); });
+  await act(async () => { t.mock.timers.tick(15000); });
+  assert.deepEqual(ids(), [11, 12, 13, 14], 'un fallo no borra la lista');
+});

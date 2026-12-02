@@ -4,6 +4,7 @@ import { useSearchParams, useLocation } from 'react-router-dom';
 import PageBreadcrumb from '@/components/layout/PageBreadcrumb';
 import PageMetaData from '@/components/PageTitle';
 import productoService from '@/services/productoService';
+import chatNotaService from '@/services/chatNotaService';
 import ChatSidebar from './components/ChatSidebar';
 import ChatHeader from './components/ChatHeader';
 import ChatMessagesList from './components/ChatMessagesList';
@@ -22,6 +23,7 @@ const ChatPage = () => {
   const [showSendCatalog, setShowSendCatalog] = useState(false);
   const [togglingMode, setTogglingMode] = useState(false);
   const [sendingMsg, setSendingMsg] = useState(false);
+  const [noteMode, setNoteMode] = useState(false);
 
 
   const targetClienteId =
@@ -188,11 +190,24 @@ const ChatPage = () => {
     }
   };
 
+  const handleSendNote = async (texto) => {
+    setSendingMsg(true);
+    try {
+      const nota = await chatNotaService.crear(activeChatId, texto);
+      setMensajes((prev) => [...prev, nota]);
+    } catch {
+      setInputText(texto); // conserva lo escrito para reintentar
+    } finally {
+      setSendingMsg(false);
+    }
+  };
+
   const handleSendMessage = async (e) => {
     e?.preventDefault();
     if (!inputText.trim() || !activeChatId) return;
     const textToSend = inputText.trim();
     setInputText('');
+    if (noteMode) return handleSendNote(textToSend);
     setSendingMsg(true);
 
     const tempMsg = {
@@ -253,6 +268,8 @@ const ChatPage = () => {
               sending={sendingMsg}
               mode={activeChat?.modo}
               ventanaServicio={activeChat?.ventana_servicio}
+              noteMode={noteMode}
+              onToggleNote={() => setNoteMode((v) => !v)}
             />
           </Col>
         </Row>

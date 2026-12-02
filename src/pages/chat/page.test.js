@@ -152,3 +152,51 @@ test('solo el botón cambia a asesor y cada conversación conserva su propio mod
   assertMode('ia');
   assert.deepEqual(modeChanges, [{ id: 1, modo: 'humano' }, { id: 1, modo: 'ia' }]);
 });
+
+test('nota interna: se guarda sin enviar por WhatsApp, incluso en modo IA, y se muestra distinta', async (t) => {
+  const { default: chatNotaService } = await ssr.load('/src/services/chatNotaService.js');
+  const enviadas = [];
+  t.mock.method(chatNotaService, 'crear', async (id, texto) => {
+    enviadas.push({ id, texto });
+    return { id: 900, emisor: 'nota', tipo: 'nota_interna', texto, autor: 'Ana Pérez', hora: '10:00' };
+  });
+  let enviadosAlCliente = 0;
+  t.mock.method(productoService, 'enviarMensajeTexto', async () => { enviadosAlCliente += 1; return {}; });
+
+  await mount();
+  assertMode('ia');
+  const input = () => [...container.querySelectorAll('input[type="text"]')].find((el) => /Modo Bot IA|nota interna|asesor|Esperando/i.test(el.placeholder));
+  assert.equal(input().disabled, true, 'en modo IA no se puede responder al cliente');
+
+  await clickButton('Nota interna');
+  assert.equal(input().disabled, false, 'la nota interna sí se puede escribir en modo IA');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(input(), 'Pide factura electrónica');
+    input().dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  });
+  await clickButton('Guardar nota');
+
+  assert.deepEqual(enviadas, [{ id: 1, texto: 'Pide factura electrónica' }]);
+  assert.equal(enviadosAlCliente, 0, 'la nota no se envía por WhatsApp');
+  const nota = container.querySelector('[data-testid="nota-interna"]');
+  assert.ok(nota, 'la nota aparece en el hilo');
+  assert.match(nota.textContent, /Nota interna · Ana Pérez/);
+  assert.match(nota.textContent, /Pide factura electrónica/);
+  assert.match(nota.textContent, /no se envió al cliente/);
+  assert.equal(input().value, '');
+});
+
+test('nota interna: si falla el guardado conserva el texto para reintentar', async (t) => {
+  const { default: chatNotaService } = await ssr.load('/src/services/chatNotaService.js');
+  t.mock.method(chatNotaService, 'crear', async () => { throw new Error('500'); });
+  await mount();
+  await clickButton('Nota interna');
+  const input = () => [...container.querySelectorAll('input[type="text"]')].find((el) => /Modo Bot IA|nota interna|asesor|Esperando/i.test(el.placeholder));
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(input(), 'Importante');
+    input().dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  });
+  await clickButton('Guardar nota');
+  assert.equal(input().value, 'Importante');
+  assert.equal(container.querySelector('[data-testid="nota-interna"]'), null);
+});

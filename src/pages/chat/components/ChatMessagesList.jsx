@@ -24,6 +24,25 @@ const ChatMessagesList = ({ mensajes = [], activeChat }) => {
         </div>
       ) : (
         mensajes.map((msg) => {
+          const isNote = msg.emisor === 'nota';
+          if (isNote) {
+            return (
+              <div key={msg.id} className="d-flex justify-content-center flex-shrink-0">
+                <div
+                  className="px-3 py-2 rounded border border-warning-subtle bg-warning-subtle text-body"
+                  style={{ maxWidth: '82%', borderRadius: 12 }}
+                  data-testid="nota-interna"
+                >
+                  <div className="d-flex align-items-center justify-content-between gap-3 mb-1">
+                    <span className="fs-11 fw-bold text-warning-emphasis">📝 Nota interna{msg.autor ? ` · ${msg.autor}` : ''}</span>
+                    <span className="fs-10 text-muted">{msg.hora}</span>
+                  </div>
+                  <div className="fs-13" style={{ whiteSpace: 'pre-line', lineHeight: 1.45 }}>{msg.texto}</div>
+                  <div className="fs-10 text-muted mt-1">Solo visible para tu equipo; no se envió al cliente.</div>
+                </div>
+              </div>
+            );
+          }
           const isClient = msg.emisor === 'cliente';
           const isIA = msg.emisor === 'ia';
           const isInteractive = msg.tipo === 'interactive';
