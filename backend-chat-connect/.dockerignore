@@ -1,0 +1,9 @@
+# Solo entra a la imagen lo necesario para compilar la API.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!nest-cli.json
+!tsconfig.json
+!tsconfig.build.json
+!src

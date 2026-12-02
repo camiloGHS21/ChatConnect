@@ -1,0 +1,8 @@
+# Contexto de Dockerfile.crm: solo entra lo necesario para compilar el CRM.
+*
+!package.json
+!bun.lock
+!index.html
+!vite.config.js
+!public
+!src
