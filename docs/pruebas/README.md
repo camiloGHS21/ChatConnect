@@ -21,5 +21,5 @@ Entregables de la etapa 5 de la práctica (24/11/2026 – 03/12/2026).
 Para regenerar los PDF, ejecute desde la raíz del repositorio (necesita `npx playwright install chromium`):
 
 ```bash
-node "doc de pruebas/fuentes/generar-pdf.mjs" "doc de pruebas/fuentes" "doc de pruebas" "Informe_Ejecucion_Resultados_Plan_de_Pruebas.html:Informe de ejecución y resultados del plan de pruebas" "Manual_Tecnico_ChatConnect.html:Manual Técnico v1.0" "Manual_de_Usuario_ChatConnect.html:Manual de Usuario v1.0"
+node docs/pruebas/fuentes/generar-pdf.mjs docs/pruebas/fuentes docs/pruebas "Informe_Ejecucion_Resultados_Plan_de_Pruebas.html:Informe de ejecución y resultados del plan de pruebas" "Manual_Tecnico_ChatConnect.html:Manual Técnico v1.0" "Manual_de_Usuario_ChatConnect.html:Manual de Usuario v1.0"
 ```

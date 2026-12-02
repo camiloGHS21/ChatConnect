@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migración para bases de datos YA creadas con "Creacion de Base De datos ChatConnect v1.sql".
+-- Migración para bases de datos YA creadas con "docs/Creacion de Base De datos ChatConnect v1.sql".
 -- (En una base nueva no hace falta: el script principal ya incluye ambos cambios.)
 --
 --   RNF-04  Lo reservado nunca supera la existencia.

@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migración para bases de datos YA creadas con "Creacion de Base De datos ChatConnect v1.sql".
+-- Migración para bases de datos YA creadas con "docs/Creacion de Base De datos ChatConnect v1.sql".
 -- (En una base nueva no hace falta: el script principal ya la incluye.)
 --
 --   RF-06  Escalas de precio por cantidad: índice de consulta y función public.precio_vigente().
