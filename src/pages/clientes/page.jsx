@@ -104,7 +104,7 @@ const ClientesPage = () => {
               Sincronizados en tiempo real desde PostgreSQL (public.tercero y public.pedido)
             </span>
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="crm-toolbar d-flex align-items-center gap-2">
             <div className="search-bar" style={{ minWidth: 260 }}>
               <Form.Control
                 type="text"

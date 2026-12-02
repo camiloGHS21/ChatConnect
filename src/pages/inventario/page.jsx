@@ -164,7 +164,7 @@ const InventarioPage = () => {
               Supervisión de inventario físico y reservas automáticas de carritos WhatsApp (public.inventario)
             </span>
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="crm-toolbar d-flex align-items-center gap-2">
             <div className="btn-group btn-group-sm">
               <Button
                 variant={filterLevel === 'all' ? 'primary' : 'outline-light'}

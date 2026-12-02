@@ -1,0 +1,18 @@
+//
+// Barra de herramientas de las tarjetas del CRM (búsqueda, filtros y botones).
+// En pantallas angostas los controles se apilan para no salirse de la tarjeta
+// ni quedar tapados (DEF-UI-01 en Clientes y DEF-UI-02 en Inventario).
+//
+
+@include media-breakpoint-down(sm) {
+  .crm-toolbar {
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+
+    .search-bar {
+      flex: 1 1 100%;
+      min-width: 0 !important;
+    }
+  }
+}
