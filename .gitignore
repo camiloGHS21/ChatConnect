@@ -36,3 +36,11 @@ test-results/
 *.sln
 *.sw?
 
+
+# Archivos locales de trabajo que no forman parte del proyecto
+.aura/
+.zed/
+skills/
+srs_extracted.txt
+*.pen
+login_frontend_architecture.md
