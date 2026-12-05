@@ -1,5 +1,7 @@
+import { Link } from 'react-router-dom';
 import PageBreadcrumb from '@/components/layout/PageBreadcrumb';
 import PageMetaData from '@/components/PageTitle';
+import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import PedidosKpiCards from './components/PedidosKpiCards';
 import PedidosTable from './components/PedidosTable';
 import PedidoDetailModal from './components/PedidoDetailModal';
@@ -33,10 +35,15 @@ const PedidosPage = () => {
       <PageMetaData title="Pedidos WhatsApp - ChatConnect" />
       <PageBreadcrumb title="Gestión de Pedidos" subName="Órdenes WhatsApp Meta Cloud API" />
 
-      <p className="text-muted fs-12 mb-2" data-testid="pedidos-actualizacion">
-        Se actualiza solo cada {REFRESCO_PEDIDOS_MS / 1000} s
-        {ultimaActualizacion ? ` · última actualización ${new Date(ultimaActualizacion).toLocaleTimeString('es-CO')}` : ''}
-      </p>
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <p className="text-muted fs-12 mb-0" data-testid="pedidos-actualizacion">
+          Se actualiza solo cada {REFRESCO_PEDIDOS_MS / 1000} s
+          {ultimaActualizacion ? ` · última actualización ${new Date(ultimaActualizacion).toLocaleTimeString('es-CO')}` : ''}
+        </p>
+        <Link to="/pedidos/nuevo" className="btn btn-primary">
+          <IconifyIcon icon="iconamoon:sign-plus-bold" className="me-1" />Nuevo pedido
+        </Link>
+      </div>
 
       <PedidosKpiCards
         totalOrders={totalOrders}

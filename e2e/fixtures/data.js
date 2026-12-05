@@ -49,6 +49,29 @@ export const clients = [
     documento: 'QA-1002', ciudad: 'Pereira', departamento: 'Risaralda', direccion: 'Dirección ficticia Beta',
     latitud: null, longitud: null, pedidos_count: 0, total_compras: 0, avatar: '/images/qa-avatar.svg' },
 ];
+const iva = [{ id: 1, nombre: 'IVA', porcentaje: 19, valor_fijo: 0 }];
+export const saleCategories = [
+  { id: 1, nombre: 'Herramientas QA', icono: null, imagen: null, subcategorias: [{ id: 11, nombre: 'Golpe QA' }, { id: 12, nombre: 'Medición QA' }] },
+  { id: 2, nombre: 'Eléctricos QA', icono: null, imagen: null, subcategorias: [{ id: 21, nombre: 'Taladros QA' }] },
+  { id: 3, nombre: 'Pinturas QA', icono: null, imagen: null, subcategorias: [] },
+];
+const base = { maneja_inventario: true, imagen: null, impuestos: iva, atributos: [], variantes: [], stock_por_variante: false };
+export const saleCatalog = [
+  { ...base, id: 1, nombre: 'Martillo QA', referencia: 'REF-001', sku: 'QA-0001', codigo_barras: '7700000000011',
+    categoria: 'Herramientas QA', categoria_id: 1, subcategoria_id: 11, precio: 45000, disponible: 12 },
+  { ...base, id: 2, nombre: 'Taladro QA', referencia: 'REF-002', sku: 'QA-0002', codigo_barras: '7700000000028',
+    categoria: 'Eléctricos QA', categoria_id: 2, subcategoria_id: 21, precio: 189000, disponible: 0 },
+  { ...base, id: 3, nombre: 'Guantes QA', referencia: 'REF-003', sku: 'QA-0003', codigo_barras: '7700000000035',
+    categoria: 'Herramientas QA', categoria_id: 1, subcategoria_id: 12, precio: 10000, disponible: 7, stock_por_variante: true,
+    atributos: [
+      { id: 1, nombre: 'Talla', obligatorio: true, multiple: false, componentes: [{ id: 31, nombre: 'M', valor: null }, { id: 32, nombre: 'L', valor: null }] },
+      { id: 2, nombre: 'Color', obligatorio: false, multiple: false, componentes: [{ id: 41, nombre: 'Rojo', valor: '#dc2626' }, { id: 42, nombre: 'Azul', valor: '#2563eb' }] },
+    ],
+    variantes: [
+      { id: 301, sku: 'GUA-M', codigo_barras: '7700000000301', referencia: 'GUA-M', precio: 10000, componentes: [31], disponible: 7 },
+      { id: 302, sku: 'GUA-L', codigo_barras: '7700000000302', referencia: 'GUA-L', precio: 12000, componentes: [32], disponible: 0 },
+    ] },
+];
 export const orders = [
   { id: 1, numero_pedido: 'QA-PED-001', cliente_id: 1, cliente_nombre: clients[0].nombre, whatsapp: clients[0].whatsapp,
     fecha: '10/11/2026 09:00', estado: 'pendiente', tipo_entrega: 'domicilio', direccion_entrega: 'Dirección ficticia Alfa',

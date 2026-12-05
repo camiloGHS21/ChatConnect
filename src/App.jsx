@@ -7,6 +7,7 @@ import CreateProduct from './pages/catalogo/crear-producto/page';
 import CatalogoPage from './pages/catalogo/page';
 import InventarioPage from './pages/inventario/page';
 import PedidosPage from './pages/pedidos/page';
+import NuevoPedidoPage from './pages/pedidos/nuevo/page';
 import ChatPage from './pages/chat/page';
 import ConfiguracionPage from './pages/configuracion/page';
 import AuthLayout from './layouts/AuthLayout';
@@ -53,6 +54,7 @@ function AppRoutes() {
       <Route path="/ecommerce/products/create" element={<AdminRoute><CreateProduct /></AdminRoute>} />
       <Route path="/inventario" element={<AdminRoute><InventarioPage /></AdminRoute>} />
       <Route path="/pedidos" element={<ProtectedRoute><PedidosPage /></ProtectedRoute>} />
+      <Route path="/pedidos/nuevo" element={<ProtectedRoute><NuevoPedidoPage /></ProtectedRoute>} />
       <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
       <Route path="/configuracion" element={<Navigate to="/configuracion/empresa" replace />} />
       <Route path="/configuracion/:seccion" element={<AdminRoute><ConfiguracionPage /></AdminRoute>} />

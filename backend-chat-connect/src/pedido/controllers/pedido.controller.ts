@@ -3,21 +3,58 @@ import {
   Body,
   Get,
   Patch,
+  Post,
   Param,
   Query,
   ParseIntPipe,
 } from '@nestjs/common';
 import { PedidoRepository } from '../repositories/pedido.repository.js';
+import { PedidoCatalogoRepository } from '../repositories/pedido-catalogo.repository.js';
+import { PedidoVentaRepository } from '../repositories/pedido-venta.repository.js';
+import { CrearPedidoDto } from '../dto/crear-pedido.dto.js';
 
 /**
  * ============================================================================
  * CONTROLADOR DE PEDIDOS (Controller ──► Repository ──► PostgreSQL)
  * ============================================================================
- * Endpoints de consulta de pedidos y actualización de estado.
+ * Endpoints de consulta, creación de pedidos y actualización de estado.
  */
 @Controller(['pedidos', 'pedido'])
 export class PedidoController {
-  constructor(private readonly pedidoRepo: PedidoRepository) {}
+  constructor(
+    private readonly pedidoRepo: PedidoRepository,
+    private readonly ventaRepo: PedidoVentaRepository,
+    private readonly catalogoRepo: PedidoCatalogoRepository,
+  ) {}
+
+  /**
+   * GET /pedido/catalogo
+   * Productos activos con imagen, precio, disponibilidad, atributos y variantes.
+   */
+  @Get('catalogo')
+  async catalogo(@Query('empresa_id') empresaId?: string) {
+    return this.catalogoRepo.productos(empresaId ? parseInt(empresaId, 10) : 1);
+  }
+
+  /**
+   * GET /pedido/categorias
+   * Categorías y subcategorías activas de la empresa.
+   */
+  @Get('categorias')
+  async categorias(@Query('empresa_id') empresaId?: string) {
+    return this.catalogoRepo.categorias(empresaId ? parseInt(empresaId, 10) : 1);
+  }
+
+  /**
+   * POST /pedido
+   * Crea un pedido desde el CRM y reserva su inventario.
+   */
+  @Post()
+  async crear(@Body() dto: CrearPedidoDto, @Query('empresa_id') empresaId?: string) {
+    const idEmpresa = empresaId ? parseInt(empresaId, 10) : 1;
+    const id = await this.ventaRepo.crear(dto, idEmpresa);
+    return this.pedidoRepo.obtenerPorId(id, idEmpresa);
+  }
 
   /**
    * GET /pedidos | GET /pedido

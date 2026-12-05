@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PedidoEstadoModel, PedidoModel } from '../models/pedido.model.js';
+import { liquidarReserva } from './pedido-inventario.helper.js';
 
 /**
  * ============================================================================
@@ -111,6 +112,7 @@ export class PedidoRepository {
         throw new NotFoundException(`Pedido #${id} no encontrado en la empresa ${empresaId}`);
       }
       if (pedido.estado === nuevo) return;
+      await liquidarReserva(em, empresaId, id, pedido.estado, nuevo);
 
       await em.update(PedidoModel, { id, empresaId }, { estado: nuevo });
       await em.insert(PedidoEstadoModel, {

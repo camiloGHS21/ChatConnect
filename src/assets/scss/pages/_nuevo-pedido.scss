@@ -1,0 +1,182 @@
+// Pantalla «Nuevo pedido»: buscador, categorías y productos.
+// Colores y bordes salen de las variables del tema (claro y oscuro).
+.np-recorte { min-width: 0; }
+.np-categorias,
+.np-subcategorias {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 2px 2px 8px;
+}
+
+.np-categorias { margin-bottom: 4px; }
+.np-subcategorias { margin-bottom: 8px; }
+
+// Con espacio suficiente se ven todas las categorías de la empresa sin desplazarse.
+@media (min-width: 768px) {
+  .np-categorias {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+
+  .np-subcategorias { flex-wrap: wrap; }
+}
+
+.np-volver {
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 50px;
+}
+
+// Buscador inteligente (los colores del select los pone el tema de la app)
+.np-buscador {
+  .react-select__control { min-height: 50px; padding-left: 6px; cursor: text; }
+  .react-select__control--is-focused { border-color: var(--bs-primary) !important; }
+  .react-select__value-container { grid-template-columns: minmax(0, 1fr) 0; }
+  .react-select__placeholder { min-width: 0; overflow: hidden; }
+  .react-select__menu { z-index: 20; }
+  .react-select__menu-list { max-height: 420px; }
+  .react-select__option--is-disabled { opacity: 0.55; }
+}
+
+// Categorías
+.np-categoria {
+  display: flex;
+  flex: 1 0 96px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 78px;
+  padding: 11px 10px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover { border-color: var(--bs-primary); transform: translateY(-2px); }
+  &:active { transform: scale(0.97); }
+
+  &[aria-pressed='true'] {
+    border-color: var(--bs-primary);
+    background: var(--bs-primary);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(var(--bs-primary-rgb), 0.28);
+
+    .np-categoria-icono { color: #fff; }
+  }
+}
+
+.np-categoria-icono { color: var(--bs-primary); font-size: 22px; }
+.np-categoria-imagen { width: 26px; height: 26px; border-radius: var(--bs-border-radius-sm); object-fit: cover; }
+.np-categoria-pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; width: 100%; }
+.np-categoria-total { font-size: 11.5px; opacity: 0.65; }
+
+.np-categoria-nombre {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+// Productos en cuadrícula
+.np-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 12px;
+
+  @media (min-width: 576px) {
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  }
+}
+
+.np-tarjeta {
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  animation: np-subir 0.3s ease backwards;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+
+    .np-foto .np-imagen { transform: scale(1.06); }
+  }
+
+  &:active { transform: scale(0.97); }
+  &.activa { border-color: var(--bs-primary); }
+  &.agotada { cursor: default; opacity: 0.65; }
+}
+
+.np-foto {
+  position: relative;
+  height: 130px;
+  margin: 8px 8px 0;
+  overflow: hidden;
+  border-radius: var(--bs-border-radius);
+
+  .np-imagen { width: 100%; height: 100%; font-size: 44px; transition: transform 0.35s ease; }
+}
+
+.np-imagen { display: block; }
+.np-sin-foto { display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+.np-marca {
+  position: absolute;
+
+  &.arriba-izquierda { top: 6px; left: 6px; }
+  &.arriba-derecha { top: 6px; right: 6px; }
+  &.abajo-derecha { right: 6px; bottom: 6px; }
+}
+
+.np-nombre {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.np-sumar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 16px;
+  transition: transform 0.12s ease;
+
+  &:active:not(:disabled) { transform: scale(0.85); }
+}
+
+.np-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 130px;
+  color: var(--bs-secondary-color);
+  text-align: center;
+
+  svg { font-size: 46px; opacity: 0.35; }
+}
+
+.np-esqueleto {
+  height: 215px;
+  background: linear-gradient(100deg, var(--bs-secondary-bg) 30%, var(--bs-border-color) 50%, var(--bs-secondary-bg) 70%);
+  background-size: 300% 100%;
+  animation: np-brillo 1.2s linear infinite;
+}

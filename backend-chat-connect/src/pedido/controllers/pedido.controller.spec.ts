@@ -1,6 +1,8 @@
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { PedidoController } from './pedido.controller.js';
 import type { PedidoRepository } from '../repositories/pedido.repository.js';
+import type { PedidoCatalogoRepository } from '../repositories/pedido-catalogo.repository.js';
+import type { PedidoVentaRepository } from '../repositories/pedido-venta.repository.js';
 
 describe('PedidoController', () => {
   const listar = vi.fn();
@@ -14,11 +16,17 @@ describe('PedidoController', () => {
     actualizarEstado,
   } as unknown as PedidoRepository;
 
+  const productos = vi.fn();
+  const categorias = vi.fn();
+  const crear = vi.fn();
+  const ventaRepo = { crear } as unknown as PedidoVentaRepository;
+  const catalogoRepo = { productos, categorias } as unknown as PedidoCatalogoRepository;
+
   let controller: PedidoController;
 
   beforeEach(() => {
     vi.resetAllMocks();
-    controller = new PedidoController(repo);
+    controller = new PedidoController(repo, ventaRepo, catalogoRepo);
   });
 
   it('listar delega con la empresa por defecto 1 y los filtros de estado y búsqueda', async () => {
@@ -82,5 +90,24 @@ describe('PedidoController', () => {
     await controller.actualizarEstado(10, { estado: 'cancelado' }, '3');
 
     expect(actualizarEstado).toHaveBeenCalledWith(10, 3, 'cancelado', undefined);
+  });
+
+  it('catalogo y categorias delegan con la empresa indicada', async () => {
+    await controller.catalogo('7');
+    await controller.categorias(undefined);
+
+    expect(productos).toHaveBeenCalledWith(7);
+    expect(categorias).toHaveBeenCalledWith(1);
+  });
+
+  it('crear guarda el pedido y devuelve su detalle completo', async () => {
+    crear.mockResolvedValue(31);
+    obtenerPorId.mockResolvedValue({ id: 31 });
+    const dto = { items: [{ producto_id: 1, cantidad: 2 }] };
+
+    await expect(controller.crear(dto, '7')).resolves.toEqual({ id: 31 });
+
+    expect(crear).toHaveBeenCalledWith(dto, 7);
+    expect(obtenerPorId).toHaveBeenCalledWith(31, 7);
   });
 });

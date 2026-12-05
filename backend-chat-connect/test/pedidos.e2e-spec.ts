@@ -3,6 +3,8 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PedidoController } from '../src/pedido/controllers/pedido.controller.js';
 import { PedidoRepository } from '../src/pedido/repositories/pedido.repository.js';
+import { PedidoCatalogoRepository } from '../src/pedido/repositories/pedido-catalogo.repository.js';
+import { PedidoVentaRepository } from '../src/pedido/repositories/pedido-venta.repository.js';
 import { createHttpApp, mockMethods } from './test-utils/http-app.js';
 
 describe.each(['pedidos', 'pedido'])(
@@ -16,6 +18,8 @@ describe.each(['pedidos', 'pedido'])(
       repo = makeRepo();
       app = await createHttpApp(PedidoController, [
         { provide: PedidoRepository, useValue: repo },
+        { provide: PedidoVentaRepository, useValue: mockMethods('crear') },
+        { provide: PedidoCatalogoRepository, useValue: mockMethods('productos', 'categorias') },
       ]);
     });
     afterEach(async () => {
