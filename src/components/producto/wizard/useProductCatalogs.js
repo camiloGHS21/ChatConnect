@@ -4,7 +4,7 @@ import productoService from '@/services/productoService';
 /**
  * Hook para cargar y estructurar los catálogos maestros desde PostgreSQL.
  */
-export const useProductCatalogs = (updateField) => {
+export const useProductCatalogs = (updateField, { esNuevo = true } = {}) => {
   const [catalogs, setCatalogs] = useState({});
   const [loading, setLoading] = useState(true);
   const updateFieldRef = useRef(updateField);
@@ -20,7 +20,7 @@ export const useProductCatalogs = (updateField) => {
       try {
         const [catData, code] = await Promise.all([
           productoService.getCatalogos(),
-          productoService.getSiguienteCodigo(),
+          esNuevo ? productoService.getSiguienteCodigo() : '',
         ]);
         if (!isMounted) return;
 
@@ -50,7 +50,8 @@ export const useProductCatalogs = (updateField) => {
           updateFieldRef.current?.('codigo_interno', code);
         }
 
-        const medida94 = (catData.medidas || []).find(m => String(m.codigo) === '94');
+        // Al editar, el código y la unidad de medida son los del producto cargado.
+        const medida94 = esNuevo && (catData.medidas || []).find(m => String(m.codigo) === '94');
         if (medida94) {
           updateFieldRef.current?.('medida_id', String(medida94.id));
         }
@@ -62,7 +63,7 @@ export const useProductCatalogs = (updateField) => {
     };
     loadData();
     return () => { isMounted = false; };
-  }, []);
+  }, [esNuevo]);
 
   return { catalogs, setCatalogs, loading };
 };

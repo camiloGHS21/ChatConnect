@@ -22,7 +22,7 @@ const CostosCompraInputs = ({
               type="number"
               step="1"
               min="0"
-              placeholder="85000"
+              placeholder="0"
               className="font-monospace fw-semibold text-body-emphasis text-end"
               value={costoBase ?? ''}
               onChange={e => onCostoBaseChange(e.target.value)}

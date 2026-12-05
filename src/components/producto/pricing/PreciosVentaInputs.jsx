@@ -22,7 +22,7 @@ const PreciosVentaInputs = ({
               type="number"
               step="1"
               min="0"
-              placeholder="145000"
+              placeholder="0"
               className="font-monospace fw-semibold text-body-emphasis text-end"
               value={precioBase ?? ''}
               onChange={e => onPrecioBaseChange(e.target.value)}

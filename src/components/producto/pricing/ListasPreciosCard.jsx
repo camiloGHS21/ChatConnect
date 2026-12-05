@@ -16,7 +16,7 @@ const ListasPreciosCard = ({
   formData,
   updateField,
   priceListsCatalog = [],
-  costoBase = 85000,
+  costoBase = 0,
   onOpenCreateList,
   triggerDeleteConfirm,
 }) => {
@@ -25,10 +25,9 @@ const ListasPreciosCard = ({
 
   const [newPriceList, setNewPriceList] = useState({
     lista_precio_id: '',
-    precio_base: 145000,
-    utilidad_porcentaje: 70.59,
-    impuesto_porcentaje: 19,
-    precio_venta: 172550,
+    precio_base: '',
+    utilidad_porcentaje: '',
+    precio_venta: '',
     estado: 'activo'
   });
 
@@ -44,7 +43,7 @@ const ListasPreciosCard = ({
 
   const taxPercent = (formData?.impuestos_venta || [])
     .filter(t => t.tipo_calculo === 'PORCENTAJE')
-    .reduce((acc, t) => acc + (parseFloat(t.porcentaje) || 0), 0) || 19;
+    .reduce((acc, t) => acc + (parseFloat(t.porcentaje) || 0), 0);
 
   const handlePriceBaseChange = (val) => {
     const res = calcPriceListByBase(val, costoBase, taxPercent);

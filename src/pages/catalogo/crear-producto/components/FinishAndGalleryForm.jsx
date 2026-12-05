@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Alert } from 'react-bootstrap';
 import DropzoneGalleryCard from '@/components/producto/gallery/DropzoneGalleryCard';
 import GalleryImagesGrid from '@/components/producto/gallery/GalleryImagesGrid';
-import { optimizeImageForMeta } from '@/utils/imageOptimizer';
+import { prepararImagenProducto } from '@/utils/imageOptimizer';
 
 const FinishAndGalleryForm = ({
   formData,
@@ -9,53 +10,32 @@ const FinishAndGalleryForm = ({
   triggerDeleteConfirm,
 }) => {
   const [isOptimizing, setIsOptimizing] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   const handleFilesFromDropzone = async (acceptedFiles) => {
     if (!acceptedFiles || !acceptedFiles.length) return;
     setIsOptimizing(true);
+    setUploadError('');
     try {
+      const resultados = await Promise.allSettled(acceptedFiles.map(prepararImagenProducto));
       const currentImages = formData.imagenes || [];
-      const optimizedResults = await Promise.all(
-        acceptedFiles.map((f) => optimizeImageForMeta(f, 1000, 450 * 1024))
-      );
-      const newImages = optimizedResults.map((opt, idx) => ({
-        id: Date.now() + idx,
-        url: opt.preview,
-        file: opt.file,
-        nombre: opt.nombre,
-        tamano: opt.tamano,
-        principal: currentImages.length === 0 && idx === 0,
-        orden: currentImages.length + idx + 1,
-      }));
-      updateField('imagenes', [...currentImages, ...newImages]);
-    } catch {
-      // Fallback si ocurre algún error en canvas
-      const currentImages = formData.imagenes || [];
-      const fallback = acceptedFiles.map((file, idx) => ({
-        id: Date.now() + idx,
-        url: file.preview || (file instanceof Blob ? URL.createObjectURL(file) : 'https://iili.io/nYj72us.jpg'),
-        nombre: file.name || `imagen_${Date.now()}.png`,
-        tamano: `${((file.size || 60000) / 1024).toFixed(1)} KB`,
-        principal: currentImages.length === 0 && idx === 0,
-        orden: currentImages.length + idx + 1,
-      }));
-      updateField('imagenes', [...currentImages, ...fallback]);
+      const newImages = resultados
+        .filter((r) => r.status === 'fulfilled')
+        .map((r, idx) => ({
+          ...r.value,
+          id: Date.now() + idx,
+          principal: currentImages.length === 0 && idx === 0,
+          orden: currentImages.length + idx + 1,
+        }));
+      if (newImages.length) updateField('imagenes', [...currentImages, ...newImages]);
+
+      const fallidas = acceptedFiles.filter((_, idx) => resultados[idx].status === 'rejected');
+      if (fallidas.length) {
+        setUploadError(`No se pudo cargar: ${fallidas.map((f) => f.name).join(', ')}. Prueba con una imagen JPG, PNG o WebP.`);
+      }
     } finally {
       setIsOptimizing(false);
     }
-  };
-
-  const handleAddSampleImage = (sample) => {
-    const currentImages = formData.imagenes || [];
-    const newImage = {
-      id: Date.now(),
-      url: sample.url,
-      nombre: sample.name,
-      tamano: '120 KB (1:1 WebP)',
-      principal: currentImages.length === 0,
-      orden: currentImages.length + 1,
-    };
-    updateField('imagenes', [...currentImages, newImage]);
   };
 
   const handleSetPrincipalImage = (id) => {
@@ -95,9 +75,14 @@ const FinishAndGalleryForm = ({
 
       <DropzoneGalleryCard
         onFileUpload={handleFilesFromDropzone}
-        onAddSample={handleAddSampleImage}
         isOptimizing={isOptimizing}
       />
+
+      {uploadError && (
+        <Alert variant="danger" className="py-2 fs-13" dismissible onClose={() => setUploadError('')}>
+          {uploadError}
+        </Alert>
+      )}
 
       <GalleryImagesGrid
         imagenes={formData.imagenes || []}

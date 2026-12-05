@@ -34,7 +34,7 @@ const CreateProductForms = ({ productId }) => {
     }
   };
 
-  const { catalogs, setCatalogs } = useProductCatalogs(updateField);
+  const { catalogs, setCatalogs } = useProductCatalogs(updateField, { esNuevo: !productId });
 
   const {
     isSubmitted,

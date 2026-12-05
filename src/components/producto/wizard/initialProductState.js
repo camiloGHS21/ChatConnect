@@ -1,35 +1,35 @@
 /**
- * Estado inicial con datos demo para agilizar pruebas de creación de producto,
- * manteniendo el código interno limpio para ser asignado por PostgreSQL.
+ * Estado de un producto nuevo: vacío, sin datos de ejemplo. Los únicos valores puestos son los
+ * neutros que el asistente necesita; el código interno lo asigna PostgreSQL.
  */
 export const getInitialProductState = (siguienteCodigo = '') => ({
-  // SECCIÓN 1 — Información general (Código interno dinámico/limpio)
+  // SECCIÓN 1 — Información general
   codigo_interno: siguienteCodigo || '',
-  nombre: 'Taladro Percutor Inalámbrico 20V MAX XR',
-  referencia: 'DW-DCD996B-2026',
-  categoria: 'Herramientas Eléctricas',
-  categoria_id: '1',
-  subcategoria: 'Taladros y Perforación',
-  subcategoria_id: '1',
-  marca: 'DeWalt',
-  marca_id: '1',
-  descripcion_corta: 'Taladro percutor inalámbrico con motor sin escobillas de alta eficiencia.',
-  descripcion_larga: '<h2>Taladro Percutor Inalámbrico 20V MAX XR</h2><p>Diseñado para aplicaciones exigentes de perforación en mampostería, madera y metal. Cuenta con mandril metálico de 1/2 pulgada y luz LED integrada.</p>',
-  ficha_tecnica: 'Voltaje: 20V MAX\nVelocidad sin carga: 0-2000 RPM\nImpactos por minuto: 0-34000 IPM\nMandril: 1/2 pulg metálico\nPeso: 1.6 kg\nGarantía: 3 años',
+  nombre: '',
+  referencia: '',
+  categoria: '',
+  categoria_id: '',
+  subcategoria: '',
+  subcategoria_id: '',
+  marca: '',
+  marca_id: '',
+  descripcion_corta: '',
+  descripcion_larga: '',
+  ficha_tecnica: '',
   estado_producto: 'activo',
   estado_publicacion: 'publicado',
 
   // SECCIÓN 2 — Costos y precios
-  costo_base: 85000,
+  costo_base: 0,
   impuestos_compra: [],
-  costo_impuesto: 85000,
-  precio_base: 145000,
+  costo_impuesto: 0,
+  precio_base: 0,
   impuestos_venta: [],
-  precio_impuesto: 145000,
-  utilidad_valor: 60000,
-  ganancia_final: 60000,
-  utilidad_bruta: 60000,
-  utilidad_porcentaje: 70.59,
+  precio_impuesto: 0,
+  utilidad_valor: 0,
+  ganancia_final: 0,
+  utilidad_bruta: 0,
+  utilidad_porcentaje: 0,
 
   // SECCIÓN 3 — Listas de precios (solo registros reales seleccionados/creados)
   listas_precios: [],
@@ -39,54 +39,38 @@ export const getInitialProductState = (siguienteCodigo = '') => ({
 
   // SECCIÓN 5 — Inventario
   maneja_inventario: true,
-  tipo_inventario_id: '1',
-  medida_id: '1',
-  presentacion: 'Caja individual con maletín y batería',
-  stock_minimo: 5,
-  stock_maximo: 100,
-  existencia_inicial: 10,
+  tipo_inventario_id: '',
+  medida_id: '',
+  presentacion: '',
+  stock_minimo: 0,
+  stock_maximo: 0,
+  existencia_inicial: 0,
 
   // SECCIÓN 6 — Referencias y códigos
-  referencias: [
-    { id: 1, referencia: 'DW-DCD996B-2026', descripcion: 'Código de fábrica internacional', estado: 'activo' },
-    { id: 2, referencia: 'CAT-IND-01', descripcion: 'Catálogo industrial', estado: 'activo' }
-  ],
-  codigos_barras: [
-    { id: 1, codigo_barras: '7701234567890', tipo: 'EAN-13 Comercial', descripcion: 'Código del embalaje exterior', principal: true, estado: 'activo' }
-  ],
-  proveedores: [
-    { id: 1, proveedor_id: '1', nombre_proveedor: 'Distribuidora Ferretera del Valle S.A.S.', referencia_proveedor: 'PROV-DW-554', precio_proveedor: 85000, principal: true }
-  ],
+  referencias: [],
+  codigos_barras: [],
+  proveedores: [],
 
   // SECCIÓN 7 & 8 — Atributos y Variantes
-  atributos_asignados: [
-    { id_atributo: 1, nombre: 'Color', codigo: 'COLOR', obligatorio: false, orden: 1, componentes_seleccionados: [1, 2] },
-    { id_atributo: 2, nombre: 'Voltaje', codigo: 'VOLTAJE', obligatorio: false, orden: 2, componentes_seleccionados: [4, 5] }
-  ],
-  variantes: [
-    { id: 1, sku: 'VAR-AMA-20V', combinacion: 'Color: Amarillo DeWalt | Voltaje: 20V MAX', codigo_barras: '7709990001', referencia: 'VAR-AMA-20V', precio: 172550, stock: 25, estado: 'activo' },
-    { id: 2, sku: 'VAR-NEG-20V', combinacion: 'Color: Negro | Voltaje: 20V MAX', codigo_barras: '7709990002', referencia: 'VAR-NEG-20V', precio: 172550, stock: 30, estado: 'activo' }
-  ],
+  atributos_asignados: [],
+  variantes: [],
 
   // Metadatos para la IA y buscadores (producto_seo_ia)
-  titulo_seo: 'Taladro Percutor Inalámbrico 20V MAX XR DeWalt | Tienda Oficial',
-  slug: '/productos/taladro-percutor-inalambrico-20v-max-xr',
-  descripcion_seo: 'Compra el Taladro Percutor Inalámbrico 20V MAX XR DeWalt con motor sin escobillas. Envíos a todo el país y garantía oficial.',
-  palabras_clave: 'taladro, percutor, dewalt, herramientas electricas, taladro inalambrico',
-  etiquetas: ['Herramientas', 'DeWalt', 'Inalámbrico', 'Profesional'],
-  sinonimos: 'taladro percutor, taladro de impacto, perforador inalambrico',
-  texto_busqueda: 'Taladro Percutor Inalambrico 20V MAX XR DeWalt motor sin escobillas perforacion',
-  caracteristicas: '• Motor sin escobillas de alta eficiencia\n• Mandril metálico de 1/2 pulgada\n• 3 modos de velocidad y luz LED integrada',
-  usos: 'Perforación en mampostería, concreto, madera y metal para uso profesional e industrial.',
-  publico_objetivo: 'Contratistas, instaladores, carpinteros y profesionales de la construcción.',
+  titulo_seo: '',
+  slug: '',
+  descripcion_seo: '',
+  palabras_clave: '',
+  etiquetas: [],
+  sinonimos: '',
+  texto_busqueda: '',
+  caracteristicas: '',
+  usos: '',
+  publico_objetivo: '',
   indexable: true,
-  contenido_ia: 'Recomienda este taladro cuando los clientes busquen herramientas de alta potencia para trabajo pesado.',
+  contenido_ia: '',
 
   // Imágenes (producto_imagen)
-  imagenes: [
-    { id: 1, url: 'https://iili.io/nYj72us.jpg', nombre: 'taladro_dewalt_amarillo_20v.jpg', principal: true, orden: 1, tamano: '417 KB' },
-    { id: 2, url: 'https://iili.io/nYj7fn4.jpg', nombre: 'taladro_percutor_negro_20v.jpg', principal: false, orden: 2, tamano: '345 KB' }
-  ]
+  imagenes: [],
 });
 
 export default getInitialProductState;

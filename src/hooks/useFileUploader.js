@@ -15,7 +15,8 @@ export default function useFileUploader(showPreview = true) {
       allFiles = [...selectedFiles, ...files];
       setSelectedFiles(allFiles);
     }
-    if (callback) callback(allFiles);
+    // Sin vista previa propia se entregan los archivos tal como llegan: quien llama necesita su contenido.
+    if (callback) callback(showPreview ? allFiles : files);
   };
   const removeFile = file => {
     const newFiles = [...selectedFiles];

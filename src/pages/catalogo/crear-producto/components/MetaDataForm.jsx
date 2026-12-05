@@ -4,6 +4,7 @@ import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import SeoInputsCard from '@/components/producto/metadata/SeoInputsCard';
 import SeoTargetAiCard from '@/components/producto/metadata/SeoTargetAiCard';
 import ProductSummaryCard from '@/components/producto/metadata/ProductSummaryCard';
+import { generarMetadatos } from '@/components/producto/metadata/generarMetadatos';
 
 /**
  * Paso 5: Optimización SEO y Metadatos para Inteligencia Artificial.
@@ -21,32 +22,10 @@ const MetaDataForm = ({
   const handleGenerateWithAI = () => {
     setIsGeneratingAI(true);
     setTimeout(() => {
-      const prodName = formData?.nombre || 'Producto';
-      const cleanSlug = prodName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-      const newTitle = `${prodName} | Tienda Oficial`;
-      const newSlug = `/productos/${cleanSlug}`;
-      const newDesc = `Compra ${prodName} con amortiguación de alta calidad. Envíos a todo el país y pago contraentrega.`;
-      const newKeywords = `${prodName.toLowerCase()}, correr, calzado deportivo, zapatillas nike, tenis deportivos`;
-      const newSynonyms = 'tenis deportivos, zapatillas para correr, calzado para correr';
-
-      updateField('titulo_seo', newTitle);
-      updateField('slug', newSlug);
-      updateField('descripcion_seo', newDesc);
-      updateField('palabras_clave', newKeywords);
-      updateField('sinonimos', newSynonyms);
-
-      if (setValue) {
-        setValue('titulo_seo', newTitle);
-        setValue('slug', newSlug);
-        setValue('descripcion_seo', newDesc);
-        setValue('palabras_clave', newKeywords);
-        setValue('sinonimos', newSynonyms);
-      }
-
-      const merged = Array.from(new Set([...(formData?.etiquetas || []), 'Correr', 'Hombre', 'Nueva Colección', 'Tendencia']));
-      updateField('etiquetas', merged);
-      if (setValue) setValue('etiquetas', merged);
-
+      Object.entries(generarMetadatos(formData, catalogs) || {}).forEach(([campo, valor]) => {
+        updateField(campo, valor);
+        setValue?.(campo, valor);
+      });
       setIsGeneratingAI(false);
     }, 500);
   };
@@ -64,7 +43,7 @@ const MetaDataForm = ({
           variant="primary"
           size="sm"
           onClick={handleGenerateWithAI}
-          disabled={isGeneratingAI}
+          disabled={isGeneratingAI || !formData?.nombre?.trim()}
           className="d-flex align-items-center shadow-sm"
         >
           {isGeneratingAI ? (

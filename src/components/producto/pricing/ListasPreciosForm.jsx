@@ -83,7 +83,7 @@ const ListasPreciosForm = ({
               type="number"
               min="0"
               step="any"
-              placeholder="145000"
+              placeholder="0"
               value={newPriceList.precio_base ?? ''}
               onChange={e => onPriceBaseChange(e.target.value)}
               style={{ borderRadius: '6px' }}
@@ -98,7 +98,7 @@ const ListasPreciosForm = ({
             <Form.Control
               type="number"
               step="any"
-              placeholder="70.59"
+              placeholder="0"
               value={newPriceList.utilidad_porcentaje ?? ''}
               onChange={e => onUtilidadChange(e.target.value)}
               style={{ borderRadius: '6px' }}
@@ -114,7 +114,7 @@ const ListasPreciosForm = ({
               type="number"
               min="0"
               step="any"
-              placeholder="172550"
+              placeholder="0"
               value={newPriceList.precio_venta ?? ''}
               onChange={e => onPrecioVentaChange(e.target.value)}
               style={{ borderRadius: '6px' }}
