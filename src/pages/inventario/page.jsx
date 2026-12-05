@@ -251,6 +251,7 @@ const InventarioPage = () => {
                           <td>
                             <div className="fw-semibold text-dark">{prod.nombre}</div>
                             <span className="badge bg-light text-muted font-monospace">{prod.sku}</span>
+                            {prod.variantes?.length > 0 && <span className="text-muted fs-11 ms-2">Stock por variante</span>}
                           </td>
                           <td className="text-muted fs-12">{prod.categoria}</td>
                           <td className="fw-bold text-dark">{prod.existencia} uds</td>

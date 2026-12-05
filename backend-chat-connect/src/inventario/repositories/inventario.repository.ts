@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
+import { SIN_VARIANTE, SQL_STOCK_POR_VARIANTE, mapearStockPorVariante } from './inventario-variantes.helper.js';
 
 @Injectable()
 export class InventarioRepository {
@@ -27,6 +28,7 @@ export class InventarioRepository {
         p.precio_base::numeric AS precio,
         p.costo_base::numeric AS costo,
         img.url AS imagen_url,
+        (${SQL_STOCK_POR_VARIANTE}) AS variantes,
         COALESCE(inv.updated_at, p.updated_at) AS updated_at
       FROM public.producto p
       LEFT JOIN public.categoria c ON c.id_categoria = p.categoria_id
@@ -85,6 +87,7 @@ export class InventarioRepository {
       precio: Number(r.precio || 0),
       costo: Number(r.costo || 0),
       imagen_url: r.imagen_url || null,
+      variantes: mapearStockPorVariante(r.variantes),
       updated_at: r.updated_at,
     }));
   }
@@ -137,10 +140,14 @@ export class InventarioRepository {
    * Ajusta la existencia física de un producto de forma atómica (RNF-04): una sola transacción que
    * bloquea las filas de inventario del producto (SELECT ... FOR UPDATE) para que un ajuste no se
    * cruce con una reserva simultánea, y que no deja la existencia por debajo de lo ya reservado.
+   * Si el producto lleva inventario por variante, exige `varianteId` y no toca las demás.
    */
-  async ajustarStock(productoId: number, nuevaExistencia: number, empresaId = 1) {
+  async ajustarStock(productoId: number, nuevaExistencia: number, empresaId = 1, varianteId?: number) {
     if (!Number.isInteger(nuevaExistencia) || nuevaExistencia < 0) {
       throw new BadRequestException('La existencia física debe ser un entero mayor o igual a cero.');
+    }
+    if (varianteId !== undefined && (!Number.isInteger(varianteId) || varianteId < 0)) {
+      throw new BadRequestException('La variante indicada no es válida.');
     }
 
     const producto = await this.dataSource.transaction(async (manager) => {
@@ -152,13 +159,14 @@ export class InventarioRepository {
         throw new NotFoundException(`El producto con ID ${productoId} no existe.`);
       }
 
-      const filas = await manager.query(
-        `SELECT id_inventario, existencia, reservado FROM public.inventario
+      const todas = await manager.query(
+        `SELECT id_inventario, producto_variante_id, existencia, reservado FROM public.inventario
           WHERE empresa_id = $1 AND producto_id = $2
           ORDER BY id_inventario ASC
           FOR UPDATE;`,
         [empresaId, productoId],
       );
+      const filas = await this.filasDelAjuste(manager, todas, prod[0].nombre, productoId, varianteId);
 
       const reservado = filas.reduce((suma: number, f: any) => suma + Number(f.reservado || 0), 0);
       if (nuevaExistencia < reservado) {
@@ -167,13 +175,18 @@ export class InventarioRepository {
         );
       }
 
-      if (filas.length === 0) {
+      if (filas.length === 0 && varianteId) {
+        await manager.query(
+          `INSERT INTO public.inventario (empresa_id, producto_id, producto_variante_id, existencia, reservado, updated_at) VALUES ($1, $2, $3, $4, 0, now());`,
+          [empresaId, productoId, varianteId, nuevaExistencia],
+        );
+      } else if (filas.length === 0) {
         await manager.query(
           `INSERT INTO public.inventario (empresa_id, producto_id, existencia, reservado, updated_at) VALUES ($1, $2, $3, 0, now());`,
           [empresaId, productoId, nuevaExistencia],
         );
       } else {
-        // Toda la existencia y lo reservado quedan en la primera fila, así reservado <= existencia siempre se cumple.
+        // Dentro del alcance ajustado, existencia y reservas quedan en la primera fila: reservado <= existencia siempre se cumple.
         await manager.query(
           `UPDATE public.inventario SET existencia = $1, reservado = $2, updated_at = now() WHERE id_inventario = $3;`,
           [nuevaExistencia, reservado, filas[0].id_inventario],
@@ -194,5 +207,37 @@ export class InventarioRepository {
       producto_id: productoId,
       existencia: nuevaExistencia,
     };
+  }
+
+  /** Filas que toca un ajuste: todas si el stock es común; solo las de la variante si se lleva por variante. */
+  private async filasDelAjuste(
+    manager: EntityManager,
+    filas: any[],
+    nombre: string,
+    productoId: number,
+    varianteId?: number,
+  ) {
+    if (!filas.some((f) => f.producto_variante_id)) {
+      if (varianteId) {
+        throw new BadRequestException(`"${nombre}" no lleva inventario por variante: ajusta la existencia total.`);
+      }
+      return filas;
+    }
+    if (varianteId === undefined) {
+      throw new BadRequestException(`"${nombre}" lleva el inventario por variante: elige cuál ajustar.`);
+    }
+    const propias = filas.filter((f) => Number(f.producto_variante_id ?? SIN_VARIANTE) === varianteId);
+    if (propias.length) return propias;
+
+    const existe = varianteId
+      ? await manager.query(
+          `SELECT 1 FROM public.producto_variante WHERE id_producto_variante = $1 AND producto_id = $2;`,
+          [varianteId, productoId],
+        )
+      : [];
+    if (!existe.length) {
+      throw new BadRequestException(`Esa variante no pertenece a "${nombre}".`);
+    }
+    return propias;
   }
 }

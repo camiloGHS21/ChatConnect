@@ -73,6 +73,7 @@ describe('Inventario HTTP — request conversion, pipes and error serialization'
         31,
         Number(existencia),
         8,
+        undefined,
       );
     },
   );
@@ -112,9 +113,21 @@ describe('Inventario HTTP — request conversion, pipes and error serialization'
         31,
         converted,
         1,
+        undefined,
       );
     },
   );
+
+  it('forwards the chosen variant as a number', async () => {
+    repo.ajustarStock.mockResolvedValue({ producto_id: 31 });
+    const response = await app.inject({
+      method: 'POST',
+      url: '/inventario/31/ajuste?empresa_id=8',
+      payload: { existencia: 6, variante_id: '12' },
+    });
+    expect(response.statusCode).toBe(201);
+    expect(repo.ajustarStock).toHaveBeenCalledExactlyOnceWith(31, 6, 8, 12);
+  });
 
   it('preserves a repository not-found error', async () => {
     repo.ajustarStock.mockRejectedValue(

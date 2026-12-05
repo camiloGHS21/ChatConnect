@@ -8,10 +8,12 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
   const [motivo, setMotivo] = useState('Ajuste manual de conteo físico');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [varianteId, setVarianteId] = useState('');
 
   useEffect(() => {
     if (producto && show) {
-      setNuevaExistencia(String(producto.existencia ?? 0));
+      setVarianteId('');
+      setNuevaExistencia(producto.variantes?.length ? '' : String(producto.existencia ?? 0));
       setMotivo('Ajuste manual de conteo físico');
       setError('');
     }
@@ -19,8 +21,26 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
 
   if (!producto) return null;
 
+  const variantes = producto.variantes || [];
+  const porVariante = variantes.length > 0;
+  const variante = variantes.find((v) => String(v.id) === varianteId);
+  const faltaVariante = porVariante && !variante;
+  // Lo que se está ajustando: la variante elegida o, si el stock es común, el producto completo.
+  const actual = variante || producto;
+
+  const elegirVariante = (id) => {
+    setError('');
+    setVarianteId(id);
+    const elegida = variantes.find((v) => String(v.id) === id);
+    setNuevaExistencia(elegida ? String(elegida.existencia) : '');
+  };
+
   const handleSave = async () => {
     setError('');
+    if (faltaVariante) {
+      setError('Elige la variante que vas a ajustar.');
+      return;
+    }
     const cant = parseInt(nuevaExistencia, 10);
     if (isNaN(cant) || cant < 0) {
       setError('Por favor ingresa un número entero mayor o igual a 0.');
@@ -29,7 +49,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
 
     try {
       setLoading(true);
-      const updated = await inventarioService.ajustarStock(producto.id || producto.producto_id, cant, motivo);
+      const updated = await inventarioService.ajustarStock(producto.id || producto.producto_id, cant, motivo, undefined, variante?.id);
       if (onStockUpdated) onStockUpdated(updated);
       onHide();
     } catch (err) {
@@ -41,7 +61,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
     }
   };
 
-  const diferencia = (parseInt(nuevaExistencia, 10) || 0) - (producto.existencia || 0);
+  const diferencia = nuevaExistencia === '' && porVariante ? 0 : (parseInt(nuevaExistencia, 10) || 0) - (actual.existencia || 0);
 
   return (
     <Modal show={show} onHide={onHide} centered backdrop="static">
@@ -66,10 +86,25 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
             <span className="text-muted fs-12">{producto.categoria}</span>
           </div>
           <div className="d-flex justify-content-between mt-2 pt-2 border-top fs-12">
-            <span>Existencia actual: <strong>{producto.existencia} uds</strong></span>
-            <span>Reservado WhatsApp: <strong className="text-warning">{producto.reservado} uds</strong></span>
+            <span>{porVariante && !variante ? 'Existencia total' : 'Existencia actual'}: <strong>{actual.existencia} uds</strong></span>
+            <span>Reservado WhatsApp: <strong className="text-warning">{actual.reservado} uds</strong></span>
           </div>
         </div>
+
+        {porVariante && (
+          <Form.Group className="mb-3" controlId="ajuste-variante">
+            <Form.Label className="fs-12 fw-medium mb-1">Variante a ajustar *</Form.Label>
+            <Form.Select value={varianteId} onChange={(e) => elegirVariante(e.target.value)}>
+              <option value="">Elige una variante…</option>
+              {variantes.map((v) => (
+                <option key={v.id} value={String(v.id)}>
+                  {[v.nombre, v.sku !== v.nombre ? v.sku : ''].filter(Boolean).join(' · ')} — {v.existencia} uds
+                </option>
+              ))}
+            </Form.Select>
+            <Form.Text className="text-muted">Las demás variantes no cambian.</Form.Text>
+          </Form.Group>
+        )}
 
         <Form.Group className="mb-3">
           <Form.Label className="fs-12 fw-medium mb-1">
@@ -79,6 +114,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
             type="number"
             min="0"
             step="1"
+            disabled={faltaVariante}
             value={nuevaExistencia}
             onChange={(e) => setNuevaExistencia(e.target.value)}
             className="fw-bold fs-16"
@@ -94,6 +130,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
           <Form.Label className="fs-12 fw-medium mb-1">Motivo / Observación del Ajuste</Form.Label>
           <Form.Select
             size="sm"
+            id="ajuste-motivo"
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
           >
@@ -113,7 +150,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
           variant="primary"
           size="sm"
           onClick={handleSave}
-          disabled={loading}
+          disabled={loading || faltaVariante}
           className="d-flex align-items-center gap-1"
         >
           {loading && <Spinner size="sm" animation="border" />}

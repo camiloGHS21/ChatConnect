@@ -31,12 +31,14 @@ export const inventarioService = {
   },
 
   /**
-   * Ajusta la existencia física de un producto en la base de datos.
+   * Ajusta la existencia física de un producto. `varianteId` es obligatorio si lleva inventario
+   * por variante (0 = unidades sin variante asignada).
    */
-  async ajustarStock(productoId, nuevaExistencia, motivo = '', empresaId = getEmpresaIdSesion()) {
+  async ajustarStock(productoId, nuevaExistencia, motivo = '', empresaId = getEmpresaIdSesion(), varianteId) {
     const res = await HttpClient.post(`/inventario/${productoId}/ajuste?empresa_id=${empresaId}`, {
       existencia: Number(nuevaExistencia),
       motivo,
+      ...(varianteId === undefined ? {} : { variante_id: varianteId }),
     });
     return res.data;
   },

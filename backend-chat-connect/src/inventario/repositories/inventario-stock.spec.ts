@@ -76,6 +76,82 @@ describe('InventarioRepository — uncovered stock writes and filters (mocked SQ
     expect(query).toHaveBeenNthCalledWith(3, expect.any(String), [4, 4, 101]);
   });
 
+  const porVariante = [
+    { id_inventario: 201, producto_variante_id: '11', existencia: 4, reservado: 1 },
+    { id_inventario: 202, producto_variante_id: '12', existencia: 3, reservado: 0 },
+    { id_inventario: 203, producto_variante_id: '11', existencia: 2, reservado: 1 },
+  ];
+
+  it('con inventario por variante cambia solo las filas de la variante elegida', async () => {
+    query
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Taladro' }])
+      .mockResolvedValueOnce(porVariante)
+      .mockResolvedValue([]);
+    vi.spyOn(repository, 'listar').mockResolvedValue([]);
+    await repository.ajustarStock(31, 9, 8, 11);
+    expect(query).toHaveBeenNthCalledWith(3, expect.stringContaining('SET existencia = $1, reservado = $2'), [9, 2, 201]);
+    expect(query).toHaveBeenNthCalledWith(4, expect.stringContaining('SET existencia = 0, reservado = 0'), [203]);
+    expect(query).toHaveBeenCalledTimes(4);
+  });
+
+  it('la reserva que limita el ajuste es la de esa variante, no la del producto', async () => {
+    query
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Taladro' }])
+      .mockResolvedValueOnce(porVariante)
+      .mockResolvedValue([]);
+    vi.spyOn(repository, 'listar').mockResolvedValue([]);
+    await expect(repository.ajustarStock(31, 0, 8, 12)).resolves.toBeDefined();
+    expect(query).toHaveBeenNthCalledWith(3, expect.any(String), [0, 0, 202]);
+  });
+
+  it('crea la fila de una variante del producto que aún no tenía inventario', async () => {
+    query
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Taladro' }])
+      .mockResolvedValueOnce(porVariante)
+      .mockResolvedValueOnce([{ '?column?': 1 }])
+      .mockResolvedValue([]);
+    vi.spyOn(repository, 'listar').mockResolvedValue([]);
+    await repository.ajustarStock(31, 5, 8, 13);
+    expect(query).toHaveBeenNthCalledWith(3, expect.stringContaining('FROM public.producto_variante'), [13, 31]);
+    expect(query).toHaveBeenNthCalledWith(4, expect.stringContaining('producto_variante_id, existencia'), [8, 31, 13, 5]);
+  });
+
+  it.each([
+    ['sin indicar variante', porVariante, undefined, /elige cuál ajustar/],
+    ['con una variante ajena', porVariante, 99, /no pertenece/],
+    ['sin unidades sueltas que ajustar', porVariante, 0, /no pertenece/],
+    ['indicando variante en un producto de stock común', [{ id_inventario: 1, reservado: 0 }], 11, /no lleva inventario por variante/],
+  ])('rechaza el ajuste %s y no escribe nada', async (_caso, filas, variante, mensaje) => {
+    query
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Taladro' }])
+      .mockResolvedValueOnce(filas)
+      .mockResolvedValue([]);
+    const error = await repository.ajustarStock(31, 5, 8, variante as number | undefined).catch((e) => e);
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect(error.message).toMatch(mensaje as RegExp);
+    expect(query.mock.calls.some(([sql]) => /^(UPDATE|INSERT)/.test(sql.trim()))).toBe(false);
+  });
+
+  it.each([[-1], [1.5], [Number.NaN]])('rechaza la variante inválida %s sin abrir transacción', async (variante) => {
+    await expect(repository.ajustarStock(31, 5, 8, variante as number)).rejects.toThrow(BadRequestException);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('listar devuelve las existencias por variante con nombre y disponible', async () => {
+    query.mockResolvedValue([{
+      id: '31', id_producto: '31', nombre: 'Taladro', existencia: 9, reservado: 1,
+      variantes: [
+        { id: 0, sku: null, nombre: null, existencia: 2, reservado: 0 },
+        { id: 11, sku: 'TAL-110', nombre: '110V · Kit', existencia: 4, reservado: 1 },
+        { id: 12, sku: 'TAL-220', nombre: null, existencia: 3, reservado: 0 },
+      ],
+    }]);
+    const [item] = await repository.listar(8);
+    expect(item.variantes.map((v) => [v.id, v.nombre, v.disponible])).toEqual([
+      [0, 'Sin variante asignada', 2], [11, '110V · Kit', 3], [12, 'TAL-220', 3],
+    ]);
+  });
+
   it.each([[1.5], [Number.NaN], [-1]])('rechaza una existencia inválida (%s) sin abrir transacción', async (valor) => {
     await expect(repository.ajustarStock(31, valor as number, 8)).rejects.toThrow(BadRequestException);
     expect(query).not.toHaveBeenCalled();
