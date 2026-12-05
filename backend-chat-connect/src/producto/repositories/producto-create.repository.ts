@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { CreateProductoDto } from '../dto/create-producto.dto.js';
-import { resolverUrlPublicaImagen } from './image-upload.helper.js';
+import { resolverUrlImagenGuardada } from './image-upload.helper.js';
 import { resolverRetencionProducto } from './producto-retencion.helper.js';
 import { MetaCatalogRepository } from './meta-catalog.repository.js';
 
@@ -260,13 +260,13 @@ export class ProductoCreateRepository {
         for (let i = 0; i < dto.imagenes.length; i++) {
           const img = dto.imagenes[i];
           if (img.url) {
-            const publicUrl = await resolverUrlPublicaImagen(img.url);
+            const url = await resolverUrlImagenGuardada(img.url);
             await queryRunner.query(
               `INSERT INTO public.producto_imagen (producto_id, url, nombre, orden, principal, estado)
                VALUES ($1, $2, $3, $4, $5, 'activo');`,
               [
                 productoId,
-                publicUrl || img.url,
+                url,
                 img.nombre || `Imagen ${i + 1}`,
                 Number(img.orden) || i + 1,
                 Boolean(img.principal !== undefined ? img.principal : i === 0),

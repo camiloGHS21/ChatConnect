@@ -14,7 +14,6 @@ import { MetaCatalogRepository } from './meta-catalog.repository.js';
 import { MetaColeccionRepository } from './meta-coleccion.repository.js';
 import { ChatWhatsappRepository } from './chat-whatsapp.repository.js';
 import { ChatCatalogoRepository } from './chat-catalogo.repository.js';
-import { resolverUrlPublicaImagen } from './image-upload.helper.js';
 
 /**
  * ============================================================================
@@ -132,10 +131,6 @@ export class ProductoRepository {
 
   async crearComponente(dto: { atributo_id: number; nombre: string; codigo?: string; valor?: string; descripcion?: string; orden?: number }, empresaId = 1) {
     return this.geografiaProveedorRepo.crearComponente(dto, empresaId);
-  }
-
-  async resolverUrlPublicaImagen(urlOPath?: string | null): Promise<string> {
-    return resolverUrlPublicaImagen(urlOPath);
   }
 
   // --- CRUD de Productos ---

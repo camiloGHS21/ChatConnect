@@ -7,6 +7,17 @@ import {
   extractVariantComponents,
   matchVariantImage,
 } from './meta-catalog.helper.js';
+import {
+  consultarVariantes,
+  disponibilidadMeta,
+  nombreDeVariante,
+  precioDeVenta,
+  refPrincipalDe,
+  retailerIdDeVariante,
+} from './meta-articulo.helper.js';
+import { ORIGEN_META, RechazoDeMeta, cargarIndiceCatalogo, publicarEnMeta } from './meta-graph.helper.js';
+import { actualizarArticulosEnMeta, type PublicadoAntes } from './meta-diferencial.helper.js';
+import { imagenesPublicasDeProducto } from './imagen-meta.helper.js';
 
 @Injectable()
 export class MetaSyncRepository {
@@ -118,8 +129,6 @@ export class MetaSyncRepository {
            COALESCE(m.nombre, '') AS marca_nombre,
            COALESCE(c.nombre, '') AS categoria_nombre,
            COALESCE(sc.nombre, '') AS subcategoria_nombre,
-           img.url AS imagen_url,
-           img.nombre AS imagen_nombre,
            GREATEST(0, COALESCE(inv.existencia, 0) - COALESCE(inv.reservado, 0)) AS disponible,
            COALESCE(
              (SELECT pr.referencia FROM public.producto_referencia pr WHERE pr.producto_id = p.id_producto AND pr.estado = 'activo' ORDER BY pr.id_producto_referencia ASC LIMIT 1),
@@ -129,12 +138,6 @@ export class MetaSyncRepository {
          LEFT JOIN public.marca m ON m.id_marca = p.marca_id
          LEFT JOIN public.categoria c ON c.id_categoria = p.categoria_id
          LEFT JOIN public.subcategoria sc ON sc.id_subcategoria = p.subcategoria_id
-         LEFT JOIN LATERAL (
-           SELECT url, nombre FROM public.producto_imagen
-           WHERE producto_id = p.id_producto AND estado = 'activo'
-           ORDER BY principal DESC, orden ASC, id_producto_imagen ASC
-           LIMIT 1
-         ) img ON true
          LEFT JOIN (
            SELECT producto_id, SUM(existencia) AS existencia, SUM(reservado) AS reservado
            FROM public.inventario WHERE empresa_id = $1 GROUP BY producto_id
@@ -146,6 +149,8 @@ export class MetaSyncRepository {
 
       const prod = prodRows[0];
       if (!prod) return { success: false, reason: 'not_found' };
+
+      const prodImages = await imagenesPublicasDeProducto(this.dataSource, productoId);
 
       // Consultar atributos
       const attrRows = await this.dataSource.query(
@@ -174,86 +179,48 @@ export class MetaSyncRepository {
       }
 
       // Variantes
-      const varRows = await this.dataSource.query(
-        `SELECT
-           v.id_producto_variante, v.sku, v.codigo_barras, v.referencia, v.precio, v.estado,
-           COALESCE(
-             JSON_AGG(
-               JSON_BUILD_OBJECT('attr_nombre', a.nombre, 'attr_codigo', a.codigo, 'comp_nombre', ac.nombre)
-             ) FILTER (WHERE ac.id_atributo_componente IS NOT NULL),
-             '[]'::json
-           ) AS componentes
-         FROM public.producto_variante v
-         LEFT JOIN public.variante_componente vc ON vc.producto_variante_id = v.id_producto_variante
-         LEFT JOIN public.atributo_componente ac ON ac.id_atributo_componente = vc.atributo_componente_id
-         LEFT JOIN public.atributo a ON a.id_atributo = ac.atributo_id
-         WHERE v.producto_id = $1 AND v.estado = 'activo'
-         GROUP BY v.id_producto_variante, v.sku, v.codigo_barras, v.referencia, v.precio, v.estado
-         ORDER BY v.id_producto_variante ASC;`,
-        [productoId],
-      );
+      const varRows = (await consultarVariantes(this.dataSource, productoId, empresaId)).filter((v) => v.estado === 'activo');
 
-      const precioFinalDeVenta = Number(prod.precio_impuesto || prod.precio_base) || 0;
+      const precioFinalDeVenta = precioDeVenta(prod);
       const priceInCents = Math.round(precioFinalDeVenta * 100);
       const catNombre = sanitizeMetaText(prod.categoria_nombre);
       const subcatNombre = sanitizeMetaText(prod.subcategoria_nombre);
-      const refPrincipal = (prod.referencia_principal || prod.codigo_interno || `PROD-${prod.id_producto}`).trim();
+      const refPrincipal = refPrincipalDe(prod);
       const itemGroupId = prod.codigo_interno || `PROD-${prod.id_producto}`;
-      const imageUrl = prod.imagen_url || 'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=800&auto=format&fit=crop&q=80';
+      const imageUrl = prodImages[0]?.url || 'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=800&auto=format&fit=crop&q=80';
 
       let existingByRetailer = cachedContext?.existingByRetailer;
       let existingGroupByRetailer = cachedContext?.existingGroupByRetailer;
 
       if (!existingByRetailer || !existingGroupByRetailer) {
-        const [metaProdsRes, metaGroupsRes] = await Promise.all([
-          fetch(`https://graph.facebook.com/${apiVersion}/${catalogId}/products?limit=1000&fields=id,retailer_id`, {
-            headers: { Authorization: `Bearer ${metaToken}` },
-          }),
-          fetch(`https://graph.facebook.com/${apiVersion}/${catalogId}/product_groups?limit=1000&fields=id,retailer_id`, {
-            headers: { Authorization: `Bearer ${metaToken}` },
-          }),
-        ]);
-        const pData: any = await metaProdsRes.json();
-        const gData: any = await metaGroupsRes.json();
-        existingByRetailer = new Map();
-        for (const it of (pData?.data || [])) {
-          if (it.retailer_id) existingByRetailer.set(it.retailer_id, it.id);
-        }
-        existingGroupByRetailer = new Map();
-        for (const g of (gData?.data || [])) {
-          if (g.retailer_id) existingGroupByRetailer.set(g.retailer_id, g.id);
-        }
+        ({ existingByRetailer, existingGroupByRetailer } = await cargarIndiceCatalogo(catalogId!, apiVersion, metaToken, this.logger));
       }
 
       let fbProductId: string | null = null;
+      const rechazos: string[] = [];
+      /** Publica sin cortar: un rechazo no impide intentar con los demás artículos. */
+      const publicar = async (etiqueta: string, destino: string, cuerpo: unknown) => {
+        try {
+          return await publicarEnMeta(`${ORIGEN_META}/${apiVersion}/${destino}`, metaToken, cuerpo);
+        } catch (err: any) {
+          // Sin comunicación con Meta no tiene sentido seguir: lo atiende el `catch` general.
+          if (!(err instanceof RechazoDeMeta)) throw err;
+          rechazos.push(`${etiqueta}: ${err.message}`);
+          return null;
+        }
+      };
 
       // A. Producto con Variantes
       if (varRows && varRows.length > 0) {
-        let productGroupId = existingGroupByRetailer.get(itemGroupId) || null;
-        if (!productGroupId) {
-          const variantDimensions = buildVariantDimensions(attrsMap, varRows);
-          try {
-            const createGroupRes = await fetch(`https://graph.facebook.com/${apiVersion}/${catalogId}/product_groups`, {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${metaToken}`, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ retailer_id: itemGroupId, variants: variantDimensions }),
-            });
-            const gRes: any = await createGroupRes.json();
-            if (gRes?.id) productGroupId = gRes.id;
-          } catch (gErr: any) {
-            this.logger.warn(`[MetaCatalog] Error creando ProductGroup: ${gErr.message}`);
-          }
+        if (!existingGroupByRetailer.get(itemGroupId)) {
+          await publicar(`Grupo ${itemGroupId}`, `${catalogId}/product_groups`, {
+            retailer_id: itemGroupId,
+            variants: buildVariantDimensions(attrsMap, varRows),
+          });
         }
 
-        const prodImages = await this.dataSource.query(
-          `SELECT id_producto_imagen AS id, url, nombre, principal, orden
-           FROM public.producto_imagen WHERE producto_id = $1 AND estado = 'activo'
-           ORDER BY principal DESC, orden ASC;`,
-          [productoId],
-        );
-
         for (const v of varRows) {
-          const vRetailerId = (v.sku || v.referencia || `${refPrincipal}-VAR-${v.id_producto_variante}`).trim();
+          const vRetailerId = retailerIdDeVariante(v, refPrincipal);
           const { color, size, material, pattern, additionalAttrs, specsDetails } = extractVariantComponents(v.componentes);
           const vImageUrl = matchVariantImage(color, prodImages, imageUrl);
           const vPrecio = Number(v.precio || precioFinalDeVenta);
@@ -274,9 +241,9 @@ export class MetaSyncRepository {
 
           const varPayload: any = {
             retailer_id: vRetailerId,
-            name: sanitizeMetaText(`${prod.nombre} ${v.sku ? `(${v.sku})` : ''}`, true),
+            name: nombreDeVariante(prod, v),
             description: vFullDesc,
-            availability: prod.disponible > 0 ? 'in stock' : 'out of stock',
+            availability: disponibilidadMeta(v.disponible),
             condition: 'new',
             price: vPriceInCents,
             currency: 'COP',
@@ -296,17 +263,7 @@ export class MetaSyncRepository {
           if (pattern) varPayload.pattern = pattern;
           if (Object.keys(additionalAttrs).length > 0) varPayload.additional_variant_attributes = additionalAttrs;
 
-          const existingVarId = existingByRetailer.get(vRetailerId);
-          const vUrl = existingVarId
-            ? `https://graph.facebook.com/${apiVersion}/${existingVarId}`
-            : `https://graph.facebook.com/${apiVersion}/${catalogId}/products`;
-
-          const vRes = await fetch(vUrl, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${metaToken}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(varPayload),
-          });
-          const vData: any = await vRes.json();
+          const vData = await publicar(vRetailerId, existingByRetailer.get(vRetailerId) || `${catalogId}/products`, varPayload);
           if (vData?.id && !fbProductId) fbProductId = vData.id;
         }
       } else {
@@ -328,7 +285,7 @@ export class MetaSyncRepository {
           retailer_id: retailerId,
           name: sanitizeMetaText(prod.nombre, true),
           description: simpleDesc,
-          availability: prod.disponible > 0 ? 'in stock' : 'out of stock',
+          availability: disponibilidadMeta(prod.disponible),
           condition: 'new',
           price: priceInCents,
           currency: 'COP',
@@ -342,17 +299,20 @@ export class MetaSyncRepository {
         };
 
         const existingSingleId = existingByRetailer.get(retailerId) || prod.fb_product_id;
-        const sUrl = existingSingleId
-          ? `https://graph.facebook.com/${apiVersion}/${existingSingleId}`
-          : `https://graph.facebook.com/${apiVersion}/${catalogId}/products`;
-
-        const sRes = await fetch(sUrl, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${metaToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify(singlePayload),
-        });
-        const sData: any = await sRes.json();
+        const sData = await publicar(retailerId, existingSingleId || `${catalogId}/products`, singlePayload);
         if (sData?.id) fbProductId = sData.id;
+      }
+
+      if (rechazos.length > 0) {
+        const error = `Meta rechazó la publicación. ${rechazos.join('; ')}`;
+        this.logger.warn(`[MetaCatalog] Producto ${productoId}. ${error}`);
+        await this.dataSource.query(
+          `UPDATE public.producto
+           SET fb_product_id = COALESCE($1, fb_product_id), meta_sync_status = 'error', meta_sync_error = $2
+           WHERE id_producto = $3;`,
+          [fbProductId, error, productoId],
+        );
+        return { success: false, error, fb_product_id: fbProductId, catalog_id: catalogId };
       }
 
       // Actualizar trazabilidad en PostgreSQL
@@ -378,50 +338,9 @@ export class MetaSyncRepository {
   }
 
   /**
-   * Sincronización diferencial en Meta: actualiza únicamente los campos modificados.
+   * Sincronización diferencial en Meta: nombre, precio y disponibilidad de los artículos ya publicados.
    */
-  async sincronizarDiferencialMeta(newProd: any, empresaId = 1) {
-    try {
-      const metaToken =
-        process.env.META_PERMANENT_TOKEN ||
-        process.env.META_SYSTEM_TOKEN ||
-        process.env.META_ACCESS_TOKEN;
-      const apiVersion = process.env.META_API_VERSION || 'v21.0';
-
-      const canalRows = await this.dataSource.query(
-        `SELECT catalog_id FROM public.canal WHERE empresa_id = $1 AND tipo = 'whatsapp' LIMIT 1;`,
-        [empresaId],
-      );
-      const catalogId = canalRows[0]?.catalog_id;
-      if (!metaToken || !catalogId) return;
-
-      const metaProdsRes = await fetch(`https://graph.facebook.com/${apiVersion}/${catalogId}/products?fields=id,retailer_id,name,price,availability`, {
-        headers: { Authorization: `Bearer ${metaToken}` },
-      });
-      const pData: any = await metaProdsRes.json();
-      const metaItems: any[] = pData?.data || [];
-      const metaByRetailer = new Map<string, any>();
-      for (const it of metaItems) {
-        if (it.retailer_id) metaByRetailer.set(it.retailer_id, it);
-      }
-
-      const retailerId = (newProd.referencia_principal || newProd.codigo_interno || `PROD-${newProd.id_producto}`).trim();
-      const existingMeta = metaByRetailer.get(retailerId);
-      if (existingMeta) {
-        const precio = Number(newProd.precio_impuesto || newProd.precio_base) || 0;
-        await fetch(`https://graph.facebook.com/${apiVersion}/${existingMeta.id}`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${metaToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: sanitizeMetaText(newProd.nombre, true),
-            price: Math.round(precio * 100),
-            currency: 'COP',
-            availability: (newProd.disponible || 0) > 0 ? 'in stock' : 'out of stock',
-          }),
-        });
-      }
-    } catch (err: any) {
-      this.logger.warn(`[MetaCatalog] Advertencia en sync diferencial: ${err.message}`);
-    }
+  async sincronizarDiferencialMeta(newProd: any, empresaId = 1, antes: PublicadoAntes = { variantes: [] }) {
+    await actualizarArticulosEnMeta(this.dataSource, this.logger, newProd, empresaId, antes);
   }
 }

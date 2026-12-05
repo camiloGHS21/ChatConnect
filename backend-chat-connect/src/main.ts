@@ -7,6 +7,7 @@ import helmet from '@fastify/helmet';
 import fastifyCookie from '@fastify/cookie';
 import fastifyCsrf from '@fastify/csrf-protection';
 import { AppModule } from './app.module.js';
+import { ampliarLimiteDeProducto } from './producto/config/limite-cuerpo.js';
 
 /**
  * Función principal de arranque (Bootstrap) del servidor backend ChatConnect CRM.
@@ -27,6 +28,7 @@ async function bootstrap() {
     // rawBody: el webhook de Meta firma el cuerpo exacto (X-Hub-Signature-256) y hay que validarlo en bruto.
     { rawBody: true },
   );
+  ampliarLimiteDeProducto(app);
 
   /**
    * Configuración de Helmet para Fastify

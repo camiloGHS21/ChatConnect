@@ -214,6 +214,6 @@ describe('MetaCatalogRepository', () => {
 
     await repo.sincronizarDiferencialMeta({ id_producto: 1 }, 3);
 
-    expect(sincronizarDiferencialMeta).toHaveBeenCalledWith({ id_producto: 1 }, 3);
+    expect(sincronizarDiferencialMeta).toHaveBeenCalledWith({ id_producto: 1 }, 3, { variantes: [] });
   });
 });

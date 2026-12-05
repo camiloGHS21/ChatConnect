@@ -34,7 +34,11 @@ export async function createHttpApp(
   controller: Type,
   dependencies: Dependency[],
   /** Guards globales extra, en el mismo orden que en producción (p. ej. JwtAuthGuard). */
-  options: { globalGuards?: Type[]; rawBody?: boolean } = {},
+  options: {
+    globalGuards?: Type[];
+    rawBody?: boolean;
+    antesDeIniciar?: (app: NestFastifyApplication) => void;
+  } = {},
 ) {
   // Vitest's TS transform does not emit constructor metadata. Declare the real
   // controller's ordered DI tokens explicitly; never replace its route methods.
@@ -64,6 +68,7 @@ export async function createHttpApp(
     },
   );
   try {
+    options.antesDeIniciar?.(app);
     // Same plugin order and security options as main.ts, with a test-only secret.
     await app.register(helmet, {
       crossOriginResourcePolicy: { policy: 'cross-origin' },
