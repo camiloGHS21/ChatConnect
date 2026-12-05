@@ -3,6 +3,9 @@ import { Col, Row, Button, Badge, Card, Alert } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
 const ProductSubmittedForm = ({ productData, onCreateAnother, isEditing }) => {
+  const enviado = !isEditing && productData?.meta_sync_status === 'sincronizado';
+  const sinEnviar = !isEditing && !enviado;
+
   return (
     <Row className="d-flex justify-content-center py-4">
       <Col lg={8} md={10}>
@@ -15,28 +18,38 @@ const ProductSubmittedForm = ({ productData, onCreateAnother, isEditing }) => {
           </h3>
           <p className="mb-3 text-muted fs-14">
             {isEditing
-              ? 'Los cambios han sido guardados en PostgreSQL y enviados al catálogo de WhatsApp (Meta).'
-              : 'El producto ha sido registrado exitosamente en PostgreSQL y enviado al catálogo de WhatsApp.'}
+              ? 'Los cambios han sido guardados en PostgreSQL.'
+              : 'El producto ha sido registrado exitosamente en PostgreSQL.'}
           </p>
 
+          {sinEnviar && (
+            <Alert variant="warning" className="text-start fs-13 mb-4 rounded-3">
+              <IconifyIcon icon="bxl:whatsapp" className="me-2 fs-18 align-middle" />
+              El producto no se envió al catálogo de WhatsApp. Usa el botón <strong>Sincronizar</strong> de la lista de
+              productos para intentarlo de nuevo y ver el motivo.
+            </Alert>
+          )}
+
           {/* Banner de Transparencia y Experiencia de Usuario WhatsApp */}
-          <Alert variant="info" className="text-start border-info-subtle bg-info-subtle p-3 mb-4 rounded-3">
-            <div className="d-flex align-items-start gap-2">
-              <IconifyIcon icon="bxl:whatsapp" className="fs-24 text-success flex-shrink-0 mt-1" />
-              <div>
-                <h6 className="fw-bold text-body-emphasis mb-1 d-flex align-items-center gap-2">
-                  <span>Enviado al Catálogo de WhatsApp</span>
-                  <Badge bg="success" className="fs-11">Sincronizado</Badge>
-                </h6>
-                <p className="fs-13 text-secondary mb-2">
-                  Meta valida automáticamente las políticas de comercio e imágenes. Este proceso suele demorar entre <strong>2 y 10 minutos</strong>.
-                </p>
-                <div className="p-2 bg-body rounded border border-light-subtle fs-12 text-body-secondary">
-                  💡 <strong>¿No lo ves en tu teléfono?</strong> WhatsApp móvil guarda el catálogo anterior en caché. <strong>Cierra la aplicación de WhatsApp</strong> (desde las aplicaciones recientes) y ábrela de nuevo para actualizarlo.
+          {enviado && (
+            <Alert variant="info" className="text-start border-info-subtle bg-info-subtle p-3 mb-4 rounded-3">
+              <div className="d-flex align-items-start gap-2">
+                <IconifyIcon icon="bxl:whatsapp" className="fs-24 text-success flex-shrink-0 mt-1" />
+                <div>
+                  <h6 className="fw-bold text-body-emphasis mb-1 d-flex align-items-center gap-2">
+                    <span>Enviado al Catálogo de WhatsApp</span>
+                    <Badge bg="success" className="fs-11">Sincronizado</Badge>
+                  </h6>
+                  <p className="fs-13 text-secondary mb-2">
+                    Meta valida automáticamente las políticas de comercio e imágenes. Este proceso suele demorar entre <strong>2 y 10 minutos</strong>.
+                  </p>
+                  <div className="p-2 bg-body rounded border border-light-subtle fs-12 text-body-secondary">
+                    💡 <strong>¿No lo ves en tu teléfono?</strong> WhatsApp móvil guarda el catálogo anterior en caché. <strong>Cierra la aplicación de WhatsApp</strong> (desde las aplicaciones recientes) y ábrela de nuevo para actualizarlo.
+                  </div>
                 </div>
               </div>
-            </div>
-          </Alert>
+            </Alert>
+          )}
 
           {productData && (
             <Card className="border shadow-none bg-body-tertiary text-start mb-4">
@@ -44,20 +57,22 @@ const ProductSubmittedForm = ({ productData, onCreateAnother, isEditing }) => {
                 <Row className="g-2 fs-13">
                   <Col sm={6}>
                     <span className="text-muted">Código:</span>{' '}
-                    <strong className="font-monospace text-body-emphasis">{productData.codigo_interno || 'PRD-0001'}</strong>
+                    <strong className="font-monospace text-body-emphasis">{productData.codigo_interno || '-'}</strong>
                   </Col>
                   <Col sm={6}>
                     <span className="text-muted">Nombre:</span>{' '}
-                    <strong className="text-body-emphasis">{productData.nombre || 'Producto'}</strong>
+                    <strong className="text-body-emphasis">{productData.nombre}</strong>
                   </Col>
                   <Col sm={6}>
                     <span className="text-muted">Precio:</span>{' '}
                     <strong className="text-success">${Number(productData.precio_impuesto || 0).toLocaleString('es-CO')}</strong>
                   </Col>
-                  <Col sm={6}>
-                    <span className="text-muted">WhatsApp Meta:</span>{' '}
-                    <Badge bg="success" className="px-2">Enviado a Meta</Badge>
-                  </Col>
+                  {!isEditing && (
+                    <Col sm={6}>
+                      <span className="text-muted">WhatsApp Meta:</span>{' '}
+                      <Badge bg={enviado ? 'success' : 'warning'} className="px-2">{enviado ? 'Enviado a Meta' : 'Sin enviar'}</Badge>
+                    </Col>
+                  )}
                 </Row>
               </Card.Body>
             </Card>

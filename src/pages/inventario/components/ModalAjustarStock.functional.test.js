@@ -133,3 +133,36 @@ test('cancelar notifica cierre sin mutación ni actualización de existencias', 
   assert.deepEqual(saved, []);
   assert.equal(h.http.post.mock.callCount(), 0);
 });
+
+const conVariantes = {
+  id: 7, nombre: 'Taladro', sku: 'TAL', existencia: 9, reservado: 1,
+  variantes: [
+    { id: 11, nombre: '110V', sku: 'TAL-110', existencia: 6, reservado: 1 },
+    { id: 0, nombre: 'Sin variante asignada', sku: '', existencia: 3, reservado: 0 },
+  ],
+};
+
+test('con inventario por variante exige elegirla antes de poder guardar', async () => {
+  await mount({ producto: conVariantes });
+  assert.match(h.text(), /Existencia total: 9 uds/);
+  assert.equal(h.query('input[type="number"]').disabled, true);
+  assert.equal(h.button('Guardar Ajuste').disabled, true);
+  assert.equal(h.http.post.mock.callCount(), 0);
+});
+
+for (const [id, existencia] of [['11', 6], ['0', 3]]) {
+  test(`ajusta solo la variante ${id}: muestra sus existencias y la envía al API`, async (t) => {
+    t.mock.method(h.http, 'post', async () => ({ data: { id: 7 } }));
+    await mount({ producto: conVariantes });
+    await h.change('#ajuste-variante', id);
+    assert.match(h.text(), new RegExp(`Existencia actual: ${existencia} uds`));
+    assert.equal(h.query('input[type="number"]').value, String(existencia));
+    await h.change('input[type="number"]', String(existencia + 2));
+    assert.match(h.text(), /\+2 uds \(Entrada\)/);
+    await h.click('Guardar Ajuste');
+    assert.deepEqual(h.http.post.mock.calls[0].arguments, [
+      '/inventario/7/ajuste?empresa_id=1',
+      { existencia: existencia + 2, motivo: 'Ajuste manual de conteo físico', variante_id: Number(id) },
+    ]);
+  });
+}

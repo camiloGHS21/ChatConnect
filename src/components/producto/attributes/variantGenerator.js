@@ -53,15 +53,14 @@ export const regenerateVariants = (assignedAttrs, attrsPool, formData) => {
     combinations = nextCombos;
   });
 
-  const basePrice = parseFloat(formData?.precio_impuesto) || parseFloat(formData?.precio_base) || 172616;
-  const baseCode = formData?.codigo_interno || 'PRD-1001';
+  const basePrice = parseFloat(formData?.precio_impuesto) || parseFloat(formData?.precio_base) || 0;
+  const baseCode = formData?.codigo_interno || '';
   const existingVariants = formData?.variantes || [];
-  const defaultStocks = [25, 30, 20, 15];
 
   return combinations.slice(0, 30).map((combo, idx) => {
     const comboName = combo.map(c => `${c.attrNombre}: ${c.compNombre}`).join(' | ');
     const skuSuffix = combo.map(c => c.compCodigo).join('-');
-    const sku = `${baseCode}-${skuSuffix}`;
+    const sku = [baseCode, skuSuffix].filter(Boolean).join('-');
     const matched = existingVariants.find(v => v.sku === sku || v.combinacion === comboName);
 
     return {
@@ -69,10 +68,10 @@ export const regenerateVariants = (assignedAttrs, attrsPool, formData) => {
       sku,
       combinacion: comboName,
       componentes: combo,
-      codigo_barras: matched?.codigo_barras || `770999${String(idx + 1).padStart(4, '0')}`,
+      codigo_barras: matched?.codigo_barras || '',
       referencia: matched?.referencia || `VAR-${skuSuffix}`,
-      precio: matched?.precio ?? basePrice,
-      stock: matched?.stock ?? (defaultStocks[idx] || 10),
+      precio: matched?.precio || basePrice,
+      stock: matched?.stock ?? 0,
       estado: matched?.estado || 'activo',
     };
   });

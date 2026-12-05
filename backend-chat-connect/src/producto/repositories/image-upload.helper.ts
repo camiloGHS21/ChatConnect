@@ -1,90 +1,97 @@
-import { Logger } from '@nestjs/common';
+import { BadRequestException, Logger } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
 
 const logger = new Logger('ImageUploadHelper');
 
-/**
- * Resuelve cualquier URL local de assets o base64 a una URL pública CDN permanente para Meta.
- */
-export async function resolverUrlPublicaImagen(urlOPath?: string | null): Promise<string> {
-  if (!urlOPath || !urlOPath.trim()) {
-    return 'https://iili.io/nYj72us.jpg';
-  }
+const TIPOS_POR_EXTENSION: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+};
 
-  const trimmed = urlOPath.trim();
+/** Direcciones HTTP que Meta puede descargar: ni locales, ni de ejemplo, ni de relleno. */
+const esUrlPublica = (url: string) =>
+  /^https?:\/\//i.test(url) &&
+  !['localhost', '127.0.0.1', 'example.com', 'photo-1581235720704', 'photo-1533473359331'].some((t) => url.includes(t));
 
-  // 1. Si ya es una URL pública HTTPS válida (que no sea localhost, dummy example.com ni Unsplash genérico)
-  if (
-    /^https?:\/\//i.test(trimmed) &&
-    !trimmed.includes('localhost') &&
-    !trimmed.includes('127.0.0.1') &&
-    !trimmed.includes('example.com') &&
-    !trimmed.includes('cdn.example.com') &&
-    !trimmed.includes('photo-1581235720704') &&
-    !trimmed.includes('photo-1533473359331')
-  ) {
-    return trimmed;
-  }
+/** Solo se leen imágenes de las carpetas del frontend: la ruta viene del cliente. */
+function leerImagenDelProyecto(ruta: string) {
+  const limpia = ruta.replace(/^\//, '');
+  const raiz = path.resolve(process.cwd(), '..');
+  const permitidas = [path.join(raiz, 'src', 'assets'), path.join(raiz, 'public')];
+  const candidatas = [
+    path.resolve(raiz, limpia),
+    path.resolve(raiz, 'public', limpia),
+    path.resolve(raiz, 'src', 'assets', 'images', 'products', path.basename(limpia)),
+  ];
+  const archivo = candidatas.find(
+    (p) => TIPOS_POR_EXTENSION[path.extname(p).toLowerCase()] && permitidas.some((c) => p.startsWith(c + path.sep)) && fs.existsSync(p),
+  );
+  if (!archivo) return null;
+  return {
+    contenido: fs.readFileSync(archivo),
+    nombre: path.basename(archivo),
+    tipo: TIPOS_POR_EXTENSION[path.extname(archivo).toLowerCase()],
+  };
+}
 
+function leerImagenBase64(url: string) {
+  const [cabecera, datos] = url.split(',');
+  if (!datos) return null;
+  const tipo = cabecera.match(/:(.*?);/)?.[1] || 'image/png';
+  return { contenido: Buffer.from(datos, 'base64'), nombre: `upload_${Date.now()}.${tipo.split('/')[1] || 'png'}`, tipo };
+}
+
+async function subirAlCdn(origen: string): Promise<string | null> {
   try {
-    let fileBuffer: Buffer | null = null;
-    let fileName = 'producto.png';
-    let mimeType = 'image/png';
-
-    // 2. Si es formato base64
-    if (trimmed.startsWith('data:image/')) {
-      const parts = trimmed.split(',');
-      const mimeMatch = parts[0].match(/:(.*?);/);
-      if (mimeMatch) mimeType = mimeMatch[1];
-      fileBuffer = Buffer.from(parts[1], 'base64');
-      fileName = `upload_${Date.now()}.${mimeType.split('/')[1] || 'png'}`;
-    } else {
-      // 3. Es ruta local de assets o relativa
-      const cleanPath = trimmed.replace(/^\//, '');
-      const possiblePaths = [
-        path.resolve(process.cwd(), '..', cleanPath),
-        path.resolve(process.cwd(), cleanPath),
-        path.resolve(process.cwd(), '..', 'src', 'assets', 'images', 'products', path.basename(cleanPath)),
-      ];
-
-      for (const p of possiblePaths) {
-        if (fs.existsSync(p)) {
-          fileBuffer = fs.readFileSync(p);
-          fileName = path.basename(p);
-          if (p.endsWith('.jpg') || p.endsWith('.jpeg')) mimeType = 'image/jpeg';
-          else if (p.endsWith('.webp')) mimeType = 'image/webp';
-          break;
-        }
-      }
-    }
+    const imagen = origen.startsWith('data:image/') ? leerImagenBase64(origen) : leerImagenDelProyecto(origen);
+    if (!imagen) return null;
 
     // La clave del CDN solo se lee del entorno (SEC-03): sin ella no se sube nada.
     const apiKey = process.env.FREEIMAGE_API_KEY?.trim();
-    if (fileBuffer && !apiKey) {
-      logger.warn('[MetaImages] FREEIMAGE_API_KEY no está definida; se usa la imagen por defecto.');
+    if (!apiKey) {
+      logger.warn('[MetaImages] FREEIMAGE_API_KEY no está definida; la imagen no se sube a un servidor público.');
+      return null;
     }
 
-    if (fileBuffer && apiKey) {
-      const form = new FormData();
-      form.append('key', apiKey);
-      form.append('action', 'upload');
-      form.append('format', 'json');
-      form.append('source', new Blob([fileBuffer as any], { type: mimeType }), fileName);
+    const form = new FormData();
+    form.append('key', apiKey);
+    form.append('action', 'upload');
+    form.append('format', 'json');
+    form.append('source', new Blob([imagen.contenido as any], { type: imagen.tipo }), imagen.nombre);
 
-      const uploadRes = await fetch('https://freeimage.host/api/1/upload', {
-        method: 'POST',
-        body: form,
-      });
-      const uploadData: any = await uploadRes.json();
-      if (uploadData?.image?.url) {
-        logger.log(`✓ [MetaImages] Imagen local "${fileName}" subida a CDN permanente: ${uploadData.image.url}`);
-        return uploadData.image.url;
-      }
+    const uploadRes = await fetch('https://freeimage.host/api/1/upload', { method: 'POST', body: form });
+    const uploadData: any = await uploadRes.json();
+    if (uploadData?.image?.url) {
+      logger.log(`✓ [MetaImages] Imagen local "${imagen.nombre}" subida a CDN permanente: ${uploadData.image.url}`);
+      return uploadData.image.url;
     }
+    logger.warn('[MetaImages] El servidor de imágenes no devolvió una dirección.');
   } catch (err: any) {
     logger.warn(`[MetaCatalog] Advertencia resolviendo URL de imagen pública: ${err.message}`);
   }
+  return null;
+}
 
-  return 'https://iili.io/nYj72us.jpg';
+/** URL que se le puede enviar a Meta, o null si la imagen no se puede publicar. */
+export async function resolverUrlPublicaImagen(urlOPath?: string | null): Promise<string | null> {
+  const url = urlOPath?.trim();
+  if (!url) return null;
+  return esUrlPublica(url) ? url : subirAlCdn(url);
+}
+
+/**
+ * URL que se guarda en la base: la pública si se consigue y, si no, la misma que puso el usuario.
+ * Nunca se sustituye por otra imagen.
+ */
+export async function resolverUrlImagenGuardada(urlOPath: string): Promise<string> {
+  const url = urlOPath.trim();
+  // Una dirección blob: solo existe en el navegador que la creó; guardarla perdería la imagen.
+  if (url.startsWith('blob:')) {
+    throw new BadRequestException('Una imagen no se envió completa. Quítala y vuelve a agregarla.');
+  }
+  return (await resolverUrlPublicaImagen(url)) ?? url;
 }

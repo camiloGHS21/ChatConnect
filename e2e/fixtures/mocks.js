@@ -1,4 +1,4 @@
-import { catalogs, company, products, clients, orders, conversations, messages, dashboard, sequences, session } from './data.js';
+import { catalogs, company, products, clients, orders, conversations, messages, dashboard, sequences, session, saleCatalog, saleCategories } from './data.js';
 
 export function createApi() {
   const state = structuredClone({ catalogs, company, products, clients, orders, conversations, messages, dashboard, sequences });
@@ -22,6 +22,8 @@ export function createApi() {
         '/inventario': state.products,
         '/inventario/kpis': { totalProductos: 2, totalReservado: 3, totalDisponible: 15, totalCriticos: 1 },
         '/pedido': state.orders,
+        '/pedido/catalogo': saleCatalog,
+        '/pedido/categorias': saleCategories,
         '/pedido/kpis': { totalOrders: 2, totalVentas: 83300, totalEnCurso: 1, totalEntregados: 1 },
         '/pedido/1': state.orders[0], '/pedido/2': state.orders[1],
         '/empresa/perfil': state.company, '/consecutivos': state.sequences,
@@ -30,6 +32,7 @@ export function createApi() {
       if (Object.hasOwn(routes, path)) return { body: routes[path] };
     }
     if (method === 'POST' && path === '/login') return { body: session };
+    if (method === 'POST' && path === '/pedido') return { status: 201, body: { id: 3, numero_pedido: 'QA-PED-003', total: 107100 } };
     if (method === 'PATCH' && path === '/empresa/perfil') {
       Object.assign(state.company, body);
       return { body: state.company };

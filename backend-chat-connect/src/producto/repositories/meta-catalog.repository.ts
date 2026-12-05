@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { MetaSyncRepository } from './meta-sync.repository.js';
+import { cargarIndiceCatalogo } from './meta-graph.helper.js';
+import type { PublicadoAntes } from './meta-diferencial.helper.js';
 
 @Injectable()
 export class MetaCatalogRepository {
@@ -154,24 +156,17 @@ export class MetaCatalogRepository {
       return { exitosos: 0, fallidos: productoIds.length, total: productoIds.length };
     }
 
-    const [metaProdsRes, metaGroupsRes] = await Promise.all([
-      fetch(`https://graph.facebook.com/${apiVersion}/${catalogId}/products?limit=1000&fields=id,retailer_id`, {
-        headers: { Authorization: `Bearer ${metaToken}` },
-      }),
-      fetch(`https://graph.facebook.com/${apiVersion}/${catalogId}/product_groups?limit=1000&fields=id,retailer_id`, {
-        headers: { Authorization: `Bearer ${metaToken}` },
-      }),
-    ]);
-
-    const pData: any = await metaProdsRes.json();
-    const gData: any = await metaGroupsRes.json();
-    const existingByRetailer = new Map<string, string>();
-    for (const it of (pData?.data || [])) {
-      if (it.retailer_id) existingByRetailer.set(it.retailer_id, it.id);
-    }
-    const existingGroupByRetailer = new Map<string, string>();
-    for (const g of (gData?.data || [])) {
-      if (g.retailer_id) existingGroupByRetailer.set(g.retailer_id, g.id);
+    let indice: Awaited<ReturnType<typeof cargarIndiceCatalogo>>;
+    try {
+      indice = await cargarIndiceCatalogo(catalogId, apiVersion, metaToken, this.logger);
+    } catch (err: any) {
+      this.logger.warn(`[MetaCatalogBatch] No se pudo leer el catálogo de Meta: ${err.message}`);
+      await this.dataSource.query(
+        `UPDATE public.producto SET meta_sync_status = 'error', meta_sync_error = $1
+         WHERE id_producto = ANY($2::bigint[]) AND empresa_id = $3;`,
+        [err.message, productoIds, empresaId],
+      );
+      return { exitosos: 0, fallidos: productoIds.length, total: productoIds.length };
     }
 
     const cachedContext = {
@@ -181,8 +176,7 @@ export class MetaCatalogRepository {
       catalogId,
       wabaId,
       phoneId,
-      existingByRetailer,
-      existingGroupByRetailer,
+      ...indice,
       skipPostOperations: true,
     };
 
@@ -220,7 +214,7 @@ export class MetaCatalogRepository {
     return this.metaSyncRepo.sincronizarConMetaCatalog(productoId, empresaId, cachedContext);
   }
 
-  async sincronizarDiferencialMeta(newProd: any, empresaId = 1) {
-    return this.metaSyncRepo.sincronizarDiferencialMeta(newProd, empresaId);
+  async sincronizarDiferencialMeta(newProd: any, empresaId = 1, antes: PublicadoAntes = { variantes: [] }) {
+    return this.metaSyncRepo.sincronizarDiferencialMeta(newProd, empresaId, antes);
   }
 }

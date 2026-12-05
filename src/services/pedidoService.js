@@ -39,6 +39,30 @@ export const pedidoService = {
   },
 
   /**
+   * Productos activos con precio, impuestos y disponibilidad para armar un pedido.
+   */
+  async getCatalogoVenta(empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.get(`/pedido/catalogo?empresa_id=${empresaId}`);
+    return res.data;
+  },
+
+  /**
+   * Categorías y subcategorías activas de la empresa.
+   */
+  async getCategoriasVenta(empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.get(`/pedido/categorias?empresa_id=${empresaId}`);
+    return res.data;
+  },
+
+  /**
+   * Crea un pedido en PostgreSQL y reserva su inventario.
+   */
+  async crearPedido(datos, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.post(`/pedido?empresa_id=${empresaId}`, datos);
+    return res.data;
+  },
+
+  /**
    * Actualiza el estado del pedido en PostgreSQL (con historial).
    */
   async actualizarEstado(id, estado, comentario, empresaId = getEmpresaIdSesion()) {

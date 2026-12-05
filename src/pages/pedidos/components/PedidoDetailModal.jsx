@@ -54,7 +54,10 @@ const PedidoDetailModal = ({ show, onHide, order, onUpdateStatus, onNotificarDes
             ) : (
               order.items.map((it) => (
                 <tr key={it.id}>
-                  <td className="fw-medium">{it.producto}</td>
+                  <td className="fw-medium">
+                    {it.producto}
+                    {it.nota && <div className="fs-12 text-muted fw-normal">{it.nota}</div>}
+                  </td>
                   <td className="text-center fw-bold">{it.cantidad}</td>
                   <td className="text-end">${Number(it.unitario || it.precio_unitario || 0).toLocaleString('es-CO')}</td>
                   <td className="text-end fw-bold">${Number(it.subtotal || it.total || 0).toLocaleString('es-CO')}</td>

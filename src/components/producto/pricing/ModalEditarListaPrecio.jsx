@@ -22,7 +22,7 @@ const ModalEditarListaPrecio = ({
     precio_base: '',
     utilidad_porcentaje: '',
     precio_venta: '',
-    impuesto_porcentaje: 19,
+    impuesto_porcentaje: 0,
   });
 
   useEffect(() => {
@@ -31,14 +31,14 @@ const ModalEditarListaPrecio = ({
         precio_base: item.precio_base || '',
         utilidad_porcentaje: item.utilidad_porcentaje || '',
         precio_venta: item.precio_venta || '',
-        impuesto_porcentaje: item.impuesto_porcentaje || 19,
+        impuesto_porcentaje: item.impuesto_porcentaje ?? 0,
       });
     }
   }, [item]);
 
   if (!item) return null;
 
-  const tax = Number(form.impuesto_porcentaje) || 19;
+  const tax = Number(form.impuesto_porcentaje) || 0;
 
   const handleBaseChange = (val) => {
     const res = calcPriceListByBase(val, costoBase, tax);

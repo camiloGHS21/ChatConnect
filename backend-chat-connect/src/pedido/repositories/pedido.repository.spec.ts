@@ -72,11 +72,13 @@ describe('PedidoRepository', () => {
   const findOne = vi.fn();
   const update = vi.fn();
   const insert = vi.fn();
-  const manager = { transaction, findOne, update, insert };
+  const query = vi.fn();
+  const manager = { transaction, findOne, update, insert, query };
   const mockPedidoRepo = { createQueryBuilder, manager } as unknown as Repository<PedidoModel>;
 
   beforeEach(() => {
     vi.resetAllMocks();
+    query.mockResolvedValue([]);
     qb = crearQueryBuilder();
     createQueryBuilder.mockReturnValue(qb);
     transaction.mockImplementation(async (cb: any) => cb(manager));

@@ -64,9 +64,11 @@ const CatalogoPage = () => {
   const handleSyncMeta = async (prod) => {
     setIsSyncing(true); setFeedback(null);
     try {
-      await productoService.syncMeta(prod.id);
+      const res = await productoService.syncMeta(prod.id);
       await fetchCatalogData();
-      setFeedback({ type: 'success', text: `"${prod.name}" sincronizado con Meta WhatsApp.` });
+      setFeedback(res?.success
+        ? { type: 'success', text: `"${prod.name}" sincronizado con Meta WhatsApp.` }
+        : { type: 'danger', text: res?.error || 'No se pudo sincronizar con WhatsApp. Revisa la configuración de Meta.' });
     } catch { setFeedback({ type: 'danger', text: 'Error al sincronizar con WhatsApp' }); }
     finally { setIsSyncing(false); }
   };

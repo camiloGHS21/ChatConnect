@@ -1,11 +1,10 @@
-import { Logger } from '@nestjs/common';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProductoRepository } from './producto.repository.js';
 
 /**
  * ProductoRepository es una fachada: delega cada operación en un repositorio
- * especializado. Estos tests verifican el enrutamiento, el valor por defecto de
- * `empresaId` y que el helper real de imágenes queda expuesto correctamente.
+ * especializado. Estos tests verifican el enrutamiento y el valor por defecto de
+ * `empresaId`.
  */
 describe('ProductoRepository', () => {
   const catalogoRepo = {
@@ -199,28 +198,5 @@ describe('ProductoRepository', () => {
 
     expect(geografiaProveedorRepo.getCiudades).toHaveBeenCalledWith(5);
     expect(geografiaProveedorRepo.crearProveedor).toHaveBeenCalledWith({ nombre: 'ACME' }, 1);
-  });
-
-  describe('resolverUrlPublicaImagen', () => {
-    beforeEach(() => {
-      vi.stubGlobal('fetch', vi.fn());
-      vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-    });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
-      vi.restoreAllMocks();
-    });
-
-    it('devuelve las URLs públicas válidas tal cual', async () => {
-      await expect(repo.resolverUrlPublicaImagen('https://cdn.mysite.com/foto.jpg'))
-        .resolves.toBe('https://cdn.mysite.com/foto.jpg');
-    });
-
-    it('devuelve la imagen por defecto cuando la URL está vacía o es nula', async () => {
-      await expect(repo.resolverUrlPublicaImagen('')).resolves.toBe('https://iili.io/nYj72us.jpg');
-      await expect(repo.resolverUrlPublicaImagen(null)).resolves.toBe('https://iili.io/nYj72us.jpg');
-      await expect(repo.resolverUrlPublicaImagen(undefined)).resolves.toBe('https://iili.io/nYj72us.jpg');
-    });
   });
 });

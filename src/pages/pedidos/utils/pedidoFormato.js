@@ -68,7 +68,7 @@ export const modalidad = (order) =>
 
 export const itemsNormalizados = (order) =>
   (order.items || []).map((it) => ({
-    producto: it.producto || `Producto #${it.producto_id || ''}`,
+    producto: [it.producto || `Producto #${it.producto_id || ''}`, it.nota].filter(Boolean).join(' — '),
     codigo: it.codigo || '',
     cantidad: Number(it.cantidad || 0),
     unitario: Number(it.unitario ?? it.precio_unitario ?? 0),

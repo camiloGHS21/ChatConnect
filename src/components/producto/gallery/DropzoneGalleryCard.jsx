@@ -1,14 +1,9 @@
 
-import { Card, Button, Badge } from 'react-bootstrap';
+import { Card, Badge } from 'react-bootstrap';
 import DropzoneFormInput from '@/components/form/DropzoneFormInput';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 
-const sampleImages = [
-  { name: 'taladro_amarillo.jpg', url: 'https://iili.io/nYj72us.jpg' },
-  { name: 'taladro_negro.jpg', url: 'https://iili.io/nYj7fn4.jpg' },
-];
-
-const DropzoneGalleryCard = ({ onFileUpload, onAddSample, isOptimizing }) => {
+const DropzoneGalleryCard = ({ onFileUpload, isOptimizing }) => {
   return (
     <Card className="border shadow-none mb-3 bg-light-subtle rounded-3">
       <Card.Body className="p-3">
@@ -36,22 +31,6 @@ const DropzoneGalleryCard = ({ onFileUpload, onAddSample, isOptimizing }) => {
           showPreview={false}
           onFileUpload={onFileUpload}
         />
-
-        <div className="mt-3 pt-2 border-top d-flex align-items-center justify-content-center gap-2 flex-wrap">
-          <span className="text-muted fs-12">O agrega una imagen de demostración del sistema:</span>
-          {sampleImages.map(s => (
-            <Button
-              key={s.url}
-              variant="outline-secondary"
-              size="sm"
-              className="fs-11 py-0 px-2"
-              onClick={() => onAddSample(s)}
-            >
-              <IconifyIcon icon="bx:image-add" className="me-1" />
-              {s.name}
-            </Button>
-          ))}
-        </div>
       </Card.Body>
     </Card>
   );

@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MetaSyncRepository } from './meta-sync.repository.js';
+import { ERROR_IMAGEN_NO_PUBLICA } from './imagen-meta.helper.js';
 
 const jsonResponse = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const TOKEN_ENVS = ['META_PERMANENT_TOKEN', 'META_SYSTEM_TOKEN', 'META_ACCESS_TOKEN'];
@@ -19,7 +20,6 @@ const prodRow = () => ({
   marca_nombre: 'Acme',
   categoria_nombre: 'Herramientas',
   subcategoria_nombre: 'Manuales',
-  imagen_url: 'https://img/x.jpg',
   disponible: 3,
   referencia_principal: 'REF-1',
 });
@@ -56,9 +56,11 @@ describe('MetaSyncRepository', () => {
     vi.restoreAllMocks();
   });
 
-  const installSimpleQueries = () => {
+  const installSimpleQueries = (imagen = 'https://img/x.jpg') => {
     mockQuery.mockImplementation(async (sql: string) => {
       if (/FROM public\.producto p/.test(sql)) return [prodRow()];
+      if (/FROM public\.producto_imagen/.test(sql)) return [{ id: 4, url: imagen, nombre: 'foto', principal: true, orden: 1 }];
+      if (/UPDATE public\.producto_imagen/.test(sql)) return [];
       if (/FROM public\.producto_atributo pa/.test(sql)) return [];
       if (/FROM public\.producto_variante v/.test(sql)) return [];
       if (/SET fb_product_id/.test(sql)) return [];
@@ -120,6 +122,34 @@ describe('MetaSyncRepository', () => {
       expect(update![1]).toEqual(['FB-1', 7]);
     });
 
+    it('envía a Meta la URL pública de una imagen guardada en la base y la conserva subida', async () => {
+      vi.stubEnv('FREEIMAGE_API_KEY', 'clave-de-prueba');
+      installSimpleQueries('data:image/png;base64,aGVsbG8=');
+      fetchMock.mockImplementation(async (url: string) =>
+        String(url).includes('freeimage') ? jsonResponse({ image: { url: 'https://cdn/foto.png' } }) : jsonResponse({ id: 'FB-1' }),
+      );
+
+      await repo.sincronizarConMetaCatalog(7, 1, buildContext());
+
+      const meta = fetchMock.mock.calls.find(([url]) => String(url).includes('graph.facebook.com'));
+      expect(JSON.parse(meta![1].body).image_url).toBe('https://cdn/foto.png');
+      const guardada = mockQuery.mock.calls.find(([sql]) => /UPDATE public\.producto_imagen/.test(sql));
+      expect(guardada![1]).toEqual(['https://cdn/foto.png', 4]);
+    });
+
+    it('no envía nada a Meta ni cambia la imagen si no se puede publicar, y explica el motivo', async () => {
+      vi.stubEnv('FREEIMAGE_API_KEY', '');
+      installSimpleQueries('data:image/png;base64,aGVsbG8=');
+
+      const res = (await repo.sincronizarConMetaCatalog(7, 1, buildContext())) as any;
+
+      expect(res).toEqual({ success: false, error: ERROR_IMAGEN_NO_PUBLICA });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(mockQuery.mock.calls.some(([sql]) => /UPDATE public\.producto_imagen/.test(sql))).toBe(false);
+      const error = mockQuery.mock.calls.find(([sql]) => /meta_sync_status = 'error'/.test(sql));
+      expect(error![1]).toEqual([ERROR_IMAGEN_NO_PUBLICA, 7]);
+    });
+
     it('actualiza el producto existente del catálogo en lugar de crearlo', async () => {
       installSimpleQueries();
       const ctx = buildContext({ existingByRetailer: new Map([['REF-1', 'FB-EXIST']]) });
@@ -146,6 +176,7 @@ describe('MetaSyncRepository', () => {
               referencia: null,
               precio: 30000,
               estado: 'activo',
+              disponible: 2,
               componentes: [{ attr_nombre: 'Color', comp_nombre: 'Rojo' }],
             },
           ];
@@ -192,6 +223,7 @@ describe('MetaSyncRepository', () => {
         }
         if (/SELECT nombre_comercial FROM public\.empresa/.test(sql)) return [{ nombre_comercial: 'Mi Empresa' }];
         if (/FROM public\.producto p/.test(sql)) return [prodRow()];
+        if (/FROM public\.producto_imagen/.test(sql)) return [];
         if (/FROM public\.producto_atributo pa/.test(sql)) return [];
         if (/FROM public\.producto_variante v/.test(sql)) return [];
         if (/UPDATE public\.canal SET catalog_id/.test(sql)) return [];
@@ -220,6 +252,7 @@ describe('MetaSyncRepository', () => {
     it('captura errores y marca el producto con estado de error', async () => {
       mockQuery.mockImplementation(async (sql: string) => {
         if (/FROM public\.producto p/.test(sql)) return [prodRow()];
+        if (/FROM public\.producto_imagen/.test(sql)) return [];
         if (/FROM public\.producto_atributo pa/.test(sql)) return [];
         if (/FROM public\.producto_variante v/.test(sql)) return [];
         if (/meta_sync_status = 'error'/.test(sql)) return [];
@@ -250,7 +283,7 @@ describe('MetaSyncRepository', () => {
     it('actualiza el producto existente en Meta', async () => {
       vi.stubEnv('META_PERMANENT_TOKEN', 'tok');
       vi.stubEnv('META_API_VERSION', 'v21.0');
-      mockQuery.mockResolvedValueOnce([{ catalog_id: 'CAT' }]);
+      mockQuery.mockResolvedValue([]).mockResolvedValueOnce([{ catalog_id: 'CAT' }]);
       fetchMock.mockImplementation(async (_url: string, options?: any) =>
         options && options.method === 'POST'
           ? jsonResponse({ success: true })
@@ -275,7 +308,7 @@ describe('MetaSyncRepository', () => {
 
     it('no actualiza si el producto no existe en Meta', async () => {
       vi.stubEnv('META_PERMANENT_TOKEN', 'tok');
-      mockQuery.mockResolvedValueOnce([{ catalog_id: 'CAT' }]);
+      mockQuery.mockResolvedValue([]).mockResolvedValueOnce([{ catalog_id: 'CAT' }]);
       fetchMock.mockResolvedValue(jsonResponse({ data: [{ id: 'X', retailer_id: 'OTRO' }] }));
 
       await repo.sincronizarDiferencialMeta({ id_producto: 1, referencia_principal: 'REF-1' }, 1);

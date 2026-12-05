@@ -99,3 +99,27 @@ export const optimizeImageForMeta = async (fileOrBlob, targetSize = 1000, maxSiz
     }
   });
 };
+
+/** Tamaño máximo de una imagen que no se pudo optimizar y se envía como llegó. */
+const MAX_SIN_OPTIMIZAR = 2 * 1024 * 1024;
+
+const leerComoDataUrl = (blob) =>
+  new Promise((resolve, reject) => {
+    const lector = new FileReader();
+    lector.onload = () => resolve(lector.result);
+    lector.onerror = () => reject(lector.error);
+    lector.readAsDataURL(blob);
+  });
+
+/**
+ * Prepara un archivo para guardarlo con el producto. La `url` lleva el contenido de la imagen (data:),
+ * porque una dirección blob: solo existe en este navegador y el servidor no puede leerla.
+ */
+export const prepararImagenProducto = async (archivo) => {
+  const optimizada = await optimizeImageForMeta(archivo, 1000, 450 * 1024);
+  URL.revokeObjectURL(optimizada.preview);
+  if (!optimizada.isOptimized && (!archivo.type?.startsWith('image/') || archivo.size > MAX_SIN_OPTIMIZAR)) {
+    throw new Error(`No se pudo procesar la imagen ${archivo.name}`);
+  }
+  return { url: await leerComoDataUrl(optimizada.file), nombre: optimizada.nombre, tamano: optimizada.tamano };
+};

@@ -55,7 +55,7 @@ describe('InventarioController', () => {
 
     await controller.ajustarStock(15, { existencia: 42, motivo: 'conteo' }, undefined);
 
-    expect(ajustarStock).toHaveBeenCalledWith(15, 42, 1);
+    expect(ajustarStock).toHaveBeenCalledWith(15, 42, 1, undefined);
   });
 
   it('ajustarStock convierte la existencia a número y empresa_id a número', async () => {
@@ -63,6 +63,16 @@ describe('InventarioController', () => {
 
     await controller.ajustarStock(3, { existencia: '7' as unknown as number }, '4');
 
-    expect(ajustarStock).toHaveBeenCalledWith(3, 7, 4);
+    expect(ajustarStock).toHaveBeenCalledWith(3, 7, 4, undefined);
+  });
+
+  it('ajustarStock delega la variante como número, incluida la «sin variante» (0)', async () => {
+    ajustarStock.mockResolvedValue({});
+
+    await controller.ajustarStock(3, { existencia: 7, variante_id: '12' as unknown as number }, '4');
+    await controller.ajustarStock(3, { existencia: 0, variante_id: 0 }, '4');
+
+    expect(ajustarStock).toHaveBeenNthCalledWith(1, 3, 7, 4, 12);
+    expect(ajustarStock).toHaveBeenNthCalledWith(2, 3, 0, 4, 0);
   });
 });

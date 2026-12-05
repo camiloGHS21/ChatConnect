@@ -46,8 +46,8 @@ const ProveedoresCard = ({
       proveedor_id: newSup.proveedor_id,
       nombre_proveedor: supObj?.nombre || 'Proveedor',
       numero_documento: supObj?.numero_documento || '',
-      referencia_proveedor: newSup.referencia_proveedor.trim() || 'PROV-9901',
-      precio_proveedor: parseFloat(newSup.precio_proveedor) || 85000,
+      referencia_proveedor: newSup.referencia_proveedor.trim(),
+      precio_proveedor: parseFloat(newSup.precio_proveedor) || 0,
       principal: shouldBePrincipal,
       estado: 'activo',
     });

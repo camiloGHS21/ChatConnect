@@ -38,6 +38,7 @@ export class UpdateProductoDto {
   estado_producto?: string;
   estado_publicacion?: string;
 
+  /** Se ignora al editar: el stock se ajusta desde Inventario. */
   existencia_inicial?: number;
 
   impuestos_compra?: ImpuestoItemDto[];

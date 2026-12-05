@@ -86,12 +86,12 @@ describe('ProductoUpdateRepository', () => {
         return params[1] === 1 && [1, 2].includes(Number(params[0])) ? [{ id_retencion: Number(params[0]) }] : [];
       }
       if (sql.includes('SELECT id_producto_atributo FROM public.producto_atributo')) return [];
-      if (sql.includes('SELECT id_producto_variante FROM public.producto_variante')) return [];
       if (sql.includes('INSERT INTO public.producto_atributo (')) return [{ id_producto_atributo: 30 }];
       if (sql.includes('INSERT INTO public.producto_variante (')) return [{ id_producto_variante: 55 }];
       return [];
     });
     query.mockImplementation(async (sql: string) => {
+      if (sql.includes('FROM public.producto_variante v')) return [];
       if (sql.includes('AS referencia_principal')) return [filaMeta];
       return [oldProd];
     });
@@ -150,18 +150,11 @@ describe('ProductoUpdateRepository', () => {
     expect(params[13]).toBe(false);
   });
 
-  it('actualiza el inventario incluso con existencia 0 y lo omite si no viene', async () => {
-    await repo.actualizarProducto(42, { existencia_inicial: 0 } as any);
-    expect(llamadasCon('INSERT INTO public.inventario')[0][1]).toEqual([1, 42, 0]);
+  it('no toca el inventario al editar, aunque el formulario envíe existencia_inicial', async () => {
+    await repo.actualizarProducto(42, { nombre: 'X', existencia_inicial: 10 } as any);
 
-    vi.resetAllMocks();
-    qr = crearQueryRunner();
-    createQueryRunner.mockReturnValue(qr);
-    qr.query.mockImplementation(async () => []);
-    query.mockImplementation(async (sql: string) => (sql.includes('AS referencia_principal') ? [filaMeta] : [oldProd]));
-
-    await repo.actualizarProducto(42, { nombre: 'X' } as any);
-    expect(llamadasCon('INSERT INTO public.inventario')).toHaveLength(0);
+    expect(llamadasCon('public.inventario')).toHaveLength(0);
+    expect(qr.commitTransaction).toHaveBeenCalledOnce();
   });
 
   it('reemplaza los impuestos de compra y venta eliminando los anteriores', async () => {
@@ -266,29 +259,30 @@ describe('ProductoUpdateRepository', () => {
     expect(llamadasCon('DELETE FROM public.producto_atributo_componente')).toHaveLength(0);
   });
 
-  it('reconstruye variantes borrando sus componentes previos', async () => {
-    qr.query.mockImplementation(async (sql: string) => {
-      if (sql.includes('SELECT id_producto_variante FROM public.producto_variante')) return [{ id_producto_variante: 20 }];
-      if (sql.includes('INSERT INTO public.producto_variante (')) return [{ id_producto_variante: 21 }];
-      return [];
-    });
-
+  it('sincroniza las variantes usando el precio del producto cuando no traen uno', async () => {
     await repo.actualizarProducto(42, {
       variantes: [{ sku: 'SKU-1', componentes: [{ componenteId: 7 }] }],
     } as any);
 
-    expect(llamadasCon('DELETE FROM public.variante_componente')[0][1]).toEqual([[20]]);
-    expect(llamadasCon('DELETE FROM public.producto_variante WHERE')[0][1]).toEqual([42]);
     expect(llamadasCon('INSERT INTO public.producto_variante (')[0][1]).toEqual([42, 'SKU-1', null, null, 178500, 'activo']);
-    expect(llamadasCon('INSERT INTO public.variante_componente').map((c) => c[1])).toEqual([[21, 7]]);
+    expect(llamadasCon('INSERT INTO public.variante_componente').map((c) => c[1])).toEqual([[55, 7]]);
+  });
+
+  it('no toca las variantes cuando el dto no las envía', async () => {
+    await repo.actualizarProducto(42, { nombre: 'X' } as any);
+
+    expect(llamadasCon('producto_variante')).toHaveLength(0);
   });
 
   it('sincroniza diferencial en Meta y retorna el producto consultado', async () => {
-    query.mockImplementation(async (sql: string) => (sql.includes('AS referencia_principal') ? [filaMeta] : [oldProd]));
+    query.mockImplementation(async (sql: string) => {
+      if (sql.includes('FROM public.producto_variante v')) return [{ sku: 'ANTERIOR' }];
+      return sql.includes('AS referencia_principal') ? [filaMeta] : [oldProd];
+    });
 
     const res = await repo.actualizarProducto(42, { nombre: 'X' } as any, 2);
 
-    expect(sincronizarDiferencialMeta).toHaveBeenCalledWith(filaMeta, 2);
+    expect(sincronizarDiferencialMeta).toHaveBeenCalledWith(filaMeta, 2, { principal: 'P-001', variantes: ['ANTERIOR'] });
     expect(getProductoPorId).toHaveBeenCalledWith(42, 2);
     expect(res).toEqual({ id_producto: 42 });
   });

@@ -6,9 +6,11 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { UpdateProductoDto } from '../dto/update-producto.dto.js';
-import { resolverUrlPublicaImagen } from './image-upload.helper.js';
+import { resolverUrlImagenGuardada } from './image-upload.helper.js';
 import { resolverRetencionProducto } from './producto-retencion.helper.js';
+import { sincronizarVariantes } from './producto-variante-update.helper.js';
 import { MetaCatalogRepository } from './meta-catalog.repository.js';
+import { refPrincipalDe, retailerIdsDeVariantes } from './meta-articulo.helper.js';
 import { ProductoQueryRepository } from './producto-query.repository.js';
 
 @Injectable()
@@ -22,7 +24,8 @@ export class ProductoUpdateRepository {
   ) { }
 
   /**
-   * Actualiza completamente un producto y sus entidades dependientes.
+   * Actualiza completamente un producto y sus entidades dependientes. No toca existencias: el stock
+   * se ajusta desde Inventario y `existencia_inicial` solo aplica al crear.
    */
   async actualizarProducto(productoId: number, dto: UpdateProductoDto, empresaId = 1) {
     const oldRows = await this.dataSource.query(
@@ -36,7 +39,8 @@ export class ProductoUpdateRepository {
          COALESCE(c.nombre, '') AS categoria_nombre,
          COALESCE(sc.nombre, '') AS subcategoria_nombre,
          img.url AS imagen_url,
-         GREATEST(0, COALESCE(inv.existencia, 0) - COALESCE(inv.reservado, 0)) AS disponible
+         GREATEST(0, COALESCE(inv.existencia, 0) - COALESCE(inv.reservado, 0)) AS disponible,
+         (SELECT pr.referencia FROM public.producto_referencia pr WHERE pr.producto_id = p.id_producto AND pr.estado = 'activo' ORDER BY pr.id_producto_referencia ASC LIMIT 1) AS referencia_anterior
        FROM public.producto p
        LEFT JOIN public.marca m ON m.id_marca = p.marca_id
        LEFT JOIN public.categoria c ON c.id_categoria = p.categoria_id
@@ -59,6 +63,12 @@ export class ProductoUpdateRepository {
     if (!oldProd) {
       throw new NotFoundException(`El producto con ID ${productoId} no fue encontrado`);
     }
+
+    // Con estas referencias puede estar publicado el producto antes de que el guardado las cambie.
+    const publicadoAntes = {
+      principal: refPrincipalDe({ ...oldProd, referencia_principal: oldProd.referencia_anterior }),
+      variantes: await retailerIdsDeVariantes(this.dataSource, productoId, empresaId),
+    };
 
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -126,17 +136,7 @@ export class ProductoUpdateRepository {
         ],
       );
 
-      // 2. Inventario
-      if (dto.existencia_inicial !== undefined) {
-        await queryRunner.query(
-          `INSERT INTO public.inventario (empresa_id, producto_id, existencia, reservado)
-           VALUES ($1, $2, $3, 0)
-           ON CONFLICT (empresa_id, producto_id) DO UPDATE SET existencia = EXCLUDED.existencia;`,
-          [empresaId, productoId, Number(dto.existencia_inicial) || 0],
-        );
-      }
-
-      // 3. Impuestos Compra
+      // 2. Impuestos Compra
       if (dto.impuestos_compra !== undefined) {
         await queryRunner.query(`DELETE FROM public.producto_impuesto_compra WHERE producto_id = $1;`, [productoId]);
         for (const imp of dto.impuestos_compra) {
@@ -150,7 +150,7 @@ export class ProductoUpdateRepository {
         }
       }
 
-      // 4. Impuestos Venta
+      // 3. Impuestos Venta
       if (dto.impuestos_venta !== undefined) {
         await queryRunner.query(`DELETE FROM public.producto_impuesto_venta WHERE producto_id = $1;`, [productoId]);
         for (const imp of dto.impuestos_venta) {
@@ -164,7 +164,7 @@ export class ProductoUpdateRepository {
         }
       }
 
-      // 5. Listas de Precios
+      // 4. Listas de Precios
       if (dto.listas_precios !== undefined) {
         await queryRunner.query(`DELETE FROM public.producto_lista_precio WHERE producto_id = $1;`, [productoId]);
         for (const lp of dto.listas_precios) {
@@ -185,7 +185,7 @@ export class ProductoUpdateRepository {
         }
       }
 
-      // 6. Asignación de catálogo; las condiciones tributarias se evalúan en la operación.
+      // 5. Asignación de catálogo; las condiciones tributarias se evalúan en la operación.
       if (dto.retenciones !== undefined) {
         const previas: { retencion_id: string | number }[] = await queryRunner.query(
           `SELECT pr.retencion_id FROM public.producto_retencion pr
@@ -213,7 +213,7 @@ export class ProductoUpdateRepository {
         }
       }
 
-      // 7. Referencias
+      // 6. Referencias
       if (dto.referencias !== undefined || dto.referencia !== undefined) {
         await queryRunner.query(`DELETE FROM public.producto_referencia WHERE producto_id = $1;`, [productoId]);
         const refsToInsert: { referencia: string; descripcion?: string | null; estado?: string | null }[] = [];
@@ -237,7 +237,7 @@ export class ProductoUpdateRepository {
         }
       }
 
-      // 8. Códigos de barras
+      // 7. Códigos de barras
       if (dto.codigos_barras !== undefined) {
         await queryRunner.query(`DELETE FROM public.producto_codigo_barras WHERE producto_id = $1;`, [productoId]);
         for (const cb of dto.codigos_barras) {
@@ -251,7 +251,7 @@ export class ProductoUpdateRepository {
         }
       }
 
-      // 9. Proveedores
+      // 8. Proveedores
       if (dto.proveedores !== undefined) {
         await queryRunner.query(`DELETE FROM public.producto_proveedor WHERE producto_id = $1;`, [productoId]);
         for (const prov of dto.proveedores) {
@@ -265,7 +265,7 @@ export class ProductoUpdateRepository {
         }
       }
 
-      // 10. SEO
+      // 9. SEO
       if (dto.titulo_seo !== undefined || dto.descripcion_seo !== undefined || dto.palabras_clave !== undefined || dto.slug !== undefined) {
         const slug = dto.slug && dto.slug.trim()
           ? dto.slug.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')
@@ -278,23 +278,23 @@ export class ProductoUpdateRepository {
         );
       }
 
-      // 11. Imágenes
+      // 10. Imágenes
       if (dto.imagenes !== undefined) {
         await queryRunner.query(`DELETE FROM public.producto_imagen WHERE producto_id = $1;`, [productoId]);
         for (let i = 0; i < dto.imagenes.length; i++) {
           const img = dto.imagenes[i];
           if (img.url) {
-            const publicUrl = await resolverUrlPublicaImagen(img.url);
+            const url = await resolverUrlImagenGuardada(img.url);
             await queryRunner.query(
               `INSERT INTO public.producto_imagen (producto_id, url, nombre, orden, principal, estado)
                VALUES ($1, $2, $3, $4, $5, 'activo');`,
-              [productoId, publicUrl || img.url, img.nombre || `Imagen ${i + 1}`, Number(img.orden) || i + 1, Boolean(img.principal !== undefined ? img.principal : i === 0)],
+              [productoId, url, img.nombre || `Imagen ${i + 1}`, Number(img.orden) || i + 1, Boolean(img.principal !== undefined ? img.principal : i === 0)],
             );
           }
         }
       }
 
-      // 12. Atributos y componentes
+      // 11. Atributos y componentes
       if (dto.atributos_asignados !== undefined) {
         const oldProdAttrs = await queryRunner.query(
           `SELECT id_producto_atributo FROM public.producto_atributo WHERE producto_id = $1;`,
@@ -333,40 +333,9 @@ export class ProductoUpdateRepository {
         }
       }
 
-      // 13. Variantes
+      // 12. Variantes
       if (dto.variantes !== undefined) {
-        const currentVars = await queryRunner.query(
-          `SELECT id_producto_variante FROM public.producto_variante WHERE producto_id = $1;`,
-          [productoId],
-        );
-        const varIds = currentVars.map((v: any) => v.id_producto_variante);
-        if (varIds.length > 0) {
-          await queryRunner.query(`DELETE FROM public.variante_componente WHERE producto_variante_id = ANY($1);`, [varIds]);
-        }
-        await queryRunner.query(`DELETE FROM public.producto_variante WHERE producto_id = $1;`, [productoId]);
-
-        for (const v of dto.variantes) {
-          if (v.sku) {
-            const varRes = await queryRunner.query(
-              `INSERT INTO public.producto_variante (producto_id, sku, codigo_barras, referencia, precio, estado)
-               VALUES ($1, $2, $3, $4, $5, $6) RETURNING id_producto_variante;`,
-              [productoId, v.sku.trim(), v.codigo_barras || null, v.referencia || null, Number(v.precio) || precioImpuesto, v.estado || 'activo'],
-            );
-            const varId = varRes[0]?.id_producto_variante;
-            if (varId && v.componentes && Array.isArray(v.componentes)) {
-              for (const c of v.componentes) {
-                const compId = Number(c.componenteId || c.id_atributo_componente || c.comp_id || c.id);
-                if (compId && !isNaN(compId)) {
-                  await queryRunner.query(
-                    `INSERT INTO public.variante_componente (producto_variante_id, atributo_componente_id)
-                     VALUES ($1, $2) ON CONFLICT DO NOTHING;`,
-                    [varId, compId],
-                  );
-                }
-              }
-            }
-          }
-        }
+        await sincronizarVariantes(queryRunner, productoId, dto.variantes, precioImpuesto);
       }
 
       await queryRunner.commitTransaction();
@@ -378,20 +347,23 @@ export class ProductoUpdateRepository {
       if (!queryRunner.isReleased) await queryRunner.release();
     }
 
-    // 14. Sincronización diferencial en Meta
+    // 13. Sincronización diferencial en Meta
     try {
       const updatedRows = await this.dataSource.query(
         `SELECT p.id_producto, p.codigo_interno, p.nombre, p.descripcion_corta, p.descripcion_larga,
-                p.precio_base, p.precio_impuesto,
+                p.precio_base, p.precio_impuesto, p.fb_product_id,
                 COALESCE(
                   (SELECT pr.referencia FROM public.producto_referencia pr WHERE pr.producto_id = p.id_producto AND pr.estado = 'activo' ORDER BY pr.id_producto_referencia ASC LIMIT 1),
                   p.codigo_interno
-                ) AS referencia_principal
+                ) AS referencia_principal,
+                GREATEST(0, COALESCE(
+                  (SELECT SUM(i.existencia - i.reservado) FROM public.inventario i WHERE i.producto_id = p.id_producto AND i.empresa_id = $2), 0
+                )) AS disponible
          FROM public.producto p WHERE p.id_producto = $1;`,
-        [productoId],
+        [productoId, empresaId],
       );
       if (updatedRows[0]) {
-        await this.metaCatalogRepo.sincronizarDiferencialMeta(updatedRows[0], empresaId);
+        await this.metaCatalogRepo.sincronizarDiferencialMeta(updatedRows[0], empresaId, publicadoAntes);
       }
     } catch (metaErr: any) {
       this.logger.warn(`Error en sync diferencial tras actualizar producto: ${metaErr.message}`);

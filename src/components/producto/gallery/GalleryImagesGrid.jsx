@@ -1,4 +1,5 @@
 
+import { useState } from 'react';
 import { Row, Col, Card, Badge, Button, Form } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 
@@ -13,6 +14,8 @@ const GalleryImagesGrid = ({
   onUpdateOrder,
   triggerDeleteConfirm,
 }) => {
+  const [fallidas, setFallidas] = useState([]);
+
   const handleDelete = (img) => {
     if (triggerDeleteConfirm) {
       triggerDeleteConfirm({
@@ -44,16 +47,20 @@ const GalleryImagesGrid = ({
             <Col xl={3} lg={4} sm={6} key={img.id}>
               <Card className={`border shadow-none h-100 ${img.principal ? 'border-primary border-2' : ''}`}>
                 <div className="position-relative bg-body-tertiary rounded-top text-center p-2" style={{ height: '160px' }}>
-                  <img
-                    src={img.url}
-                    alt={img.nombre || 'Imagen del producto'}
-                    className="img-fluid rounded"
-                    style={{ maxHeight: '100%', objectFit: 'contain' }}
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = 'https://iili.io/nYj72us.jpg';
-                    }}
-                  />
+                  {fallidas.includes(img.url) ? (
+                    <div className="h-100 d-flex flex-column align-items-center justify-content-center text-muted fs-12">
+                      <IconifyIcon icon="bx:image" className="fs-32 mb-1" />
+                      No se pudo mostrar la imagen
+                    </div>
+                  ) : (
+                    <img
+                      src={img.url}
+                      alt={img.nombre || 'Imagen del producto'}
+                      className="img-fluid rounded"
+                      style={{ maxHeight: '100%', objectFit: 'contain' }}
+                      onError={() => setFallidas((previas) => [...previas, img.url])}
+                    />
+                  )}
                   {img.principal && (
                     <Badge bg="primary" className="position-absolute top-0 start-0 m-2 px-2 py-1 fs-11 shadow-sm">
                       <IconifyIcon icon="bx:star" className="me-1" />
@@ -67,7 +74,7 @@ const GalleryImagesGrid = ({
                     style={{ width: '26px', height: '26px' }}
                     onClick={() => handleDelete(img)}
                     title="Eliminar imagen"
-                                        aria-label="Eliminar imagen"
+                    aria-label="Eliminar imagen"
                   >
                     <IconifyIcon icon="bx:x" className="fs-16" />
                   </Button>
@@ -78,7 +85,7 @@ const GalleryImagesGrid = ({
                     {img.nombre}
                   </p>
                   <div className="d-flex align-items-center justify-content-between mb-2">
-                    <span className="text-muted fs-11">{img.tamano || '142 KB'}</span>
+                    <span className="text-muted fs-11">{img.tamano}</span>
                     <div className="d-flex align-items-center gap-1">
                       <span className="fs-11 text-muted">Orden:</span>
                       <Form.Control
