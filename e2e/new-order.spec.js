@@ -63,3 +63,27 @@ test('categorías, subcategorías y selección de atributos antes de agregar', a
     estado: 'pendiente', items: [{ producto_id: 3, cantidad: 2, variante_id: 301, componentes: [42] }],
   });
 });
+
+test('los nombres largos de las categorías no se parten a media palabra', async ({ page, app }) => {
+  await app.loginSession();
+  const nombres = ['Herramientas', 'Electrodomésticos', 'Refrigeración', 'Ferretería general'];
+  app.overrides.set('GET /pedido/categorias', {
+    body: nombres.map((nombre, i) => ({ id: i + 1, nombre, icono: null, imagen: null, subcategorias: [] })),
+  });
+  await page.goto('/pedidos/nuevo');
+  const grupo = page.getByRole('group', { name: 'Categorías' });
+  await expect(grupo.getByRole('button', { name: /Electrodomésticos/ })).toBeVisible();
+
+  const partidas = await grupo.locator('.np-categoria-nombre').evaluateAll(async (elementos) => {
+    await document.fonts.ready;
+    return elementos.flatMap((elemento) => [...elemento.textContent.matchAll(/\S+/g)]
+      .filter((palabra) => {
+        const rango = document.createRange();
+        rango.setStart(elemento.firstChild, palabra.index);
+        rango.setEnd(elemento.firstChild, palabra.index + palabra[0].length);
+        return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+      })
+      .map((palabra) => palabra[0]));
+  });
+  expect(partidas).toEqual([]);
+});

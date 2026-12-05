@@ -17,8 +17,10 @@
 @media (min-width: 768px) {
   .np-categorias {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   }
+
+  .np-categorias .np-categoria { max-width: none; }
 
   .np-subcategorias { flex-wrap: wrap; }
 }
@@ -44,8 +46,11 @@
 
 // Categorías
 .np-categoria {
+  position: relative;
   display: flex;
-  flex: 1 0 96px;
+  flex: 1 0 auto;
+  min-width: 104px;
+  max-width: 160px;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
@@ -74,8 +79,9 @@
 
 .np-categoria-icono { color: var(--bs-primary); font-size: 22px; }
 .np-categoria-imagen { width: 26px; height: 26px; border-radius: var(--bs-border-radius-sm); object-fit: cover; }
-.np-categoria-pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; width: 100%; }
-.np-categoria-total { font-size: 11.5px; opacity: 0.65; }
+.np-categoria-pie { width: 100%; }
+// El total va en la esquina para que el nombre disponga de todo el ancho de la tarjeta.
+.np-categoria-total { position: absolute; top: 9px; right: 10px; font-size: 11.5px; opacity: 0.65; }
 
 .np-categoria-nombre {
   display: -webkit-box;
@@ -85,7 +91,9 @@
   line-height: 1.25;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  overflow-wrap: anywhere;
+  // Solo una palabra más ancha que la tarjeta se divide, con guion.
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 // Productos en cuadrícula
