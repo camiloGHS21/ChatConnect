@@ -15,16 +15,99 @@
 
 .np-carrito { flex: 1; min-height: 0; overflow-y: auto; }
 
-// En pantallas anchas todo cabe en la ventana: los productos se desplazan y «Cobrar» queda a la vista.
+// Franja superior: volver, empresa y usuario.
+.np-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  margin-bottom: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--bs-card-bg, var(--bs-body-bg));
+}
+
+.np-volver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+
+.np-tienda,
+.np-iniciales {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--bs-border-radius);
+  background: rgba(var(--bs-primary-rgb), 0.12);
+  color: var(--bs-primary);
+  font-size: 18px;
+}
+
+.np-iniciales { border-radius: 50%; font-size: 13px; font-weight: 700; }
+
+.np-cabecera-titulo {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+}
+
+.np-usuario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 220px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+// Buscador y categorías: en pantallas pequeñas se quedan pegados bajo la barra superior.
+.np-productos { min-width: 0; }
+
+.np-fijo {
+  position: sticky;
+  top: var(--bs-topbar-height);
+  z-index: 10;
+  padding: 8px 0 4px;
+  background: var(--bs-body-bg);
+}
+
+// En pantallas bajas (móvil horizontal) fijar tanto espacio taparía los productos.
+@media (max-height: 640px) and (max-width: 1199.98px) {
+  .np-fijo { position: static; }
+}
+
+.np-buscador-tarjeta { margin-bottom: 10px; }
+.np-buscador-tarjeta .card-body { padding: 10px; }
+.np-titulo-lista { margin: 4px 0 10px; }
+.np-lista { padding-bottom: 8px; }
+
+// En pantallas anchas todo cabe en la ventana: solo la lista de productos se desplaza y «Cobrar» queda a la vista.
 @media (min-width: 1200px) and (min-height: 720px) {
   .np-columnas {
-    height: calc(100vh - var(--bs-topbar-height) - 90px);
-    min-height: 640px;
+    height: calc(100vh - var(--bs-topbar-height) - 118px);
+    min-height: 560px;
 
     > * { height: 100%; }
   }
 
-  .np-columna-productos { overflow-y: auto; }
+  .np-columna-productos { display: flex; flex-direction: column; min-height: 0; }
+  .np-productos { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .np-fijo { position: static; flex: none; padding-top: 0; background: transparent; }
+  .np-lista { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 4px 8px 2px; }
   .np-venta { height: 100%; margin-bottom: 0; }
   .np-bloque-carrito { flex: 1 1 0; min-height: 0; }
 }
