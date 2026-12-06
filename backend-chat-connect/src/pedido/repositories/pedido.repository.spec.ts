@@ -205,21 +205,32 @@ describe('PedidoRepository', () => {
 
   it('obtenerKpis convierte los agregados crudos a números', async () => {
     qb.getRawOne.mockResolvedValueOnce({
-      total: '10',
-      total_ventas: '500000',
-      en_curso: '3',
+      pendientes: '4',
+      preparacion: '3',
+      despachados: '1',
       entregados: '2',
     });
 
     const kpis = await repo.obtenerKpis(1);
 
     expect(kpis).toEqual({
-      totalOrders: 10,
-      totalVentas: 500000,
-      totalEnCurso: 3,
+      totalPendientes: 4,
+      totalPreparacion: 3,
+      totalDespachados: 1,
       totalEntregados: 2,
     });
-    expect(qb.select).toHaveBeenCalledWith('COUNT(*)', 'total');
+    expect(qb.select).toHaveBeenCalledWith(
+      "COUNT(CASE WHEN p.estado = 'pendiente' THEN 1 END)",
+      'pendientes',
+    );
+    expect(qb.addSelect).toHaveBeenCalledWith(
+      "COUNT(CASE WHEN p.estado = 'en_preparacion' THEN 1 END)",
+      'preparacion',
+    );
+    expect(qb.addSelect).toHaveBeenCalledWith(
+      "COUNT(CASE WHEN p.estado = 'despachado' THEN 1 END)",
+      'despachados',
+    );
     expect(qb.where).toHaveBeenCalledWith('p.empresaId = :empresaId', { empresaId: 1 });
   });
 
@@ -227,9 +238,9 @@ describe('PedidoRepository', () => {
     qb.getRawOne.mockResolvedValueOnce(undefined);
 
     await expect(repo.obtenerKpis(1)).resolves.toEqual({
-      totalOrders: 0,
-      totalVentas: 0,
-      totalEnCurso: 0,
+      totalPendientes: 0,
+      totalPreparacion: 0,
+      totalDespachados: 0,
       totalEntregados: 0,
     });
   });

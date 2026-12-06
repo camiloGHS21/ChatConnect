@@ -49,28 +49,23 @@ export class PedidoRepository {
   }
 
   /**
-   * Obtiene los KPIs de facturación y volumen de pedidos para el dashboard.
+   * Cuenta los pedidos de la empresa por cada estado del tablero (mismos estados que las pestañas
+   * de la pantalla de pedidos).
    */
   async obtenerKpis(empresaId: number) {
     const res = await this.pedidoRepo
       .createQueryBuilder('p')
-      .select('COUNT(*)', 'total')
-      .addSelect('COALESCE(SUM(p.total), 0)', 'total_ventas')
-      .addSelect(
-        "COUNT(CASE WHEN p.estado IN ('en_preparacion', 'despachado', 'pendiente', 'confirmado') THEN 1 END)",
-        'en_curso',
-      )
-      .addSelect(
-        "COUNT(CASE WHEN p.estado = 'entregado' THEN 1 END)",
-        'entregados',
-      )
+      .select("COUNT(CASE WHEN p.estado = 'pendiente' THEN 1 END)", 'pendientes')
+      .addSelect("COUNT(CASE WHEN p.estado = 'en_preparacion' THEN 1 END)", 'preparacion')
+      .addSelect("COUNT(CASE WHEN p.estado = 'despachado' THEN 1 END)", 'despachados')
+      .addSelect("COUNT(CASE WHEN p.estado = 'entregado' THEN 1 END)", 'entregados')
       .where('p.empresaId = :empresaId', { empresaId })
       .getRawOne();
 
     return {
-      totalOrders: Number(res?.total || 0),
-      totalVentas: Number(res?.total_ventas || 0),
-      totalEnCurso: Number(res?.en_curso || 0),
+      totalPendientes: Number(res?.pendientes || 0),
+      totalPreparacion: Number(res?.preparacion || 0),
+      totalDespachados: Number(res?.despachados || 0),
       totalEntregados: Number(res?.entregados || 0),
     };
   }

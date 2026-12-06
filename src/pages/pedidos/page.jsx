@@ -18,10 +18,10 @@ const PedidosPage = () => {
     setShowDetailModal,
     filteredOrders,
     loading,
-    totalOrders,
-    totalVentas,
+    totalPendientes,
+    totalPreparacion,
+    totalDespachados,
     totalEntregados,
-    totalEnCurso,
     handleOpenDetail,
     handleUpdateStatus,
     handleNotificarDespachoChat,
@@ -46,10 +46,10 @@ const PedidosPage = () => {
       </div>
 
       <PedidosKpiCards
-        totalOrders={totalOrders}
-        totalEnCurso={totalEnCurso}
+        totalPendientes={totalPendientes}
+        totalPreparacion={totalPreparacion}
+        totalDespachados={totalDespachados}
         totalEntregados={totalEntregados}
-        totalVentas={totalVentas}
       />
 
       <PedidosTable

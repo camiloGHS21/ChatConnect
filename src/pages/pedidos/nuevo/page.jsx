@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Button, Card, Col, Row } from 'react-bootstrap';
 import PageMetaData from '@/components/PageTitle';
-import PageBreadcrumb from '@/components/layout/PageBreadcrumb';
 import { formatoCop } from '../utils/pedidoFormato';
+import CabeceraVenta from './components/CabeceraVenta';
 import PanelProductos from './components/PanelProductos';
 import PanelVenta from './components/PanelVenta';
 import PedidoExitoso from './components/PedidoExitoso';
@@ -29,7 +29,7 @@ const NuevoPedidoPage = () => {
   return (
     <div className="np-pos">
       <PageMetaData title="Nuevo pedido - ChatConnect" />
-      <PageBreadcrumb title="Nuevo pedido" subName="Pedidos" subTo="/pedidos" />
+      <CabeceraVenta />
 
       <Row className="gx-3 np-columnas">
         <Col xl={7} className="np-columna-productos">

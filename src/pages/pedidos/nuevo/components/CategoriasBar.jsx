@@ -24,7 +24,7 @@ const CategoriasBar = ({ catalogo }) => {
   const subcategorias = categoria?.subcategorias || [];
 
   return (
-    <div className="mb-3">
+    <div className="mb-1">
       <div className="np-categorias" role="group" aria-label="Categorías">
         <Categoria activa={!categoria} icono="mdi:view-grid-outline" nombre="Todos" total={productos.length} onClick={() => elegirCategoria(null)} />
         {categorias.map((c) => (

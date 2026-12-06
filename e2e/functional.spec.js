@@ -219,3 +219,15 @@ test('cliente nuevo valida nombre y WhatsApp en el modal sin crear registros', a
   await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(dialog).toHaveCount(0);
 });
+
+test('las tarjetas de pedidos muestran el total por estado que entrega el API', async ({ page, app }) => {
+  await openAuthenticated(page, app, '/pedidos');
+  const tarjetas = [
+    ['Total Pendientes', '1'], ['Total Preparación', '0'], ['Total Despachados', '0'], ['Total Entregados', '1'],
+  ];
+  for (const [titulo, total] of tarjetas) {
+    const tarjeta = page.locator('.card', { has: page.getByText(titulo, { exact: true }) }).first();
+    await expect(tarjeta.locator('h4')).toHaveText(total);
+  }
+  await expect(page.getByText('Facturación Total', { exact: true })).toHaveCount(0);
+});
