@@ -24,7 +24,7 @@ export function createApi() {
         '/pedido': state.orders,
         '/pedido/catalogo': saleCatalog,
         '/pedido/categorias': saleCategories,
-        '/pedido/kpis': { totalOrders: 2, totalVentas: 83300, totalEnCurso: 1, totalEntregados: 1 },
+        '/pedido/kpis': { totalPendientes: 1, totalPreparacion: 0, totalDespachados: 0, totalEntregados: 1 },
         '/pedido/1': state.orders[0], '/pedido/2': state.orders[1],
         '/empresa/perfil': state.company, '/consecutivos': state.sequences,
         '/empresa-datos/resumen': { clientes: 2, productos: 2, pedidos: 2, mensajes: 2, conversaciones: 1, categorias: 1, marcas: 1, carritos: 0, procesamientos_ia: 0 },

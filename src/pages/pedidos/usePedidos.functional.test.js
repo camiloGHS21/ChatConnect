@@ -10,7 +10,7 @@ const orders = [
   { id: 12, numero_pedido: 'PED-12', cliente_nombre: 'Luis', whatsapp: '300222', cliente_id: 8, estado: 'entregado', total: 8000 },
   { id: 13, estado: 'pendiente', total: 'no-numérico' },
 ];
-const metrics = { totalOrders: 30, totalVentas: 600000, totalEnCurso: 10, totalEntregados: 20 };
+const metrics = { totalPendientes: 6, totalPreparacion: 3, totalDespachados: 1, totalEntregados: 20 };
 const listUrl = '/pedido?empresa_id=1';
 const kpiUrl = '/pedido/kpis?empresa_id=1';
 const detailUrl = '/pedido/11?empresa_id=1';
@@ -71,16 +71,18 @@ test('lista nula y métricas nulas producen estado vacío estable', async (t) =>
   await mount();
   assert.deepEqual(state().orders, []);
   assert.deepEqual(ids(), []);
-  assert.equal(state().totalOrders, 0);
-  assert.equal(state().totalVentas, 0);
+  assert.equal(state().totalPendientes, 0);
+  assert.equal(state().totalPreparacion, 0);
+  assert.equal(state().totalDespachados, 0);
+  assert.equal(state().totalEntregados, 0);
   assert.equal(state().loading, false);
 });
 
-test('sin KPIs usa longitud y suma numérica de pedidos sin propagar NaN', async (t) => {
+test('sin KPIs las cuatro tarjetas quedan en cero sin propagar NaN', async (t) => {
   mockGet(t, { [kpiUrl]: null });
   await mount();
-  assert.equal(state().totalOrders, 3);
-  assert.equal(state().totalVentas, 20500);
+  assert.equal(state().orders.length, 3);
+  for (const key of Object.keys(metrics)) assert.equal(state()[key], 0);
 });
 
 for (const [term, expected] of [
@@ -135,7 +137,7 @@ test('cambiar estado espera confirmación y sincroniza lista, detalle abierto y 
   t.mock.method(h.http, 'patch', () => patch.promise);
   await mount();
   await h.click('Detalle 11');
-  mockGet(t, { [kpiUrl]: { ...metrics, totalEnCurso: 9, totalEntregados: 21 } });
+  mockGet(t, { [kpiUrl]: { ...metrics, totalPendientes: 5, totalEntregados: 21 } });
   await h.click('Entregar 11');
   assert.equal(state().orders[0].estado, 'pendiente');
   assert.deepEqual(h.http.patch.mock.calls[0].arguments, [
@@ -148,7 +150,7 @@ test('cambiar estado espera confirmación y sincroniza lista, detalle abierto y 
   assert.equal(state().selectedOrder.items.length, 1);
   assert.deepEqual(state().orders[1], orders[1]);
   assert.equal(state().totalEntregados, 21);
-  assert.equal(state().totalEnCurso, 9);
+  assert.equal(state().totalPendientes, 5);
 });
 
 test('rechazo de cambio de estado conserva lista, detalle y KPIs', async (t) => {

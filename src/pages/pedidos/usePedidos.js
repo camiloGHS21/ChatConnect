@@ -26,9 +26,9 @@ export const usePedidos = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [kpis, setKpis] = useState({
-    totalOrders: 0,
-    totalVentas: 0,
-    totalEnCurso: 0,
+    totalPendientes: 0,
+    totalPreparacion: 0,
+    totalDespachados: 0,
     totalEntregados: 0,
   });
 
@@ -103,10 +103,6 @@ export const usePedidos = () => {
 
     return matchesStatus && matchesSearch;
   });
-
-  const totalVentas = kpis.totalVentas || orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
-  const totalEntregados = kpis.totalEntregados;
-  const totalEnCurso = kpis.totalEnCurso;
 
   const handleOpenDetail = async (order) => {
     setSelectedOrder(order);
@@ -207,10 +203,10 @@ export const usePedidos = () => {
     orders,
     filteredOrders,
     loading,
-    totalOrders: kpis.totalOrders || orders.length,
-    totalVentas,
-    totalEntregados,
-    totalEnCurso,
+    totalPendientes: kpis.totalPendientes,
+    totalPreparacion: kpis.totalPreparacion,
+    totalDespachados: kpis.totalDespachados,
+    totalEntregados: kpis.totalEntregados,
     cargarDatos,
     ultimaActualizacion,
     handleOpenDetail,
