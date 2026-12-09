@@ -4,7 +4,7 @@ import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import BuscadorProductos from './BuscadorProductos';
 import CategoriasBar from './CategoriasBar';
 import ProductosGrid from './ProductosGrid';
-import ProductosLista from './ProductosLista';
+import { ProductosLista, ProductosListaMovil } from './ProductosLista';
 
 const POR_PAGINA = 36;
 const VISTAS = [
@@ -18,9 +18,10 @@ const Esqueleto = () => (
   </div>
 );
 
-const Resultados = ({ catalogo, venta, onElegir }) => {
+const Resultados = ({ catalogo, venta, movil, onElegir }) => {
   const { visibles, vista } = catalogo;
   const [limite, setLimite] = useState(POR_PAGINA);
+  const tabla = vista === 'lista' && !movil;
 
   if (!visibles.length) {
     return (
@@ -32,10 +33,13 @@ const Resultados = ({ catalogo, venta, onElegir }) => {
       </Card>
     );
   }
-  if (vista === 'lista') return <ProductosLista productos={visibles} cantidadDe={venta.cantidadDe} onAgregar={onElegir} />;
+  if (tabla) return <ProductosLista productos={visibles} cantidadDe={venta.cantidadDe} onAgregar={onElegir} />;
+  const pagina = visibles.slice(0, limite);
   return (
     <>
-      <ProductosGrid productos={visibles.slice(0, limite)} cantidadDe={venta.cantidadDe} onAgregar={onElegir} />
+      {vista === 'lista'
+        ? <ProductosListaMovil productos={pagina} cantidadDe={venta.cantidadDe} onAgregar={onElegir} />
+        : <ProductosGrid productos={pagina} venta={venta} movil={movil} onAgregar={onElegir} />}
       {visibles.length > limite && (
         <div className="text-center mt-3">
           <Button variant="soft-primary" onClick={() => setLimite(limite + POR_PAGINA)}>Ver más productos</Button>
@@ -45,27 +49,28 @@ const Resultados = ({ catalogo, venta, onElegir }) => {
   );
 };
 
-const PanelProductos = ({ catalogo, venta, onElegir }) => {
+const Resultado = ({ total, className }) => <span className={`text-muted fs-13 ${className}`}>{total} resultados</span>;
+
+const PanelProductos = ({ catalogo, venta, onElegir, movil = false }) => {
   const { productos, visibles, categoria, subcategoria, filtro, vista, setVista, loading, error, cargar } = catalogo;
 
   return (
-    <div className="np-productos">
+    <section className="np-productos" aria-label="Productos">
       {/* Buscador y categorías quedan fijos: solo la lista de productos se desplaza. */}
       <div className="np-fijo">
-        <Card className="np-buscador-tarjeta">
-          <Card.Body>
-            <BuscadorProductos productos={productos} loading={loading} onSeleccionar={onElegir} />
-          </Card.Body>
-        </Card>
+        <BuscadorProductos movil={movil} productos={productos} loading={loading} onSeleccionar={onElegir} />
         <CategoriasBar catalogo={catalogo} />
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 np-titulo-lista">
-          <h2 className="h5 mb-0 fw-semibold">{subcategoria?.nombre || categoria?.nombre || 'Todos los productos'}</h2>
+        <div className="np-titulo-lista">
+          <div className="np-recorte">
+            <h2 className="h5 mb-0 fw-semibold text-truncate">{subcategoria?.nombre || categoria?.nombre || 'Todos los productos'}</h2>
+            {movil && <Resultado total={visibles.length} className="d-block" />}
+          </div>
           <div className="d-flex align-items-center gap-3">
-            <span className="text-muted fs-13">{visibles.length} resultados</span>
-            <ButtonGroup size="sm" aria-label="Tipo de vista">
+            {!movil && <Resultado total={visibles.length} />}
+            <ButtonGroup size="sm" aria-label="Tipo de vista" className="np-vistas">
               {VISTAS.map((v) => (
                 <Button key={v.id} variant="outline-primary" active={vista === v.id} aria-pressed={vista === v.id} onClick={() => setVista(v.id)}>
-                  <IconifyIcon icon={v.icono} className="me-1" />{v.label}
+                  <IconifyIcon icon={v.icono} className="me-1" /><span className="np-vista-texto">{v.label}</span>
                 </Button>
               ))}
             </ButtonGroup>
@@ -80,9 +85,9 @@ const PanelProductos = ({ catalogo, venta, onElegir }) => {
             <Button size="sm" variant="outline-danger" onClick={cargar}>Reintentar</Button>
           </Alert>
         )}
-        {loading ? <Esqueleto /> : <Resultados key={`${filtro.categoriaId}-${filtro.subcategoriaId}`} catalogo={catalogo} venta={venta} onElegir={onElegir} />}
+        {loading ? <Esqueleto /> : <Resultados key={`${filtro.categoriaId}-${filtro.subcategoriaId}`} catalogo={catalogo} venta={venta} movil={movil} onElegir={onElegir} />}
       </div>
-    </div>
+    </section>
   );
 };
 

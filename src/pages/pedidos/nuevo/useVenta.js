@@ -122,6 +122,7 @@ export default function useVenta({ productos, onGuardado }) {
     cerrarExito: () => setExito(null),
     ventas,
     cantidadDe: (id) => lineas.filter((l) => l.id === id).reduce((s, l) => s + l.cantidad, 0),
+    lineaDe: (id) => lineas.find((l) => l.id === id),
     disponiblePara,
     agregar,
     fijarCantidad,

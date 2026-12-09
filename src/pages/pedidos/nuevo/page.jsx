@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Button, Card, Col, Row } from 'react-bootstrap';
+import clsx from 'clsx';
 import PageMetaData from '@/components/PageTitle';
-import { formatoCop } from '../utils/pedidoFormato';
-import CabeceraVenta from './components/CabeceraVenta';
-import PanelProductos from './components/PanelProductos';
-import PanelVenta from './components/PanelVenta';
 import PedidoExitoso from './components/PedidoExitoso';
+import PosEscritorio from './components/PosEscritorio';
+import PosMovil from './components/PosMovil';
 import SelectorOpciones from './components/SelectorOpciones';
 import useCatalogoVenta from './useCatalogoVenta';
+import useEsMovil from './useEsMovil';
 import useVenta from './useVenta';
 import { faltantes, seleccionInicial, tieneOpciones, varianteDeCodigo } from './utils/opciones';
 
@@ -15,6 +14,8 @@ const NuevoPedidoPage = () => {
   const catalogo = useCatalogoVenta();
   const venta = useVenta({ productos: catalogo.productos, onGuardado: catalogo.cargar });
   const [porConfigurar, setPorConfigurar] = useState(null);
+  const movil = useEsMovil();
+  const Pos = movil ? PosMovil : PosEscritorio;
 
   /** Sin opciones se agrega de una; un código de variante completo también; lo demás abre el selector. */
   const elegir = (producto, codigo = '') => {
@@ -27,27 +28,10 @@ const NuevoPedidoPage = () => {
   };
 
   return (
-    <div className="np-pos">
+    <div className={clsx('np-pos', movil ? 'np-movil' : 'np-escritorio')}>
       <PageMetaData title="Nuevo pedido - ChatConnect" />
-      <CabeceraVenta />
+      <Pos catalogo={catalogo} venta={venta} onElegir={elegir} />
 
-      <Row className="gx-3 np-columnas">
-        <Col xl={7} className="np-columna-productos">
-          <PanelProductos catalogo={catalogo} venta={venta} onElegir={elegir} />
-        </Col>
-        <Col xl={5} className="np-columna-venta">
-          <Card as="aside" id="np-venta" className="np-venta" aria-label="Venta actual">
-            <PanelVenta catalogo={catalogo} venta={venta} />
-          </Card>
-        </Col>
-      </Row>
-
-      {venta.unidades > 0 && (
-        <Button className="np-flotante d-xl-none" onClick={() => document.getElementById('np-venta')?.scrollIntoView({ behavior: 'smooth' })}>
-          <span>Ver venta · {venta.unidades} und</span>
-          <strong>{formatoCop(venta.totales.total)}</strong>
-        </Button>
-      )}
       {porConfigurar && (
         <SelectorOpciones
           producto={porConfigurar.producto}

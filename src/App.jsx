@@ -12,6 +12,7 @@ import ChatPage from './pages/chat/page';
 import ConfiguracionPage from './pages/configuracion/page';
 import AuthLayout from './layouts/AuthLayout';
 import AdminLayout from './layouts/AdminLayout';
+import PosLayout from './layouts/PosLayout';
 import AppProvidersWrapper from './components/wrappers/AppProvidersWrapper';
 import { useAuthContext } from './context/useAuthContext';
 import { esAdmin, rolDeSesion } from './helpers/roles';
@@ -20,6 +21,13 @@ function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuthContext();
   if (!isAuthenticated) return <Navigate to="/auth/sign-in" replace />;
   return <AdminLayout>{children}</AdminLayout>;
+}
+
+/** Punto de venta: exige sesión pero ocupa toda la pantalla, sin el menú del panel. */
+function PosRoute({ children }) {
+  const { isAuthenticated } = useAuthContext();
+  if (!isAuthenticated) return <Navigate to="/auth/sign-in" replace />;
+  return <PosLayout>{children}</PosLayout>;
 }
 
 /** Rutas solo para administradores: el asesor vuelve al inicio (el backend igual responde 403). */
@@ -54,7 +62,7 @@ function AppRoutes() {
       <Route path="/ecommerce/products/create" element={<AdminRoute><CreateProduct /></AdminRoute>} />
       <Route path="/inventario" element={<AdminRoute><InventarioPage /></AdminRoute>} />
       <Route path="/pedidos" element={<ProtectedRoute><PedidosPage /></ProtectedRoute>} />
-      <Route path="/pedidos/nuevo" element={<ProtectedRoute><NuevoPedidoPage /></ProtectedRoute>} />
+      <Route path="/pedidos/nuevo" element={<PosRoute><NuevoPedidoPage /></PosRoute>} />
       <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
       <Route path="/configuracion" element={<Navigate to="/configuracion/empresa" replace />} />
       <Route path="/configuracion/:seccion" element={<AdminRoute><ConfiguracionPage /></AdminRoute>} />

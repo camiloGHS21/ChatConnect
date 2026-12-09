@@ -12,6 +12,7 @@ const ReactTable = ({
   rowsPerPageList,
   tableClass,
   theadClass,
+  rowClassName,
 }) => {
   const [pagination, setPagination] = useState({
     pageIndex: 0,
@@ -57,7 +58,7 @@ const ReactTable = ({
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id}>
+            <tr key={row.id} className={rowClassName?.(row.original)}>
               {row.getVisibleCells().map((cell) => (
                 <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
               ))}

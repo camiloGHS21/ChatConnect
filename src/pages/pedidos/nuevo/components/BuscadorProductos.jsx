@@ -35,7 +35,7 @@ const sinIndicadores = {
 const enEscritorio = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 992px)').matches;
 
 /** Select inteligente de productos: filtra al escribir, admite lector de códigos y se abre con F2. */
-const BuscadorProductos = ({ productos, loading, onSeleccionar }) => {
+const BuscadorProductos = ({ productos, loading, movil = false, onSeleccionar }) => {
   const selectRef = useRef(null);
   const [texto, setTexto] = useState('');
   const [alcance, setAlcance] = useState('todo');
@@ -56,7 +56,7 @@ const BuscadorProductos = ({ productos, loading, onSeleccionar }) => {
   };
 
   return (
-    <div>
+    <div className="np-busqueda">
       <div className="d-flex gap-2">
         <div className="flex-grow-1 np-recorte">
           <ReactSelect
@@ -69,7 +69,9 @@ const BuscadorProductos = ({ productos, loading, onSeleccionar }) => {
               <span className="d-flex align-items-center gap-2">
                 <IconifyIcon icon="iconamoon:search" className="fs-20 flex-shrink-0" />
                 <span className="text-truncate">
-                  {alcance === 'codigo' ? 'Escanea o escribe el código de barras…' : 'Buscar por nombre, código de barras o referencia…'}
+                  {alcance === 'codigo'
+                    ? 'Escanea o escribe el código de barras…'
+                    : movil ? 'Nombre, código o referencia' : 'Buscar por nombre, código de barras o referencia…'}
                 </span>
               </span>
             }
@@ -95,15 +97,15 @@ const BuscadorProductos = ({ productos, loading, onSeleccionar }) => {
             ariaLiveMessages={selectSpanishMessages}
           />
         </div>
-        <Button variant="soft-primary" className="d-flex align-items-center gap-2 px-3" onClick={escanear} aria-label="Escanear">
+        <Button variant="light" className="np-escanear d-flex align-items-center gap-2" onClick={escanear} aria-label="Escanear">
           <IconifyIcon icon="mdi:barcode-scan" className="fs-20" />
-          <span className="d-none d-sm-inline">Escanear</span>
+          {!movil && <span>Escanear</span>}
         </Button>
       </div>
-      <div className="d-flex flex-wrap align-items-center gap-2 mt-3">
-        <span className="text-muted fs-13">Buscar en:</span>
+      <div className="np-alcances">
+        {!movil && <span className="text-muted fs-13">Buscar en:</span>}
         {ALCANCES.map((a) => (
-          <Button key={a.id} size="sm" variant={alcance === a.id ? 'primary' : 'outline-secondary'} className="rounded-pill" aria-pressed={alcance === a.id} onClick={() => setAlcance(a.id)}>
+          <Button key={a.id} size="sm" variant={alcance === a.id ? 'primary' : 'outline-secondary'} className="rounded-pill text-nowrap" aria-pressed={alcance === a.id} onClick={() => setAlcance(a.id)}>
             {a.label}
           </Button>
         ))}

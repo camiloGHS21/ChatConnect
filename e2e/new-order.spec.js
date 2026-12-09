@@ -1,6 +1,12 @@
 import { test, expect } from './fixtures/app.js';
 
 const envios = (app) => app.requests.filter((r) => r.method === 'POST' && r.path === '/pedido');
+const esMovil = (page) => page.viewportSize().width < 992;
+
+/** En celular la venta es otra pantalla: se abre desde la barra «Ver venta». */
+const verVenta = async (page) => {
+  if (esMovil(page)) await page.getByRole('button', { name: /^Ver venta/ }).click();
+};
 
 test('desde pedidos se crea un pedido con el buscador inteligente y se envía al backend', async ({ page, app }) => {
   await app.loginSession();
@@ -14,11 +20,13 @@ test('desde pedidos se crea un pedido con el buscador inteligente y se envía al
   await expect(buscador).toBeFocused();
   await buscador.fill('7700000000011');
   await buscador.press('Enter');
-  await page.getByRole('button', { name: 'Agregar Martillo QA' }).click();
-  await expect(page.getByTestId('total-pagar')).toHaveText('$107.100');
+  // En celular una tarjeta ya agregada cambia «+» por los pasos de cantidad.
+  await page.getByRole('button', { name: esMovil(page) ? 'Sumar una unidad de Martillo QA' : 'Agregar Martillo QA' }).click();
 
   await page.getByRole('button', { name: 'Lista', exact: true }).click();
   await expect(page.getByText('En venta ×2', { exact: true })).toBeVisible();
+  await verVenta(page);
+  await expect(page.getByTestId('total-pagar')).toHaveText('$107.100');
 
   await page.getByRole('button', { name: 'Descuento', exact: true }).click();
   await page.getByLabel('Porcentaje de descuento').fill('10');
@@ -29,7 +37,8 @@ test('desde pedidos se crea un pedido con el buscador inteligente y se envía al
   await page.getByRole('button', { name: 'Confirmar cobro', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('QA-PED-003');
   await page.getByRole('dialog').getByRole('button', { name: 'Nuevo pedido', exact: true }).click();
-  await expect(page.getByTestId('total-pagar')).toHaveText('$0');
+  if (esMovil(page)) await expect(page.getByRole('button', { name: /^Ver venta/ })).toHaveCount(0);
+  else await expect(page.getByTestId('total-pagar')).toHaveText('$0');
 
   expect(envios(app)).toHaveLength(1);
   expect(envios(app)[0].body).toMatchObject({
@@ -54,6 +63,7 @@ test('categorías, subcategorías y selección de atributos antes de agregar', a
   await selector.getByRole('button', { name: 'Azul', exact: true }).click();
   await selector.getByRole('button', { name: 'Una unidad más' }).click();
   await selector.getByRole('button', { name: /^Agregar ·/ }).click();
+  await verVenta(page);
   await expect(page.getByText('M · Azul', { exact: true })).toBeVisible();
   await expect(page.getByTestId('total-pagar')).toHaveText('$23.800');
 

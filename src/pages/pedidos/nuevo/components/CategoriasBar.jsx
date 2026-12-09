@@ -11,10 +11,8 @@ const Subcategoria = ({ activa, nombre, total, onClick }) => (
 const Categoria = ({ activa, icono, imagen, nombre, total, onClick }) => (
   <button type="button" className="np-categoria" aria-pressed={activa} onClick={onClick} title={nombre}>
     {imagen ? <img src={imagen} alt="" className="np-categoria-imagen" /> : <IconifyIcon icon={icono} className="np-categoria-icono" />}
-    <span className="np-categoria-pie">
-      <span className="np-categoria-nombre">{nombre}</span>
-      <span className="np-categoria-total">{total}</span>
-    </span>
+    <span className="np-categoria-nombre">{nombre}</span>
+    <span className="np-categoria-total">{total}</span>
   </button>
 );
 

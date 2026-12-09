@@ -10,18 +10,28 @@
   padding: 2px 2px 8px;
 }
 
-// Una sola fila de fichas compactas: nunca ocupa más alto aunque haya muchas categorías.
+// Una sola fila de fichas: se reparten el ancho y, si hay muchas, se desplaza.
 .np-categorias {
+  margin: 12px 0 0;
   scroll-snap-type: x proximity;
-  margin-bottom: 0;
 }
 
 .np-subcategorias { margin-bottom: 0; padding-bottom: 6px; }
 
 // Buscador inteligente (los colores del select los pone el tema de la app)
+.np-busqueda { margin-bottom: 0; }
+
 .np-buscador {
-  .react-select__control { min-height: 50px; padding-left: 6px; cursor: text; }
-  .react-select__control--is-focused { border-color: var(--bs-primary) !important; }
+  .react-select__control {
+    min-height: 52px;
+    padding-left: 8px;
+    border: 2px solid var(--bs-primary) !important;
+    border-radius: 12px;
+    background: var(--bs-card-bg, var(--bs-body-bg));
+    box-shadow: none !important;
+    cursor: text;
+  }
+
   .react-select__value-container { grid-template-columns: minmax(0, 1fr) 0; }
   .react-select__placeholder { min-width: 0; overflow: hidden; }
   .react-select__menu { z-index: 20; }
@@ -29,23 +39,34 @@
   .react-select__option--is-disabled { opacity: 0.55; }
 }
 
-// Categorías
+.np-escanear {
+  flex-shrink: 0;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background: var(--bs-card-bg, var(--bs-body-bg));
+  font-weight: 600;
+}
+
+.np-alcances { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+
+// Categorías: ícono y total arriba, nombre abajo.
 .np-categoria {
   position: relative;
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: 128px;
-  min-height: 74px;
-  padding: 8px;
+  display: grid;
+  flex: 1 0 136px;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 6px 4px;
+  max-width: 160px;
+  min-height: 78px;
+  padding: 10px 12px;
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius-lg);
-  background: var(--bs-secondary-bg);
+  background: var(--bs-card-bg, var(--bs-body-bg));
   color: var(--bs-body-color);
-  text-align: center;
+  text-align: left;
   scroll-snap-align: start;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 
@@ -62,13 +83,16 @@
   }
 }
 
+.np-categoria-icono,
+.np-categoria-imagen { grid-area: 1 / 1; justify-self: start; }
 .np-categoria-icono { color: var(--bs-primary); font-size: 22px; }
 .np-categoria-imagen { width: 24px; height: 24px; border-radius: var(--bs-border-radius-sm); object-fit: cover; }
-.np-categoria-pie { display: flex; flex-direction: column; align-items: center; width: 100%; }
-.np-categoria-total { font-size: 11px; opacity: 0.7; }
+.np-categoria-total { grid-area: 1 / 2; justify-self: end; font-size: 11px; font-weight: 600; opacity: 0.7; }
 
 .np-categoria-nombre {
   display: -webkit-box;
+  grid-area: 2 / 1 / 3 / 3;
+  align-self: end;
   max-width: 100%;
   overflow: hidden;
   font-size: 12px;
@@ -84,25 +108,26 @@
 // Productos en cuadrícula
 .np-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 12px;
 
   @media (min-width: 576px) {
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   }
 }
 
 .np-tarjeta {
   min-width: 0;
   overflow: hidden;
-  border: 2px solid transparent;
+  border: 2px solid var(--bs-border-color);
+  border-radius: 14px;
   cursor: pointer;
   animation: np-subir 0.3s ease backwards;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 
   &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
 
     .np-foto .np-imagen { transform: scale(1.06); }
   }
@@ -114,7 +139,7 @@
 
 .np-foto {
   position: relative;
-  height: 130px;
+  height: 112px;
   margin: 8px 8px 0;
   overflow: hidden;
   border-radius: var(--bs-border-radius);
@@ -172,4 +197,10 @@
   background: linear-gradient(100deg, var(--bs-secondary-bg) 30%, var(--bs-border-color) 50%, var(--bs-secondary-bg) 70%);
   background-size: 300% 100%;
   animation: np-brillo 1.2s linear infinite;
+}
+
+// Lista en tabla: las filas que ya están en la venta van resaltadas.
+.np-tabla {
+  thead th { color: var(--bs-secondary-color); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .np-fila-activa > td { background: rgba(var(--bs-primary-rgb), 0.07); }
 }

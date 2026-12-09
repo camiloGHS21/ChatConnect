@@ -5,16 +5,45 @@ import { formatoCop } from '../../utils/pedidoFormato';
 import PasosCantidad from './PasosCantidad';
 import ProductoImagen from './ProductoImagen';
 
-const CarritoVenta = ({ lineas, ultima, onCantidad, onVaciar }) => (
-  <>
-    <div className="d-flex justify-content-between align-items-center mb-2">
-      <h5 className="fs-15 fw-semibold mb-0">
-        Venta actual · {lineas.length} {lineas.length === 1 ? 'producto' : 'productos'}
-      </h5>
-      <Button variant="link" size="sm" className="text-danger text-decoration-none p-0" disabled={!lineas.length} onClick={onVaciar}>
-        <IconifyIcon icon="iconamoon:trash" className="me-1" />Vaciar
-      </Button>
+const Linea = ({ linea, reciente, movil, onCantidad }) => {
+  const { producto, cantidad, precio, detalle } = linea;
+  const pasos = (
+    <PasosCantidad
+      valor={cantidad}
+      onCambiar={(n) => onCantidad(linea, n)}
+      grupo={`Cantidad de ${producto.nombre}`}
+      menos={`Quitar una unidad de ${producto.nombre}`}
+      mas={`Sumar una unidad de ${producto.nombre}`}
+    />
+  );
+  const importe = <div className="np-importe">{formatoCop(precio * cantidad)}</div>;
+
+  return (
+    <div className={clsx('np-linea border-bottom', reciente && 'reciente')}>
+      {movil && <ProductoImagen producto={producto} className="np-linea-foto border flex-shrink-0" />}
+      <div className="np-linea-nombre">
+        <div className="fw-medium text-truncate">{producto.nombre}</div>
+        {detalle && <div className="text-primary fw-semibold fs-12 text-truncate">{detalle}</div>}
+        <div className="text-muted fs-12">{formatoCop(precio)} c/u</div>
+      </div>
+      {movil ? <div className="np-linea-derecha">{importe}{pasos}</div> : <>{pasos}{importe}</>}
     </div>
+  );
+};
+
+/** Líneas de la venta. En escritorio lleva su título y «Vaciar»; en celular el título está en la cabecera. */
+const CarritoVenta = ({ lineas, ultima, onCantidad, onVaciar, movil = false }) => (
+  <>
+    {!movil && (
+      <div className="d-flex justify-content-between align-items-center mb-2">
+        <h5 className="fs-15 fw-semibold mb-0">
+          Venta actual · {lineas.length} {lineas.length === 1 ? 'producto' : 'productos'}
+        </h5>
+        <Button variant="link" size="sm" className="text-danger text-decoration-none p-0" disabled={!lineas.length} onClick={onVaciar}>
+          <IconifyIcon icon="iconamoon:trash" className="me-1" />Vaciar
+        </Button>
+      </div>
+    )}
     <div className="np-carrito">
       {!lineas.length && (
         <div className="np-vacio">
@@ -23,26 +52,8 @@ const CarritoVenta = ({ lineas, ultima, onCantidad, onVaciar }) => (
         </div>
       )}
       {lineas.map((linea) => {
-        const { key, producto, cantidad, precio, detalle } = linea;
-        const reciente = ultima?.key === key;
-        return (
-          <div key={reciente ? `${key}-${ultima.vez}` : key} className={clsx('np-linea border-bottom', reciente && 'reciente')}>
-            <ProductoImagen producto={producto} className="avatar-sm border flex-shrink-0" />
-            <div className="np-linea-nombre">
-              <div className="fw-medium text-truncate">{producto.nombre}</div>
-              {detalle && <div className="text-primary fw-semibold fs-12 text-truncate">{detalle}</div>}
-              <div className="text-muted fs-12">{formatoCop(precio)} c/u</div>
-            </div>
-            <PasosCantidad
-              valor={cantidad}
-              onCambiar={(n) => onCantidad(linea, n)}
-              grupo={`Cantidad de ${producto.nombre}`}
-              menos={`Quitar una unidad de ${producto.nombre}`}
-              mas={`Sumar una unidad de ${producto.nombre}`}
-            />
-            <div className="np-importe">{formatoCop(precio * cantidad)}</div>
-          </div>
-        );
+        const reciente = ultima?.key === linea.key;
+        return <Linea key={reciente ? `${linea.key}-${ultima.vez}` : linea.key} linea={linea} reciente={reciente} movil={movil} onCantidad={onCantidad} />;
       })}
     </div>
   </>
