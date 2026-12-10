@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import ProductoExcelActions from './components/ProductoExcelActions';
-import { Card, CardBody, Col, Row, Spinner, Alert } from 'react-bootstrap';
+import { Card, CardBody, Col, Row, Alert } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import PageBreadcrumb from '@/components/layout/PageBreadcrumb';
 import PageMetaData from '@/components/PageTitle';
@@ -12,6 +12,7 @@ import CatalogoProductsTable from './components/CatalogoProductsTable';
 import ModalEscalasPrecio from './components/ModalEscalasPrecio';
 import DeleteAllProductsBtn from './components/DeleteAllProductsBtn';
 import WhatsAppCatalogInfoBanner from './components/WhatsAppCatalogInfoBanner';
+import { SkeletonTable } from '@/components/skeleton';
 
 const CatalogoPage = () => {
   const [productsList, setProductsList] = useState([]);
@@ -94,13 +95,13 @@ const CatalogoPage = () => {
             {feedback.text}
           </Alert>
         )}
-        <div className="d-flex flex-wrap justify-content-between gap-3 mb-3">
+        <div className="crm-toolbar d-flex flex-wrap justify-content-between gap-3 mb-3">
           <div className="search-bar">
             <span><IconifyIcon icon="bx:search-alt" className="mb-1" /></span>
             <input type="search" className="form-control" placeholder="Buscar producto..."
               value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
           </div>
-          <div className="d-flex flex-wrap align-items-center gap-2">
+          <div className="crm-toolbar-actions d-flex flex-wrap align-items-center gap-2">
             <DeleteAllProductsBtn disabled={productsList.length === 0} onLoadingChange={setIsDeletingAll}
               onComplete={(res) => { fetchCatalogData(); setFeedback({ type: 'success', text: res.message }); }}
               onError={(msg) => setFeedback({ type: 'danger', text: msg })} />
@@ -111,7 +112,11 @@ const CatalogoPage = () => {
           </div>
         </div>
         {loading ? (
-          <div className="text-center py-5"><Spinner animation="border" variant="primary" /><p className="text-muted mt-2 fs-13">Cargando...</p></div>
+          <SkeletonTable
+            label="Cargando productos…"
+            columnas={['Nombre del producto', 'Categoría', 'Precio', 'Inventario', 'Acciones']}
+            celdas={['avatar', 45, 35, 'badge', 'acciones']}
+          />
         ) : productsList.length > 0 ? (
           <CatalogoProductsTable products={filteredProducts} onDeleteProduct={setProductToDelete} onSyncProduct={handleSyncMeta} onEscalas={setProductForEscalas} />
         ) : (

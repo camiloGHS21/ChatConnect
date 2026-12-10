@@ -121,7 +121,7 @@ test('inventario informa fallo del API y recargar recupera las existencias', asy
   const before = requests(app, 'GET', '/inventario').length;
   app.overrides.delete('GET /inventario');
   await reload.click();
-  await expect(page.getByTitle('Ajustar existencias físicas').first()).toBeVisible();
+  await expect(page.getByTitle('Agregar existencias').first()).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
   expect(requests(app, 'GET', '/inventario')).toHaveLength(before + 1);
 });

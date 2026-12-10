@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
+import { Skeleton, SkeletonGroup } from '@/components/skeleton';
 
-const ChatMessagesList = ({ mensajes = [], activeChat }) => {
+const ChatMessagesList = ({ mensajes = [], activeChat, cargando = false }) => {
   const messagesRef = useRef(null);
 
   useEffect(() => {
@@ -17,7 +18,15 @@ const ChatMessagesList = ({ mensajes = [], activeChat }) => {
       className="chat-messages flex-grow-1 p-3 overflow-auto d-flex flex-column gap-3"
       style={{ minHeight: 0, overscrollBehavior: 'contain' }}
     >
-      {mensajes.length === 0 ? (
+      {cargando ? (
+        <SkeletonGroup label="Cargando mensajes…" className="d-flex flex-column gap-3">
+          {[['start', '55%'], ['end', '45%'], ['start', '65%'], ['end', '38%']].map(([lado, ancho], i) => (
+            <div key={i} className={`d-flex justify-content-${lado}`}>
+              <Skeleton width={ancho} height={46} rounded={14} />
+            </div>
+          ))}
+        </SkeletonGroup>
+      ) : mensajes.length === 0 ? (
         <div className="text-center py-5 text-muted fs-13">
           <IconifyIcon icon="bx:message-square-dots" className="fs-36 mb-2 d-block mx-auto text-secondary opacity-50" />
           No hay mensajes en esta conversación. Escribe un mensaje o envía una colección de productos.

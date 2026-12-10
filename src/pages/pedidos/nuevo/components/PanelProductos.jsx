@@ -14,7 +14,7 @@ const VISTAS = [
 
 const Esqueleto = () => (
   <div className="np-grid" role="status" aria-label="Cargando productos">
-    {Array.from({ length: 8 }, (_, i) => <div key={i} className="np-esqueleto rounded" />)}
+    {Array.from({ length: 8 }, (_, i) => <div key={i} className="skeleton np-esqueleto rounded" />)}
   </div>
 );
 

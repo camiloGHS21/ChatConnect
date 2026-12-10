@@ -26,61 +26,62 @@ test('sin producto no renderiza modal ni consulta el API', async () => {
   assert.equal(h.http.post.mock.callCount(), 0);
 });
 
-test('muestra existencia y reservas, y calcula entrada/salida mientras se edita', async () => {
+test('muestra existencia y reservas, y calcula cuántas quedarán al agregar', async () => {
   await mount();
   assert.match(h.text(), /Café premium/);
   assert.match(h.text(), /Existencia actual: 10 uds/);
   assert.match(h.text(), /Reservado WhatsApp: 3 uds/);
-  assert.equal(h.query('input[type="number"]').value, '10');
-  await h.change('input[type="number"]', '15');
-  assert.match(h.text(), /\+5 uds \(Entrada\)/);
+  assert.equal(h.query('input[type="number"]').value, '');
+  assert.match(h.text(), /Tienes10\+ 0=Quedarán10/);
+  await h.change('input[type="number"]', '3');
+  assert.match(h.text(), /Tienes10\+ 3=Quedarán13/);
   await h.change('input[type="number"]', '7');
-  assert.match(h.text(), /-3 uds \(Salida\/Merma\)/);
+  assert.match(h.text(), /Tienes10\+ 7=Quedarán17/);
   assert.equal(h.http.post.mock.callCount(), 0);
 });
 
-for (const value of ['', '-1']) {
-  test(`existencia ${value || 'vacía'} muestra validación sin guardar ni cerrar`, async () => {
+for (const value of ['', '0', '-1', '2.5']) {
+  test(`cantidad ${value || 'vacía'} muestra validación sin guardar ni cerrar`, async () => {
     await mount();
     await h.change('input[type="number"]', value);
-    await h.click('Guardar Ajuste');
-    assert.match(h.query('[role="alert"]').textContent, /número entero mayor o igual a 0/);
+    await h.click('Agregar al inventario');
+    assert.match(h.query('[role="alert"]').textContent, /entero mayor que 0/);
     assert.equal(h.http.post.mock.callCount(), 0);
     assert.deepEqual(saved, []);
     assert.equal(hidden, 0);
   });
 }
 
-test('guardar cero espera el API, bloquea acciones y devuelve el registro persistido al padre', async (t) => {
+test('guardar espera el API, bloquea acciones y devuelve el registro persistido al padre', async (t) => {
   const pending = deferred();
-  const updated = { ...producto, existencia: 0, disponible: -3 };
+  const updated = { ...producto, existencia: 13, disponible: 10 };
   t.mock.method(h.http, 'post', () => pending.promise);
   await mount();
-  await h.change('input[type="number"]', '0');
-  await h.change('select', 'Merma o producto averiado');
-  await h.click('Guardar Ajuste');
-  assert.equal(h.button('Guardar Ajuste').disabled, true);
+  await h.change('input[type="number"]', '3');
+  await h.change('select', 'Devolución de cliente');
+  await h.click('Agregar al inventario');
+  assert.equal(h.button('Agregar al inventario').disabled, true);
   assert.equal(h.button('Cancelar').disabled, true);
   assert.deepEqual(saved, []);
   assert.equal(hidden, 0);
   assert.deepEqual(h.http.post.mock.calls[0].arguments, [
-    '/inventario/42/ajuste?empresa_id=1', { existencia: 0, motivo: 'Merma o producto averiado' },
+    '/inventario/42/ajuste?empresa_id=1', { incremento: 3, motivo: 'Devolución de cliente' },
   ]);
-  await h.click('Guardar Ajuste');
+  await h.click('Agregar al inventario');
   assert.equal(h.http.post.mock.callCount(), 1);
   await act(async () => pending.resolve({ data: updated }));
   assert.deepEqual(saved, [updated]);
   assert.equal(hidden, 1);
-  assert.equal(h.button('Guardar Ajuste').disabled, false);
+  assert.equal(h.button('Agregar al inventario').disabled, false);
 });
 
 test('admite producto_id y usa motivo inicial cuando no se modifica', async (t) => {
   t.mock.method(h.http, 'post', async () => ({ data: { producto_id: 9, existencia: 12 } }));
   await mount({ producto: { producto_id: 9, nombre: 'Sin id alias', existencia: 5 } });
-  await h.change('input[type="number"]', '12');
-  await h.click('Guardar Ajuste');
+  await h.change('input[type="number"]', '7');
+  await h.click('Agregar al inventario');
   assert.deepEqual(h.http.post.mock.calls[0].arguments, [
-    '/inventario/9/ajuste?empresa_id=1', { existencia: 12, motivo: 'Ajuste manual de conteo físico' },
+    '/inventario/9/ajuste?empresa_id=1', { incremento: 7, motivo: 'Entrada de mercancía / Proveedor' },
   ]);
   assert.deepEqual(saved, [{ producto_id: 9, existencia: 12 }]);
 });
@@ -89,8 +90,8 @@ test('envía la empresa de la sesión activa, no una empresa fija', async (t) =>
   localStorage.setItem('_REBACK_AUTH_KEY_', JSON.stringify({ token: 'jwt-test', user: { id: 8, empresa_id: 3 }, empresa: { id: 3 } }));
   t.mock.method(h.http, 'post', async () => ({ data: { id: 42, existencia: 7 } }));
   await mount();
-  await h.change('input[type="number"]', '7');
-  await h.click('Guardar Ajuste');
+  await h.change('input[type="number"]', '2');
+  await h.click('Agregar al inventario');
   assert.equal(h.http.post.mock.calls[0].arguments[0], '/inventario/42/ajuste?empresa_id=3');
 });
 
@@ -99,16 +100,16 @@ test('error backend mantiene modal y datos editados; reintentar guarda con éxit
   t.mock.method(h.http, 'post', async () => { throw { response: { data: { message: 'No tiene permiso para ajustar' } } }; });
   await mount();
   await h.change('input[type="number"]', '8');
-  await h.click('Guardar Ajuste');
+  await h.click('Agregar al inventario');
   assert.match(h.query('[role="alert"]').textContent, /No tiene permiso para ajustar/);
   assert.equal(h.query('input[type="number"]').value, '8');
-  assert.equal(h.button('Guardar Ajuste').disabled, false);
+  assert.equal(h.button('Agregar al inventario').disabled, false);
   assert.equal(hidden, 0);
   assert.deepEqual(saved, []);
-  t.mock.method(h.http, 'post', async () => ({ data: { ...producto, existencia: 8 } }));
-  await h.click('Guardar Ajuste');
+  t.mock.method(h.http, 'post', async () => ({ data: { ...producto, existencia: 18 } }));
+  await h.click('Agregar al inventario');
   assert.equal(document.querySelector('[role="alert"]'), null);
-  assert.equal(saved[0].existencia, 8);
+  assert.equal(saved[0].existencia, 18);
   assert.equal(hidden, 1);
 });
 
@@ -116,13 +117,14 @@ test('reabrir con otro producto reinicia cantidad, motivo y errores', async () =
   await mount();
   await h.change('select', 'Devolución de cliente');
   await h.change('input[type="number"]', '-2');
-  await h.click('Guardar Ajuste');
+  await h.click('Agregar al inventario');
   await mount({ show: false });
   await mount({ producto: { id: 88, nombre: 'Nuevo producto', existencia: 21 } });
-  assert.equal(h.query('input[type="number"]').value, '21');
-  assert.equal(h.query('select').value, 'Ajuste manual de conteo físico');
+  assert.equal(h.query('input[type="number"]').value, '');
+  assert.equal(h.query('select').value, 'Entrada de mercancía / Proveedor');
   assert.equal(document.querySelector('[role="alert"]'), null);
   assert.match(h.text(), /Nuevo producto/);
+  assert.match(h.text(), /Tienes21\+ 0=Quedarán21/);
 });
 
 test('cancelar notifica cierre sin mutación ni actualización de existencias', async () => {
@@ -146,23 +148,23 @@ test('con inventario por variante exige elegirla antes de poder guardar', async 
   await mount({ producto: conVariantes });
   assert.match(h.text(), /Existencia total: 9 uds/);
   assert.equal(h.query('input[type="number"]').disabled, true);
-  assert.equal(h.button('Guardar Ajuste').disabled, true);
+  assert.equal(h.button('Agregar al inventario').disabled, true);
   assert.equal(h.http.post.mock.callCount(), 0);
 });
 
 for (const [id, existencia] of [['11', 6], ['0', 3]]) {
-  test(`ajusta solo la variante ${id}: muestra sus existencias y la envía al API`, async (t) => {
+  test(`agrega solo a la variante ${id}: muestra sus existencias y la envía al API`, async (t) => {
     t.mock.method(h.http, 'post', async () => ({ data: { id: 7 } }));
     await mount({ producto: conVariantes });
     await h.change('#ajuste-variante', id);
     assert.match(h.text(), new RegExp(`Existencia actual: ${existencia} uds`));
-    assert.equal(h.query('input[type="number"]').value, String(existencia));
-    await h.change('input[type="number"]', String(existencia + 2));
-    assert.match(h.text(), /\+2 uds \(Entrada\)/);
-    await h.click('Guardar Ajuste');
+    assert.equal(h.query('input[type="number"]').value, '');
+    await h.change('input[type="number"]', '2');
+    assert.match(h.text(), new RegExp(`Tienes${existencia}\\+ 2=Quedarán${existencia + 2}`));
+    await h.click('Agregar al inventario');
     assert.deepEqual(h.http.post.mock.calls[0].arguments, [
       '/inventario/7/ajuste?empresa_id=1',
-      { existencia: existencia + 2, motivo: 'Ajuste manual de conteo físico', variante_id: Number(id) },
+      { incremento: 2, motivo: 'Entrada de mercancía / Proveedor', variante_id: Number(id) },
     ]);
   });
 }

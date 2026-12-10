@@ -1,0 +1,276 @@
+//
+// Animaciones de la app: entrada de páginas, tablas y tarjetas, modales, menús y micro-interacciones.
+// Todo se apaga con prefers-reduced-motion. Las entradas usan `backwards` (no `both`) para no dejar
+// un `transform` activo al terminar: un transform residual rompería los elementos `position: fixed`.
+//
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes motion-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes route-out {
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes route-in-a {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes route-in-b {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes route-bar-sale {
+  from {
+    width: 0;
+    opacity: 1;
+  }
+
+  to {
+    width: 70%;
+    opacity: 1;
+  }
+}
+
+@keyframes route-bar-entra {
+  0% {
+    width: 70%;
+    opacity: 1;
+  }
+
+  55% {
+    width: 100%;
+    opacity: 1;
+  }
+
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes motion-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes motion-bar-grow {
+  from {
+    width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  // Páginas: cada bloque de primer nivel entra en cascada.
+  .page-content .container-xxl > * {
+    animation: motion-fade-up 0.7s var(--ease-out) backwards;
+
+    @for $i from 2 through 8 {
+      &:nth-child(#{$i}) {
+        animation-delay: ($i - 1) * 90ms;
+      }
+    }
+  }
+
+  // Cambio de página (ver components/layout/AnimatedRoutes.jsx): sale la actual, entra la nueva.
+  .route-sale .page-content .container-xxl {
+    animation: route-out 0.17s ease-in forwards;
+    pointer-events: none;
+  }
+
+  .route-entra.route-ciclo-0 .page-content .container-xxl {
+    animation: route-in-a 0.45s ease-out backwards;
+  }
+
+  .route-entra.route-ciclo-1 .page-content .container-xxl {
+    animation: route-in-b 0.45s ease-out backwards;
+  }
+
+  .route-progress-sale {
+    animation: route-bar-sale 0.17s ease-out forwards;
+  }
+
+  .route-progress-entra {
+    animation: route-bar-entra 0.7s ease-out forwards;
+  }
+
+  // Contenido de pestañas (Configuración, formularios con pestañas).
+  .tab-content > .tab-pane.active {
+    animation: motion-rise 0.4s var(--ease-out) backwards;
+  }
+
+  // Filas de tablas (y tarjetas en móvil): aparecen una tras otra, solo las primeras.
+  .table > tbody > tr:not(.skeleton-row) {
+    animation: motion-fade-up 0.5s var(--ease-out) backwards;
+
+    @for $i from 2 through 10 {
+      &:nth-child(#{$i}) {
+        animation-delay: ($i - 1) * 55ms;
+      }
+    }
+  }
+
+  // Valores que reemplazan a un skeleton.
+  .kpi-value,
+  .motion-fade {
+    animation: motion-fade 0.45s ease-out backwards;
+  }
+
+  // Barras de progreso: crecen desde cero.
+  .progress-bar {
+    animation: motion-bar-grow 0.9s var(--ease-out) backwards;
+  }
+
+  // Alertas y avisos.
+  .alert {
+    animation: motion-slide-down 0.35s var(--ease-out) backwards;
+  }
+
+  // Menús desplegables: solo opacidad, porque Popper posiciona el menú con transform.
+  .dropdown-menu.show {
+    animation: motion-fade 0.16s ease-out;
+  }
+
+  // Insignias de notificación.
+  .topbar-badge,
+  .badge.rounded-pill {
+    animation: motion-pop 0.35s var(--ease-out) backwards;
+  }
+
+  // Mensajes nuevos del chat (solo los últimos, para no animar historiales largos).
+  .chat-messages > div:nth-last-child(-n + 6) {
+    animation: motion-fade-up 0.3s var(--ease-out) backwards;
+  }
+
+  // Formularios y modales: al abrir suben con un leve rebote y su contenido entra en cascada;
+  // al cerrar bajan y se desvanecen más rápido. El fondo se desenfoca y oscurece suave.
+  .modal.fade {
+    transition: opacity 0.25s ease-out;
+  }
+
+  .modal.fade .modal-dialog {
+    opacity: 0;
+    transform: translateY(56px) scale(0.92);
+    transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.3s ease-out;
+  }
+
+  .modal.show .modal-dialog {
+    opacity: 1;
+    transform: none;
+  }
+
+  // Al cerrar, mismo recorrido pero más rápido.
+  .modal.fade:not(.show) .modal-dialog {
+    transition: transform 0.22s ease-in, opacity 0.2s ease-in;
+  }
+
+  .modal.show .modal-body > * {
+    animation: motion-rise 0.45s var(--ease-out) backwards;
+    animation-delay: 0.12s;
+  }
+
+  .modal.show .modal-footer {
+    animation: motion-fade 0.4s ease-out 0.2s backwards;
+  }
+
+  .modal-backdrop.fade {
+    transition: opacity 0.3s ease-out;
+  }
+
+  // Móvil: los formularios a pantalla completa suben desde abajo como una hoja.
+  @media (max-width: 575.98px) {
+    .modal.fade .modal-dialog.modal-fullscreen-sm-down,
+    .modal.fade .modal-dialog.modal-fullscreen {
+      transform: translateY(100%);
+    }
+
+    .modal.show .modal-dialog.modal-fullscreen-sm-down,
+    .modal.show .modal-dialog.modal-fullscreen {
+      transform: none;
+    }
+  }
+
+  // Tarjetas de resumen: se elevan al pasar el mouse.
+  .card:has(> .kpi-body) {
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+  }
+
+  // Botones: respuesta táctil al presionar.
+  .btn {
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out,
+      box-shadow 0.15s ease-in-out, transform 0.12s var(--ease-out);
+
+    &:active:not(:disabled):not(.disabled) {
+      transform: scale(0.97);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .card:has(> .kpi-body):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.6rem 1.4rem rgba(var(--#{$prefix}body-color-rgb), 0.12) !important;
+  }
+
+  .table-hover > tbody > tr {
+    transition: background-color 0.15s ease-in-out;
+  }
+}
+
+.modal-backdrop.show {
+  backdrop-filter: blur(3px);
+}
+
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  height: 3px;
+  width: 0;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, var(--#{$prefix}primary), var(--#{$prefix}info));
+  box-shadow: 0 0 10px rgba(var(--#{$prefix}primary-rgb), 0.6);
+  pointer-events: none;
+}
+
+// El contenedor del enrutador no debe afectar el layout.
+.route-transition {
+  display: contents;
+}

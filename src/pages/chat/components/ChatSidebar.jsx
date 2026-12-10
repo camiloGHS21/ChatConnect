@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Badge, Form } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
+import { Skeleton, SkeletonGroup } from '@/components/skeleton';
 
 const ChatSidebar = ({
   conversaciones = [],
+  cargando = false,
   activeChatId,
   onSelectChat,
   searchContact,
@@ -67,7 +69,22 @@ const ChatSidebar = ({
 
       {/* Lista de Conversaciones */}
       <div className="flex-grow-1 overflow-auto">
-        {filtered.length === 0 ? (
+        {cargando ? (
+          <SkeletonGroup label="Cargando conversaciones…">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="d-flex align-items-center gap-3 p-3 border-bottom">
+                <Skeleton circle width={40} height={40} />
+                <div className="flex-grow-1">
+                  <div className="d-flex justify-content-between mb-2">
+                    <Skeleton width="45%" height={12} />
+                    <Skeleton width={36} height={10} />
+                  </div>
+                  <Skeleton width="70%" height={10} />
+                </div>
+              </div>
+            ))}
+          </SkeletonGroup>
+        ) : filtered.length === 0 ? (
           <div className="text-center py-4 text-muted fs-12">
             No se encontraron conversaciones
           </div>

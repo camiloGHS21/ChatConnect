@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Nav, Alert, Spinner, Badge } from 'react-bootstrap';
+import { Nav, Alert, Badge } from 'react-bootstrap';
 import PageMetaData from '@/components/PageTitle';
 import PageBreadcrumb from '@/components/layout/PageBreadcrumb';
 import DeleteConfirmationModal from '@/components/DeleteConfirmationModal';
@@ -16,6 +16,7 @@ import EmpresaConfigTab from './components/EmpresaConfigTab';
 import ConsecutivosConfigTab from './components/ConsecutivosConfigTab';
 import UsuariosConfigTab from './components/usuarios/UsuariosConfigTab';
 import { useConfiguracion } from './useConfiguracion';
+import { SkeletonForm, SkeletonTable } from '@/components/skeleton';
 
 const SECTION_CONFIG = {
   empresa: {
@@ -165,7 +166,9 @@ const ConfiguracionPage = () => {
       )}
 
       {loading ? (
-        <div className="text-center py-5"><Spinner animation="border" variant="primary" /></div>
+        activeMenu === 'empresa'
+          ? <SkeletonForm tarjetas={2} campos={4} label="Cargando configuración…" />
+          : <SkeletonTable label="Cargando configuración…" columnas={5} celdas={[60, 45, 35, 'badge', 'acciones']} />
       ) : (
         <>
           {activeMenu === 'empresa' && <EmpresaConfigTab />}

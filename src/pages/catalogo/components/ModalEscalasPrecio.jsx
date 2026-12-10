@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Button, Form, Modal, Spinner, Table } from 'react-bootstrap';
 import escalaPrecioService from '@/services/escalaPrecioService';
 import { mensajeApi, useEscalasPrecio } from '../hooks/useEscalasPrecio';
+import { SkeletonLines } from '@/components/skeleton';
 
 const dinero = (n) => Number(n).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 2 });
 
@@ -54,7 +55,7 @@ const ModalEscalasPrecio = ({ producto, onHide }) => {
         {error && <Alert variant="danger" className="py-2 fs-13">{error}</Alert>}
         {guardado && <Alert variant="success" className="py-2 fs-13">Escalas guardadas.</Alert>}
         {cargando ? (
-          <div className="text-center py-4"><Spinner animation="border" variant="primary" /></div>
+          <SkeletonLines lineas={4} label="Cargando escalas de precio…" className="py-2" />
         ) : (
           <>
             <div className="table-responsive">

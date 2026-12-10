@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Row, Col, Card, CardBody, CardHeader, CardTitle, Table, Badge, Button, ProgressBar, Form, Spinner, Alert } from 'react-bootstrap';
+import { Row, Col, Card, CardBody, CardHeader, CardTitle, Table, Badge, Button, ProgressBar, Form, Alert } from 'react-bootstrap';
 import PageBreadcrumb from '@/components/layout/PageBreadcrumb';
 import PageMetaData from '@/components/PageTitle';
+import { KpiValue, SkeletonTable } from '@/components/skeleton';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import inventarioService from '@/services/inventarioService';
 import ModalAjustarStock from './components/ModalAjustarStock';
@@ -99,53 +100,53 @@ const InventarioPage = () => {
 
       {/* KPI Cards de Inventario */}
       <Row className="g-3 mb-3">
-        <Col sm={6} lg={3}>
+        <Col xs={6} lg={3}>
           <Card className="border-0 shadow-sm">
-            <CardBody className="d-flex align-items-center gap-3">
+            <CardBody className="kpi-body d-flex align-items-center gap-3">
               <div className="avatar-md rounded bg-primary-subtle text-primary flex-centered">
                 <IconifyIcon icon="iconamoon:box-duotone" className="fs-24" />
               </div>
               <div>
-                <h4 className="fw-bold mb-0">{kpis.totalProductos}</h4>
+                <h4 className="fw-bold mb-0"><KpiValue loading={loading}>{kpis.totalProductos}</KpiValue></h4>
                 <span className="text-muted fs-12">Número de Productos</span>
               </div>
             </CardBody>
           </Card>
         </Col>
-        <Col sm={6} lg={3}>
+        <Col xs={6} lg={3}>
           <Card className="border-0 shadow-sm">
-            <CardBody className="d-flex align-items-center gap-3">
+            <CardBody className="kpi-body d-flex align-items-center gap-3">
               <div className="avatar-md rounded bg-warning-subtle text-warning flex-centered">
                 <IconifyIcon icon="iconamoon:clock-duotone" className="fs-24" />
               </div>
               <div>
-                <h4 className="fw-bold mb-0 text-warning">{kpis.totalReservado}</h4>
+                <h4 className="fw-bold mb-0 text-warning"><KpiValue loading={loading}>{kpis.totalReservado}</KpiValue></h4>
                 <span className="text-muted fs-12">Reservado por WhatsApp</span>
               </div>
             </CardBody>
           </Card>
         </Col>
-        <Col sm={6} lg={3}>
+        <Col xs={6} lg={3}>
           <Card className="border-0 shadow-sm">
-            <CardBody className="d-flex align-items-center gap-3">
+            <CardBody className="kpi-body d-flex align-items-center gap-3">
               <div className="avatar-md rounded bg-success-subtle text-success flex-centered">
                 <IconifyIcon icon="iconamoon:check-circle-1-duotone" className="fs-24" />
               </div>
               <div>
-                <h4 className="fw-bold mb-0 text-success">{kpis.totalDisponible}</h4>
+                <h4 className="fw-bold mb-0 text-success"><KpiValue loading={loading}>{kpis.totalDisponible}</KpiValue></h4>
                 <span className="text-muted fs-12">Disponible para Venta</span>
               </div>
             </CardBody>
           </Card>
         </Col>
-        <Col sm={6} lg={3}>
+        <Col xs={6} lg={3}>
           <Card className="border-0 shadow-sm">
-            <CardBody className="d-flex align-items-center gap-3">
+            <CardBody className="kpi-body d-flex align-items-center gap-3">
               <div className="avatar-md rounded bg-danger-subtle text-danger flex-centered">
                 <IconifyIcon icon="iconamoon:attention-circle-duotone" className="fs-24" />
               </div>
               <div>
-                <h4 className="fw-bold mb-0 text-danger">{kpis.totalCriticos}</h4>
+                <h4 className="fw-bold mb-0 text-danger"><KpiValue loading={loading}>{kpis.totalCriticos}</KpiValue></h4>
                 <span className="text-muted fs-12">Artículos en Alerta</span>
               </div>
             </CardBody>
@@ -213,10 +214,11 @@ const InventarioPage = () => {
         </CardHeader>
         <CardBody className="p-0">
           {loading ? (
-            <div className="text-center py-5">
-              <Spinner animation="border" variant="primary" />
-              <div className="text-muted fs-13 mt-2">Cargando inventario desde la base de datos...</div>
-            </div>
+            <SkeletonTable
+              label="Cargando inventario…"
+              columnas={['Producto y SKU', 'Categoría', 'Existencia', 'Reservado', 'Disponible', 'Nivel de existencias', 'Estado', 'Agregar']}
+              celdas={[65, 45, 35, 35, 35, 70, 'badge', 'acciones']}
+            />
           ) : (
             <div className="table-responsive">
               <Table hover className="table-centered align-middle mb-0">
@@ -229,7 +231,7 @@ const InventarioPage = () => {
                     <th>Disponible</th>
                     <th style={{ width: 180 }}>Nivel de existencias</th>
                     <th>Estado</th>
-                    <th className="text-end">Ajuste</th>
+                    <th className="text-end">Agregar</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -286,10 +288,10 @@ const InventarioPage = () => {
                             <Button
                               variant="outline-primary"
                               size="sm"
-                              title="Ajustar existencias físicas"
+                              title="Agregar existencias"
                               onClick={() => handleOpenAdjust(prod)}
                             >
-                              <IconifyIcon icon="bx:refresh" />
+                              <IconifyIcon icon="bx:plus" />
                             </Button>
                           </td>
                         </tr>

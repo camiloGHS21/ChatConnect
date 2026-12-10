@@ -3,6 +3,7 @@ import { Alert, Button, Card, Col, Form, Row, Spinner } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import { useAuthContext } from '@/context/useAuthContext';
 import empresaService from '@/services/empresaService';
+import { SkeletonForm } from '@/components/skeleton';
 
 const EMPTY_FORM = {
   razon_social: '', nombre_comercial: '', nit: '', sector: '', email: '',
@@ -75,7 +76,7 @@ const EmpresaConfigTab = () => {
   };
 
   if (loading) {
-    return <div className="text-center py-5"><Spinner animation="border" variant="primary" /></div>;
+    return <SkeletonForm tarjetas={3} campos={4} label="Cargando información de la empresa…" />;
   }
 
   return (

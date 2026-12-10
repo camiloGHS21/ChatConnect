@@ -1,7 +1,8 @@
-import { Row, Col, Modal, Table, Badge, Button, Spinner } from 'react-bootstrap';
+import { Row, Col, Modal, Table, Badge, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import ClienteMapa from './ClienteMapa';
+import { SkeletonLines } from '@/components/skeleton';
 import {
   construirDireccionTexto,
   formatearCoordenadas,
@@ -98,10 +99,7 @@ const ClienteDetailModal = ({ show, onHide, client, orders = [], loading = false
 
         <h6 className="fw-bold mb-2">Historial de Pedidos WhatsApp</h6>
         {loading ? (
-          <div className="text-center py-4">
-            <Spinner animation="border" variant="primary" size="sm" />
-            <span className="ms-2 fs-13 text-muted">Cargando pedidos de la base de datos...</span>
-          </div>
+          <SkeletonLines lineas={4} label="Cargando pedidos del cliente…" className="py-2" />
         ) : orderList.length > 0 ? (
           <Table size="sm" responsive className="table-bordered align-middle">
             <thead className="table-light">

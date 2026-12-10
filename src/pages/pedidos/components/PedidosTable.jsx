@@ -2,6 +2,7 @@ import { Card, CardHeader, CardBody, CardTitle, Table, Button, Form } from 'reac
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import PedidoActionsMenu from './PedidoActionsMenu';
 import { getStatusBadge } from './StatusBadge';
+import { SkeletonRows } from '@/components/skeleton';
 
 const PedidosTable = ({
   orders,
@@ -24,7 +25,7 @@ const PedidosTable = ({
           <span className="text-muted fs-12">Flujo de compra automatizado: Carrito WhatsApp ➔ Confirmación ➔ Despacho</span>
         </div>
 
-        <div className="d-flex flex-wrap align-items-center gap-2">
+        <div className="crm-toolbar d-flex flex-wrap align-items-center gap-2">
           <div className="btn-group btn-group-sm flex-wrap">
             {[
               { id: 'all', label: 'Todos', variant: 'primary' },
@@ -44,7 +45,7 @@ const PedidosTable = ({
             ))}
           </div>
 
-          <div className="search-bar" style={{ minWidth: 240 }}>
+          <div className="search-bar" style={{ minWidth: 200 }}>
             <Form.Control
               type="text"
               placeholder="Buscar pedido, cliente..."
@@ -72,14 +73,7 @@ const PedidosTable = ({
             </thead>
             <tbody>
               {loading ? (
-                <tr>
-                  <td colSpan={7} className="text-center py-5 text-muted">
-                    <div className="spinner-border text-primary mb-2" role="status" style={{ width: '1.75rem', height: '1.75rem' }}>
-                      <span className="visually-hidden">Cargando...</span>
-                    </div>
-                    <div className="fs-13 text-secondary">Cargando pedidos formalizados desde el servidor...</div>
-                  </td>
-                </tr>
+                <SkeletonRows celdas={[60, 'avatar', 50, 65, 45, 'badge', 'acciones']} filas={5} />
               ) : orders.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="text-center py-5 text-muted">

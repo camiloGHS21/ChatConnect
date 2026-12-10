@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Alert, Badge, Button, Card, Form, Spinner, Table } from 'react-bootstrap';
+import { Alert, Badge, Button, Card, Form, Table } from 'react-bootstrap';
 import { useAuthContext } from '@/context/useAuthContext';
 import { ETIQUETA_ROL, ROL_ADMIN, ROL_ASESOR } from '@/helpers/roles';
 import { useUsuariosConfig } from '../../useUsuariosConfig';
 import ModalUsuario from './ModalUsuario';
+import { SkeletonTable } from '@/components/skeleton';
 
 const fechaCorta = (valor) => (valor ? new Date(valor).toLocaleString('es-CO') : 'Nunca');
 
@@ -14,7 +15,7 @@ const UsuariosConfigTab = () => {
   const { usuarios, cargando, ocupadoId, aviso, setAviso, crear, actualizar } = useUsuariosConfig();
   const [modal, setModal] = useState(null); // { modo: 'crear' } | { modo: 'clave', usuario }
 
-  if (cargando) return <div className="text-center py-5"><Spinner animation="border" variant="primary" /></div>;
+  if (cargando) return <SkeletonTable label="Cargando usuarios…" columnas={['Usuario', 'Correo', 'Rol', 'Estado', 'Acciones']} celdas={['avatar', 60, 'badge', 'badge', 'acciones']} />;
 
   return (
     <>

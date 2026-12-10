@@ -46,6 +46,7 @@ const PedidosPage = () => {
       </div>
 
       <PedidosKpiCards
+        loading={loading}
         totalPendientes={totalPendientes}
         totalPreparacion={totalPreparacion}
         totalDespachados={totalDespachados}

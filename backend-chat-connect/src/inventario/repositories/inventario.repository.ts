@@ -141,9 +141,15 @@ export class InventarioRepository {
    * bloquea las filas de inventario del producto (SELECT ... FOR UPDATE) para que un ajuste no se
    * cruce con una reserva simultánea, y que no deja la existencia por debajo de lo ya reservado.
    * Si el producto lleva inventario por variante, exige `varianteId` y no toca las demás.
+   * Con `sumar = true`, `nuevaExistencia` es la cantidad a AGREGAR y se suma a la existencia que haya
+   * en ese momento dentro de la transacción, así no pisa ventas o reservas simultáneas.
    */
-  async ajustarStock(productoId: number, nuevaExistencia: number, empresaId = 1, varianteId?: number) {
-    if (!Number.isInteger(nuevaExistencia) || nuevaExistencia < 0) {
+  async ajustarStock(productoId: number, nuevaExistencia: number, empresaId = 1, varianteId?: number, sumar = false) {
+    if (sumar) {
+      if (!Number.isInteger(nuevaExistencia) || nuevaExistencia <= 0) {
+        throw new BadRequestException('La cantidad a agregar debe ser un entero mayor que cero.');
+      }
+    } else if (!Number.isInteger(nuevaExistencia) || nuevaExistencia < 0) {
       throw new BadRequestException('La existencia física debe ser un entero mayor o igual a cero.');
     }
     if (varianteId !== undefined && (!Number.isInteger(varianteId) || varianteId < 0)) {
@@ -169,6 +175,10 @@ export class InventarioRepository {
       const filas = await this.filasDelAjuste(manager, todas, prod[0].nombre, productoId, varianteId);
 
       const reservado = filas.reduce((suma: number, f: any) => suma + Number(f.reservado || 0), 0);
+      if (sumar) {
+        const actual = filas.reduce((suma: number, f: any) => suma + Number(f.existencia || 0), 0);
+        nuevaExistencia = actual + nuevaExistencia;
+      }
       if (nuevaExistencia < reservado) {
         throw new BadRequestException(
           `No puedes dejar la existencia en ${nuevaExistencia}: hay ${reservado} unidad(es) reservada(s) por pedidos.`,

@@ -75,4 +75,12 @@ describe('InventarioController', () => {
     expect(ajustarStock).toHaveBeenNthCalledWith(1, 3, 7, 4, 12);
     expect(ajustarStock).toHaveBeenNthCalledWith(2, 3, 0, 4, 0);
   });
+
+  it('ajustarStock con incremento delega la suma en lugar de fijar la existencia', async () => {
+    ajustarStock.mockResolvedValue({});
+
+    await controller.ajustarStock(3, { incremento: '3' as unknown as number, variante_id: 12 }, '4');
+
+    expect(ajustarStock).toHaveBeenCalledWith(3, 3, 4, 12, true);
+  });
 });

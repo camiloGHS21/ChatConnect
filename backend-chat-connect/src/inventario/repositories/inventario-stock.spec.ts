@@ -157,6 +157,31 @@ describe('InventarioRepository — uncovered stock writes and filters (mocked SQ
     expect(query).not.toHaveBeenCalled();
   });
 
+  it('sumar: agrega la cantidad a la existencia que hay dentro de la transacción', async () => {
+    query
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Tornillo' }])
+      .mockResolvedValueOnce([{ id_inventario: 101, existencia: 10, reservado: 2 }, { id_inventario: 102, existencia: 4, reservado: 1 }])
+      .mockResolvedValue([]);
+    vi.spyOn(repository, 'listar').mockResolvedValue([]);
+    await expect(repository.ajustarStock(31, 3, 8, undefined, true)).resolves.toEqual({ producto_id: 31, existencia: 17 });
+    expect(query).toHaveBeenNthCalledWith(3, expect.stringContaining('SET existencia = $1, reservado = $2'), [17, 3, 101]);
+  });
+
+  it('sumar: crea la fila de inventario con la cantidad si el producto no tenía', async () => {
+    query
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Tornillo' }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([]);
+    vi.spyOn(repository, 'listar').mockResolvedValue([]);
+    await repository.ajustarStock(31, 3, 8, undefined, true);
+    expect(query).toHaveBeenNthCalledWith(3, expect.stringContaining('INSERT INTO public.inventario'), [8, 31, 3]);
+  });
+
+  it.each([[0], [-2], [1.5], [Number.NaN]])('sumar: rechaza la cantidad %s sin tocar la base', async (cantidad) => {
+    await expect(repository.ajustarStock(31, cantidad, 8, undefined, true)).rejects.toThrow(BadRequestException);
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it('returns the exact product from the refreshed search result', async () => {
     query
       .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Tornillo' }])

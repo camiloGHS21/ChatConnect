@@ -3,6 +3,7 @@ import { Alert, Badge, Button, Card, Form, Spinner, Table } from 'react-bootstra
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import { useAuthContext } from '@/context/useAuthContext';
 import consecutivoService from '@/services/consecutivoService';
+import { SkeletonTable } from '@/components/skeleton';
 
 const crearBorrador = item => ({
   prefijo: item.prefijo || '',
@@ -87,7 +88,7 @@ const ConsecutivosConfigTab = () => {
   };
 
   if (loading) {
-    return <div className="text-center py-5"><Spinner animation="border" variant="primary" /></div>;
+    return <SkeletonTable label="Cargando consecutivos…" columnas={5} celdas={[55, 45, 30, 'badge', 'acciones']} />;
   }
 
   return (

@@ -193,10 +193,8 @@
 }
 
 .np-esqueleto {
+  display: block;
   height: 215px;
-  background: linear-gradient(100deg, var(--bs-secondary-bg) 30%, var(--bs-border-color) 50%, var(--bs-secondary-bg) 70%);
-  background-size: 300% 100%;
-  animation: np-brillo 1.2s linear infinite;
 }
 
 // Lista en tabla: las filas que ya están en la venta van resaltadas.

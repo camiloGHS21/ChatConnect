@@ -2,6 +2,7 @@ import { Alert, Col, Row } from 'react-bootstrap';
 import PageBreadcrumb from '@/components/layout/PageBreadcrumb';
 import PageMetaData from '@/components/PageTitle';
 import Conversions from './components/Conversions';
+import DashboardSkeleton, { GraficaSkeleton } from './components/DashboardSkeleton';
 import SessionByBrowser from './components/SessionByBrowser';
 import SessionsByCountry from './components/SessionsByCountry';
 import Stats from './components/Stats';
@@ -10,6 +11,7 @@ import useDashboard from './useDashboard';
 
 export default function Home() {
   const {
+    loading,
     error,
     tarjetas,
     automatizacion,
@@ -34,25 +36,31 @@ export default function Home() {
 
       <Row>
         <Col xxl={3}>
-          <Stats items={tarjetas} />
+          <Stats items={tarjetas} loading={loading} />
         </Col>
         <Col xxl={9}>
-          <Conversions automatizacion={automatizacion} series={series} />
+          {loading ? <GraficaSkeleton /> : <Conversions automatizacion={automatizacion} series={series} />}
         </Col>
       </Row>
-      <Row>
-        <Col xs={12}>
-          <SessionsByCountry pedidos={ultimosPedidos} zonas={zonasEntrega} />
-        </Col>
-      </Row>
-      <Row>
-        <Col lg={4}>
-          <SessionByBrowser canales={canalesAtencion} />
-        </Col>
-        <Col lg={8}>
-          <TopPages productos={topProductos} />
-        </Col>
-      </Row>
+      {loading ? (
+        <DashboardSkeleton />
+      ) : (
+        <>
+          <Row>
+            <Col xs={12}>
+              <SessionsByCountry pedidos={ultimosPedidos} zonas={zonasEntrega} />
+            </Col>
+          </Row>
+          <Row>
+            <Col lg={4}>
+              <SessionByBrowser canales={canalesAtencion} />
+            </Col>
+            <Col lg={8}>
+              <TopPages productos={topProductos} />
+            </Col>
+          </Row>
+        </>
+      )}
     </>
   );
 }

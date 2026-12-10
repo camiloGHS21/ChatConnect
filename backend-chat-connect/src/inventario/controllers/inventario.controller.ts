@@ -42,7 +42,8 @@ export class InventarioController {
 
   /**
    * POST /inventario/:productoId/ajuste
-   * Ajusta la existencia física de un producto (o de una de sus variantes).
+   * Ajusta la existencia física de un producto (o de una de sus variantes): con `incremento` suma
+   * unidades a lo que haya; con `existencia` fija el valor final.
    */
   @Post(':productoId/ajuste')
   async ajustarStock(
@@ -52,6 +53,9 @@ export class InventarioController {
   ) {
     const idEmpresa = empresaId ? parseInt(empresaId, 10) : 1;
     const varianteId = dto.variante_id === undefined || dto.variante_id === null ? undefined : Number(dto.variante_id);
+    if (dto.incremento !== undefined && dto.incremento !== null) {
+      return this.inventarioRepo.ajustarStock(productoId, Number(dto.incremento), idEmpresa, varianteId, true);
+    }
     return this.inventarioRepo.ajustarStock(productoId, Number(dto.existencia), idEmpresa, varianteId);
   }
 }

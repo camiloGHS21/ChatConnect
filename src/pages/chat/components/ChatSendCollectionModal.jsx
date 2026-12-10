@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Modal, Button, Form, Spinner, Alert, Badge } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import productoService from '@/services/productoService';
+import { SkeletonLines } from '@/components/skeleton';
 
 const ChatSendCollectionModal = ({ show, onHide, activeChat, onCollectionSent }) => {
   const [colecciones, setColecciones] = useState([]);
@@ -78,10 +79,7 @@ const ChatSendCollectionModal = ({ show, onHide, activeChat, onCollectionSent })
         <Modal.Body className="fs-13">
           {error && <Alert variant="danger" className="py-2 fs-12">{error}</Alert>}
           {loading ? (
-            <div className="text-center py-4">
-              <Spinner animation="border" variant="success" size="sm" />
-              <p className="text-muted mt-2 fs-12">Cargando colecciones desde Meta...</p>
-            </div>
+            <SkeletonLines lineas={4} label="Cargando colecciones desde Meta…" className="py-2" />
           ) : (
             <>
               <Form.Group className="mb-3">

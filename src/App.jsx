@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Navigate } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import SignIn from './pages/sign-in/page';
 import AnalyticsDashboard from './pages/dashboard/analytics/page';
@@ -13,6 +13,7 @@ import ConfiguracionPage from './pages/configuracion/page';
 import AuthLayout from './layouts/AuthLayout';
 import AdminLayout from './layouts/AdminLayout';
 import PosLayout from './layouts/PosLayout';
+import AnimatedRoutes from './components/layout/AnimatedRoutes';
 import AppProvidersWrapper from './components/wrappers/AppProvidersWrapper';
 import { useAuthContext } from './context/useAuthContext';
 import { esAdmin, rolDeSesion } from './helpers/roles';
@@ -41,7 +42,7 @@ function AppRoutes() {
   const { isAuthenticated } = useAuthContext();
 
   return (
-    <Routes>
+    <AnimatedRoutes>
       <Route
         path="/auth/sign-in"
         element={
@@ -69,7 +70,7 @@ function AppRoutes() {
       <Route path="/configuracion/:seccion/:tab" element={<AdminRoute><ConfiguracionPage /></AdminRoute>} />
       <Route path="/" element={<Navigate to={isAuthenticated ? '/dashboard' : '/auth/sign-in'} replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    </AnimatedRoutes>
   );
 }
 

@@ -42,6 +42,20 @@ export const inventarioService = {
     });
     return res.data;
   },
+
+  /**
+   * Agrega unidades a la existencia actual (entrada de mercancía). El servidor suma sobre lo que
+   * haya en ese momento, así no pisa ventas o reservas simultáneas. `varianteId` es obligatorio si
+   * el producto lleva inventario por variante (0 = unidades sin variante asignada).
+   */
+  async agregarStock(productoId, cantidad, motivo = '', empresaId = getEmpresaIdSesion(), varianteId) {
+    const res = await HttpClient.post(`/inventario/${productoId}/ajuste?empresa_id=${empresaId}`, {
+      incremento: Number(cantidad),
+      motivo,
+      ...(varianteId === undefined ? {} : { variante_id: varianteId }),
+    });
+    return res.data;
+  },
 };
 
 export default inventarioService;

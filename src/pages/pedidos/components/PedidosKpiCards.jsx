@@ -1,4 +1,5 @@
 import { Row, Col, Card, CardBody } from 'react-bootstrap';
+import { KpiValue } from '@/components/skeleton';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 
 const TARJETAS = [
@@ -11,14 +12,14 @@ const TARJETAS = [
 const PedidosKpiCards = (totales) => (
   <Row className="g-3 mb-3">
     {TARJETAS.map(({ clave, titulo, icono, color }) => (
-      <Col sm={6} lg={3} key={clave}>
+      <Col xs={6} lg={3} key={clave}>
         <Card className="border-0 shadow-sm" data-testid={`pedidos-kpi-${clave}`}>
-          <CardBody className="d-flex align-items-center gap-3">
+          <CardBody className="kpi-body d-flex align-items-center gap-3">
             <div className={`avatar-md rounded bg-${color}-subtle text-${color} flex-centered`}>
               <IconifyIcon icon={icono} className="fs-24" />
             </div>
             <div>
-              <h4 className={`fw-bold mb-0 text-${color}`}>{totales[clave] ?? 0}</h4>
+              <h4 className={`fw-bold mb-0 text-${color}`}><KpiValue loading={totales.loading}>{totales[clave] ?? 0}</KpiValue></h4>
               <span className="text-muted fs-12">{titulo}</span>
             </div>
           </CardBody>

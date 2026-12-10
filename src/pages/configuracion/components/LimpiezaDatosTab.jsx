@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Card, Row, Col, Form, Button, Alert, Spinner, Modal, Badge } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import empresaDatosService from '@/services/empresaDatosService';
+import { SkeletonLines } from '@/components/skeleton';
 
 const LimpiezaDatosTab = ({ onDataPurged }) => {
   const [resumen, setResumen] = useState(null);
@@ -146,10 +147,7 @@ const LimpiezaDatosTab = ({ onDataPurged }) => {
       </Card>
 
       {loading ? (
-        <div className="text-center py-5">
-          <Spinner animation="border" variant="danger" />
-          <div className="text-muted fs-12 mt-2">Consultando registros en base de datos...</div>
-        </div>
+        <SkeletonLines lineas={5} label="Consultando registros en base de datos…" className="py-3" />
       ) : (
         <Card className="border shadow-none mb-3">
           <Card.Header className="bg-light py-2 d-flex justify-content-between align-items-center">

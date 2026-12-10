@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Card, CardHeader, CardBody, CardTitle, Button, Form, Spinner, Alert } from 'react-bootstrap';
+import { Card, CardHeader, CardBody, CardTitle, Button, Form, Alert } from 'react-bootstrap';
 import PageBreadcrumb from '@/components/layout/PageBreadcrumb';
 import PageMetaData from '@/components/PageTitle';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
@@ -8,6 +8,7 @@ import ClientesMetricsCards from './components/ClientesMetricsCards';
 import ClientesTable from './components/ClientesTable';
 import ClienteDetailModal from './components/ClienteDetailModal';
 import ModalNuevoCliente from './components/ModalNuevoCliente';
+import { SkeletonTable } from '@/components/skeleton';
 
 const ClientesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -92,7 +93,7 @@ const ClientesPage = () => {
         </Alert>
       )}
 
-      <ClientesMetricsCards kpis={kpis} />
+      <ClientesMetricsCards kpis={kpis} loading={loading} />
 
       <Card className="border-0 shadow-sm">
         <CardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-transparent border-bottom">
@@ -137,10 +138,11 @@ const ClientesPage = () => {
         </CardHeader>
         <CardBody className="p-0">
           {loading ? (
-            <div className="text-center py-5">
-              <Spinner animation="border" variant="primary" />
-              <div className="text-muted fs-13 mt-2">Cargando clientes de la base de datos...</div>
-            </div>
+            <SkeletonTable
+              label="Cargando clientes…"
+              columnas={['Cliente', 'WhatsApp', 'Documento', 'Ubicación y Coordenadas', 'Total Pedidos', 'Volumen de Compras', 'Acciones']}
+              celdas={['avatar', 60, 45, 65, 'badge', 50, 'acciones']}
+            />
           ) : (
             <ClientesTable
               clientes={filteredClientes}

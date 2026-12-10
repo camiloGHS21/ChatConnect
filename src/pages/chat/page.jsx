@@ -24,6 +24,8 @@ const ChatPage = () => {
   const [togglingMode, setTogglingMode] = useState(false);
   const [sendingMsg, setSendingMsg] = useState(false);
   const [noteMode, setNoteMode] = useState(false);
+  const [cargandoConversaciones, setCargandoConversaciones] = useState(true);
+  const [cargandoMensajes, setCargandoMensajes] = useState(false);
 
 
   const targetClienteId =
@@ -128,6 +130,8 @@ const ChatPage = () => {
         }
       } catch {
         if (!signal?.aborted) setConversaciones([]);
+      } finally {
+        if (!signal?.aborted) setCargandoConversaciones(false);
       }
     },
     [matchConversation, targetClienteId]
@@ -162,7 +166,12 @@ const ChatPage = () => {
 
   useEffect(() => {
     const controller = new AbortController();
-    if (activeChatId) fetchMensajes(activeChatId, controller.signal);
+    if (activeChatId) {
+      setCargandoMensajes(true);
+      fetchMensajes(activeChatId, controller.signal).finally(() => {
+        if (!controller.signal.aborted) setCargandoMensajes(false);
+      });
+    }
     return () => controller.abort();
   }, [activeChatId, fetchMensajes]);
 
@@ -250,6 +259,7 @@ const ChatPage = () => {
           <Col md={5} lg={4} className="border-end d-flex flex-column h-100 bg-body">
             <ChatSidebar
               conversaciones={conversaciones}
+              cargando={cargandoConversaciones}
               activeChatId={activeChatId}
               onSelectChat={setActiveChatId}
               searchContact={searchContact}
@@ -259,7 +269,7 @@ const ChatPage = () => {
 
           <Col md={7} lg={8} className="d-flex flex-column h-100 bg-light-subtle">
             <ChatHeader activeChat={activeChat} onToggleMode={handleToggleMode} togglingMode={togglingMode} />
-            <ChatMessagesList mensajes={mensajes} activeChat={activeChat} />
+            <ChatMessagesList mensajes={mensajes} activeChat={activeChat} cargando={cargandoConversaciones || cargandoMensajes} />
             <ChatInputBar
               inputText={inputText}
               setInputText={setInputText}

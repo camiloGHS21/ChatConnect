@@ -4,6 +4,7 @@ import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import productoService from '@/services/productoService';
 import ChatSendSingleProductTab from './ChatSendSingleProductTab';
 import ChatSendCategoriesTab from './ChatSendCategoriesTab';
+import { SkeletonLines } from '@/components/skeleton';
 
 const ChatSendCatalogModal = ({ show, onHide, activeChat, onCatalogSent }) => {
   const [tab, setTab] = useState('producto');
@@ -98,7 +99,7 @@ const ChatSendCatalogModal = ({ show, onHide, activeChat, onCatalogSent }) => {
           </Nav>
 
           {loading ? (
-            <div className="text-center py-4"><Spinner animation="border" variant="success" size="sm" /><p className="text-muted mt-2 fs-12">Cargando...</p></div>
+            <SkeletonLines lineas={4} label="Cargando catálogo…" className="py-2" />
           ) : tab === 'producto' ? (
             <ChatSendSingleProductTab productos={catalogo.productos} selectedSku={selectedSku} onSelectSku={setSelectedSku}
               customText={prodText} onCustomTextChange={setProdText} disabled={sending || !isVentanaActiva} />

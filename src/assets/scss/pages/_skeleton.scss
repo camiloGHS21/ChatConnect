@@ -1,0 +1,50 @@
+//
+// Skeletons: marcadores de carga con brillo animado (componentes en src/components/skeleton).
+//
+
+:root {
+  --skeleton-base: rgba(var(--#{$prefix}body-color-rgb), 0.09);
+  --skeleton-shine: rgba(255, 255, 255, 0.6);
+}
+
+html[data-bs-theme='dark'] {
+  --skeleton-base: rgba(255, 255, 255, 0.09);
+  --skeleton-shine: rgba(255, 255, 255, 0.08);
+}
+
+.skeleton {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: middle;
+  border-radius: 0.375rem;
+  background-color: var(--skeleton-base);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent 0%, var(--skeleton-shine) 50%, transparent 100%);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+// Las filas de carga no llevan separadores ni efecto hover.
+.skeleton-row > td {
+  pointer-events: none;
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+// Sin animaciones si la persona lo pidió en su sistema: el bloque queda fijo.
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+    opacity: 0;
+  }
+}
