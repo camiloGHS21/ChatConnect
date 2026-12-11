@@ -126,7 +126,7 @@
 // Líneas de la venta: nombre, pasos de cantidad e importe.
 .np-linea {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 88px;
+  grid-template-columns: minmax(0, 1fr) auto 88px 32px;
   align-items: center;
   gap: 12px;
   padding: 12px 2px;
@@ -136,6 +136,25 @@
 
 .np-linea-nombre { min-width: 0; }
 .np-importe { font-weight: 700; text-align: right; }
+
+.np-eliminar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover, &:focus-visible { background: rgba(var(--bs-danger-rgb), 0.1); color: var(--bs-danger); }
+}
+
+.np-cobrar { padding: 14px 20px; }
+.np-cobrar-total { font-size: 28px; font-weight: 700; line-height: 1.1; }
 
 .np-pasos {
   flex-shrink: 0;

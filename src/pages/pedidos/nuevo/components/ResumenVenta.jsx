@@ -2,29 +2,9 @@ import { Button } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import { formatoCop } from '../../utils/pedidoFormato';
 
-const Fila = ({ label, valor, className = '' }) => (
-  <div className="d-flex justify-content-between mb-2">
-    <span className="text-muted">{label}</span>
-    <span className={className}>{valor}</span>
-  </div>
-);
-
-/** Subtotal, descuento, impuesto y total a pagar. */
-export const TotalesVenta = ({ venta }) => {
-  const { totales } = venta;
-  return (
-    <>
-      <Fila label="Subtotal" valor={formatoCop(totales.subtotal)} />
-      <Fila label={`Descuento (${venta.descuento}%)`} valor={`- ${formatoCop(totales.descuento)}`} className="text-danger" />
-      <Fila label={totales.etiquetaImpuesto} valor={formatoCop(totales.impuesto)} />
-      <div className="d-flex justify-content-between align-items-center my-3">
-        <span className="fw-semibold fs-16">Total a pagar</span>
-        <span key={totales.total} className="np-total np-pop" data-testid="total-pagar">{formatoCop(totales.total)}</span>
-      </div>
-      {venta.nota && <p className="text-muted fs-12 text-truncate mb-2">Nota: {venta.nota}</p>}
-    </>
-  );
-};
+/** Nota de la venta (el desglose de totales ya no se muestra: el total va en el botón de cobro). */
+export const NotaVenta = ({ venta }) =>
+  venta.nota ? <p className="text-muted fs-12 text-truncate mb-2">Nota: {venta.nota}</p> : null;
 
 /** Descuento, venta en espera y nota. */
 export const AccionesVenta = ({ venta, onDialogo, className = 'mb-2' }) => {
@@ -45,10 +25,10 @@ export const AccionesVenta = ({ venta, onDialogo, className = 'mb-2' }) => {
   );
 };
 
-/** Botón grande de cobro: en escritorio muestra el atajo F12, en celular el total en el texto. */
-export const BotonCobrar = ({ venta, onClick, movil = false }) => (
-  <Button size="lg" className="w-100 d-flex justify-content-center justify-content-lg-between align-items-center py-3" disabled={venta.lineas.length === 0 || venta.guardando} onClick={onClick}>
-    <span className="d-flex align-items-center gap-2"><IconifyIcon icon="mdi:credit-card-outline" className="fs-22" />Cobrar{movil && ` ${formatoCop(venta.totales.total)}`}</span>
-    {!movil && <span className="fs-14 opacity-75">{formatoCop(venta.totales.total)} · F12</span>}
+/** Botón grande de cobro: «Cobrar» a la izquierda y el total bien grande a la derecha. */
+export const BotonCobrar = ({ venta, onClick }) => (
+  <Button size="lg" className="np-cobrar w-100 d-flex justify-content-between align-items-center" disabled={venta.lineas.length === 0 || venta.guardando} onClick={onClick} title="Cobrar (F12)">
+    <span className="d-flex align-items-center gap-2"><IconifyIcon icon="mdi:credit-card-outline" className="fs-22" />Cobrar</span>
+    <span key={venta.totales.total} className="np-cobrar-total np-pop" data-testid="total-pagar">{formatoCop(venta.totales.total)}</span>
   </Button>
 );

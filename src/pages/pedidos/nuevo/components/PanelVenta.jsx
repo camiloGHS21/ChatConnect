@@ -4,7 +4,7 @@ import useDialogoVenta from '../useDialogoVenta';
 import CarritoVenta from './CarritoVenta';
 import ClienteSelector from './ClienteSelector';
 import DialogosVenta from './DialogosVenta';
-import { AccionesVenta, BotonCobrar, TotalesVenta } from './ResumenVenta';
+import { AccionesVenta, BotonCobrar, NotaVenta } from './ResumenVenta';
 
 /** Panel derecho de la venta en escritorio: cliente, líneas, totales y cobro. */
 const PanelVenta = ({ catalogo, venta }) => {
@@ -22,10 +22,10 @@ const PanelVenta = ({ catalogo, venta }) => {
         <ClienteSelector clientes={catalogo.clientes} setClientes={catalogo.setClientes} cliente={venta.cliente} onSeleccionar={venta.setCliente} />
       </div>
       <div className="np-bloque np-bloque-carrito">
-        <CarritoVenta lineas={venta.lineas} ultima={venta.ultima} onCantidad={venta.fijarCantidad} onVaciar={venta.vaciar} />
+        <CarritoVenta lineas={venta.lineas} ultima={venta.ultima} onCantidad={venta.fijarCantidad} onEliminar={(l) => venta.fijarCantidad(l, 0)} onVaciar={venta.vaciar} />
       </div>
       <div className="np-bloque np-bloque-resumen border-top">
-        <TotalesVenta venta={venta} />
+        <NotaVenta venta={venta} />
         <AccionesVenta venta={venta} onDialogo={setDialogo} />
         <BotonCobrar venta={venta} onClick={() => setDialogo('cobro')} />
       </div>

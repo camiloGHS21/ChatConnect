@@ -5,7 +5,7 @@ import { formatoCop } from '../../utils/pedidoFormato';
 import PasosCantidad from './PasosCantidad';
 import ProductoImagen from './ProductoImagen';
 
-const Linea = ({ linea, reciente, movil, onCantidad }) => {
+const Linea = ({ linea, reciente, movil, onCantidad, onEliminar }) => {
   const { producto, cantidad, precio, detalle } = linea;
   const pasos = (
     <PasosCantidad
@@ -17,6 +17,11 @@ const Linea = ({ linea, reciente, movil, onCantidad }) => {
     />
   );
   const importe = <div className="np-importe">{formatoCop(precio * cantidad)}</div>;
+  const papelera = (
+    <button type="button" className="np-eliminar" onClick={() => onEliminar(linea)} aria-label={`Eliminar ${producto.nombre}`} title="Eliminar producto">
+      <IconifyIcon icon="iconamoon:trash" className="fs-18" />
+    </button>
+  );
 
   return (
     <div className={clsx('np-linea border-bottom', reciente && 'reciente')}>
@@ -26,13 +31,13 @@ const Linea = ({ linea, reciente, movil, onCantidad }) => {
         {detalle && <div className="text-primary fw-semibold fs-12 text-truncate">{detalle}</div>}
         <div className="text-muted fs-12">{formatoCop(precio)} c/u</div>
       </div>
-      {movil ? <div className="np-linea-derecha">{importe}{pasos}</div> : <>{pasos}{importe}</>}
+      {movil ? <div className="np-linea-derecha"><div className="d-flex align-items-center gap-2">{importe}{papelera}</div>{pasos}</div> : <>{pasos}{importe}{papelera}</>}
     </div>
   );
 };
 
 /** Líneas de la venta. En escritorio lleva su título y «Vaciar»; en celular el título está en la cabecera. */
-const CarritoVenta = ({ lineas, ultima, onCantidad, onVaciar, movil = false }) => (
+const CarritoVenta = ({ lineas, ultima, onCantidad, onEliminar, onVaciar, movil = false }) => (
   <>
     {!movil && (
       <div className="d-flex justify-content-between align-items-center mb-2">
@@ -53,7 +58,7 @@ const CarritoVenta = ({ lineas, ultima, onCantidad, onVaciar, movil = false }) =
       )}
       {lineas.map((linea) => {
         const reciente = ultima?.key === linea.key;
-        return <Linea key={reciente ? `${linea.key}-${ultima.vez}` : linea.key} linea={linea} reciente={reciente} movil={movil} onCantidad={onCantidad} />;
+        return <Linea key={reciente ? `${linea.key}-${ultima.vez}` : linea.key} linea={linea} reciente={reciente} movil={movil} onCantidad={onCantidad} onEliminar={onEliminar} />;
       })}
     </div>
   </>

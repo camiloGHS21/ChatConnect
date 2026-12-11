@@ -198,6 +198,7 @@
 .np-acciones-movil .np-accion { padding: 10px 4px; border-radius: 12px; background: var(--bs-card-bg, var(--bs-body-bg)); }
 
 .np-movil .np-linea { grid-template-columns: 46px minmax(0, 1fr) auto; padding: 12px 0; }
+.np-movil .np-linea-derecha .np-eliminar { margin-right: -6px; }
 .np-linea-foto { width: 46px; height: 46px; }
 .np-linea-derecha { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 

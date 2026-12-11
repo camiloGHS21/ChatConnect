@@ -4,7 +4,7 @@ import useDialogoVenta from '../useDialogoVenta';
 import CarritoVenta from './CarritoVenta';
 import ClienteTarjeta from './ClienteTarjeta';
 import DialogosVenta from './DialogosVenta';
-import { AccionesVenta, BotonCobrar, TotalesVenta } from './ResumenVenta';
+import { AccionesVenta, BotonCobrar, NotaVenta } from './ResumenVenta';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -30,14 +30,14 @@ const PantallaVenta = ({ catalogo, venta, onVolver, onCambiarCliente }) => {
       <div className="np-pantalla-cuerpo">
         <ClienteTarjeta cliente={venta.cliente} setClientes={catalogo.setClientes} onSeleccionar={venta.setCliente} onCambiar={onCambiarCliente} />
         <section className="np-tarjeta-bloque np-lineas" aria-label="Productos de la venta">
-          <CarritoVenta movil lineas={venta.lineas} ultima={venta.ultima} onCantidad={venta.fijarCantidad} onVaciar={venta.vaciar} />
+          <CarritoVenta movil lineas={venta.lineas} ultima={venta.ultima} onCantidad={venta.fijarCantidad} onEliminar={(l) => venta.fijarCantidad(l, 0)} onVaciar={venta.vaciar} />
         </section>
         <AccionesVenta venta={venta} onDialogo={setDialogo} className="np-acciones-movil" />
       </div>
 
       <footer className="np-pie-venta">
-        <TotalesVenta venta={venta} />
-        <BotonCobrar movil venta={venta} onClick={() => setDialogo('cobro')} />
+        <NotaVenta venta={venta} />
+        <BotonCobrar venta={venta} onClick={() => setDialogo('cobro')} />
       </footer>
       <DialogosVenta dialogo={dialogo} venta={venta} onCerrar={() => setDialogo(null)} />
     </div>
