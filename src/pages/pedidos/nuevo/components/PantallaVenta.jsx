@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import useDialogoVenta from '../useDialogoVenta';
 import BannerEdicion from './BannerEdicion';
 import CarritoVenta from './CarritoVenta';
+import ConfirmarEliminar from './ConfirmarEliminar';
 import ClienteTarjeta from './ClienteTarjeta';
 import DialogosVenta from './DialogosVenta';
 import { AccionesVenta, BotonCobrar, NotaVenta } from './ResumenVenta';
@@ -12,6 +14,7 @@ const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 /** Pantalla de venta del celular: cliente, líneas, ajustes y cobro. */
 const PantallaVenta = ({ catalogo, venta, onVolver, onCambiarCliente }) => {
   const [dialogo, setDialogo] = useDialogoVenta(venta.lineas.length === 0);
+  const [confirmarVaciar, setConfirmarVaciar] = useState(false);
 
   return (
     <div className="np-pantalla">
@@ -23,7 +26,7 @@ const PantallaVenta = ({ catalogo, venta, onVolver, onCambiarCliente }) => {
           <h1 className="np-empresa">Venta actual</h1>
           <span className="np-cabecera-sub">{plural(venta.lineas.length, 'producto', 'productos')} · {plural(venta.unidades, 'unidad', 'unidades')}</span>
         </div>
-        <Button variant="soft-danger" size="sm" className="np-vaciar" disabled={!venta.lineas.length} onClick={venta.vaciar}>
+        <Button variant="soft-danger" size="sm" className="np-vaciar" disabled={!venta.lineas.length} onClick={() => setConfirmarVaciar(true)}>
           <IconifyIcon icon="iconamoon:trash" className="me-1" />Vaciar
         </Button>
       </header>
@@ -41,6 +44,15 @@ const PantallaVenta = ({ catalogo, venta, onVolver, onCambiarCliente }) => {
         <NotaVenta venta={venta} />
         <BotonCobrar venta={venta} onClick={() => setDialogo('cobro')} />
       </footer>
+      {confirmarVaciar && (
+        <ConfirmarEliminar
+          titulo="¿Vaciar la venta?"
+          mensaje="Se quitarán todos los productos de la venta actual."
+          accion="Vaciar"
+          onConfirmar={venta.vaciar}
+          onCerrar={() => setConfirmarVaciar(false)}
+        />
+      )}
       <DialogosVenta dialogo={dialogo} venta={venta} onCerrar={() => setDialogo(null)} />
     </div>
   );
