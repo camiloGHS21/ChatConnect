@@ -269,6 +269,13 @@ describe('PedidoRepository', () => {
     expect(insert).not.toHaveBeenCalled();
   });
 
+  it('actualizarEstado no deja pasar un borrador a otro estado, salvo cancelarlo', async () => {
+    findOne.mockResolvedValueOnce({ id: 5, empresaId: 1, estado: 'borrador' });
+
+    await expect(repo.actualizarEstado(5, 1, 'despachado')).rejects.toThrow('Un borrador no cambia de estado');
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it('actualizarEstado no registra historial si el estado es el mismo', async () => {
     findOne.mockResolvedValueOnce({ id: 1, empresaId: 1, estado: 'entregado' });
     qb.getOne.mockResolvedValueOnce(crearPedido({ estado: 'entregado' }));

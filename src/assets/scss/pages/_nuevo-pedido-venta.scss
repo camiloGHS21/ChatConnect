@@ -153,6 +153,14 @@
   &:hover, &:focus-visible { background: rgba(var(--bs-danger-rgb), 0.1); color: var(--bs-danger); }
 }
 
+// Aviso de edición de un pedido existente.
+.np-edicion {
+  flex: none;
+  background: rgba(var(--bs-warning-rgb), 0.14);
+  color: var(--bs-body-color);
+  border-bottom: 1px solid rgba(var(--bs-warning-rgb), 0.35);
+}
+
 .np-cobrar { padding: 14px 20px; }
 .np-cobrar-total { font-size: 28px; font-weight: 700; line-height: 1.1; }
 

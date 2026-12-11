@@ -26,7 +26,7 @@ describe('PedidoController', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    controller = new PedidoController(repo, ventaRepo, catalogoRepo);
+    controller = new PedidoController(repo, ventaRepo, catalogoRepo, {} as any);
   });
 
   it('listar delega con la empresa por defecto 1 y los filtros de estado y búsqueda', async () => {

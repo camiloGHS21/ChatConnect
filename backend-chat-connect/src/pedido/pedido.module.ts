@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PedidoController } from './controllers/pedido.controller.js';
 import { PedidoRepository } from './repositories/pedido.repository.js';
+import { PedidoEdicionRepository } from './repositories/pedido-edicion.repository.js';
 import { PedidoCatalogoRepository } from './repositories/pedido-catalogo.repository.js';
 import { PedidoVentaRepository } from './repositories/pedido-venta.repository.js';
 import {
@@ -34,7 +35,7 @@ import { DatabaseModule } from '../database/database.module.js';
     ]),
   ],
   controllers: [PedidoController],
-  providers: [PedidoRepository, PedidoVentaRepository, PedidoCatalogoRepository],
-  exports: [PedidoRepository, PedidoVentaRepository, PedidoCatalogoRepository, TypeOrmModule],
+  providers: [PedidoRepository, PedidoVentaRepository, PedidoCatalogoRepository, PedidoEdicionRepository],
+  exports: [PedidoRepository, PedidoVentaRepository, PedidoCatalogoRepository, PedidoEdicionRepository, TypeOrmModule],
 })
 export class PedidoModule {}

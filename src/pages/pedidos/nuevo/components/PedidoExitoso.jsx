@@ -4,6 +4,11 @@ import { formatoCop } from '../../utils/pedidoFormato';
 
 const CONFETI = 18;
 
+const titulo = ({ estado, editado }) => {
+  if (estado === 'borrador') return editado ? 'Borrador actualizado' : 'Borrador guardado';
+  return editado ? 'Pedido actualizado' : '¡Pedido confirmado!';
+};
+
 /** Celebración al guardar: número del pedido, total y paso directo a la siguiente venta. */
 const PedidoExitoso = ({ pedido, onCerrar }) => (
   <Modal show onHide={onCerrar} centered className="np-modal np-exito" aria-labelledby="np-exito-titulo">
@@ -16,7 +21,7 @@ const PedidoExitoso = ({ pedido, onCerrar }) => (
         <path d="M15 27l8 8 15-17" />
       </svg>
       <h4 id="np-exito-titulo" className="fw-bold mt-3">
-        {pedido.estado === 'pendiente' ? 'Pedido en espera' : '¡Pedido registrado!'}
+        {titulo(pedido)}
       </h4>
       <p className="text-muted mb-1">{pedido.numero}</p>
       <p className="np-total mb-1">{formatoCop(pedido.total)}</p>

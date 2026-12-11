@@ -15,6 +15,8 @@ export default function useVenta({ productos, onGuardado }) {
   const [ultima, setUltima] = useState(null);
   const [exito, setExito] = useState(null);
   const [ventas, setVentas] = useState(0);
+  /** Pedido que se está editando (borrador o confirmado) y las unidades que ya tiene reservadas. */
+  const [editando, setEditando] = useState(null);
 
   const resolver = (item) => {
     const producto = productos.find((p) => p.id === item.id);
@@ -35,7 +37,8 @@ export default function useVenta({ productos, onGuardado }) {
     const usado = lineas
       .filter((l) => l.key !== clave && bolsaStock(l.producto, l.variante) === bolsa)
       .reduce((s, l) => s + l.cantidad, 0);
-    return Math.max(0, stockDisponible(producto, variante) - usado);
+    const propio = editando?.reservadas[bolsa] || 0;
+    return Math.max(0, stockDisponible(producto, variante) + propio - usado);
   };
 
   const limitar = (producto, variante, clave, cantidad) => {
@@ -78,11 +81,50 @@ export default function useVenta({ productos, onGuardado }) {
 
   const totales = calcularTotales(lineas, descuento);
 
+  /** Carga un pedido existente en la venta; un pedido confirmado ya tiene su stock apartado. */
+  const cargarEdicion = (pedido, clienteEncontrado) => {
+    const nuevos = pedido.items.map((i) => ({
+      key: claveLinea(i.producto_id, i.variante_id, i.componentes),
+      id: i.producto_id,
+      varianteId: i.variante_id,
+      componentes: i.componentes,
+      cantidad: i.cantidad,
+    }));
+    const reservadas = {};
+    if (pedido.estado !== 'borrador') {
+      nuevos.forEach((item) => {
+        const linea = resolver(item);
+        if (!linea) return;
+        const bolsa = bolsaStock(linea.producto, linea.variante);
+        reservadas[bolsa] = (reservadas[bolsa] || 0) + item.cantidad;
+      });
+    }
+    setItems(nuevos);
+    setCliente(clienteEncontrado || null);
+    setDescuento(Number(pedido.descuento_porcentaje) || 0);
+    setNota(pedido.nota || '');
+    setUltima(null);
+    setEditando({
+      id: pedido.id,
+      numero: pedido.numero_pedido,
+      estado: pedido.estado,
+      tipoEntrega: pedido.tipo_entrega,
+      direccion: pedido.direccion_entrega,
+      reservadas,
+    });
+  };
+
+  const salirEdicion = () => {
+    vaciar();
+    setCliente(null);
+    setEditando(null);
+  };
+
   const guardar = async ({ estado, tipoEntrega = 'tienda', direccion = '' }) => {
     if (!lineas.length || guardando) return false;
     try {
       setGuardando(true);
-      const pedido = await pedidoService.crearPedido({
+      const datos = {
         cliente_id: cliente?.id || null,
         items: lineas.map((l) => ({ producto_id: l.id, cantidad: l.cantidad, variante_id: l.varianteId, componentes: l.componentes })),
         descuento_porcentaje: descuento,
@@ -90,11 +132,13 @@ export default function useVenta({ productos, onGuardado }) {
         tipo_entrega: tipoEntrega,
         direccion_entrega: direccion,
         nota,
-      });
+      };
+      const pedido = editando ? await pedidoService.actualizarPedido(editando.id, datos) : await pedidoService.crearPedido(datos);
       setVentas(ventas + 1);
-      setExito({ numero: pedido?.numero_pedido || '', total: pedido?.total ?? totales.total, estado, numeroVenta: ventas + 1 });
+      setExito({ numero: pedido?.numero_pedido || '', total: pedido?.total ?? totales.total, estado, editado: Boolean(editando), numeroVenta: ventas + 1 });
       vaciar();
       setCliente(null);
+      setEditando(null);
       onGuardado?.();
       return true;
     } catch (err) {
@@ -121,6 +165,9 @@ export default function useVenta({ productos, onGuardado }) {
     exito,
     cerrarExito: () => setExito(null),
     ventas,
+    editando,
+    cargarEdicion,
+    salirEdicion,
     cantidadDe: (id) => lineas.filter((l) => l.id === id).reduce((s, l) => s + l.cantidad, 0),
     lineaDe: (id) => lineas.find((l) => l.id === id),
     disponiblePara,

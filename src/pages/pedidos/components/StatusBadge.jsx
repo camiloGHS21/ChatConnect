@@ -2,6 +2,8 @@ import { Badge } from 'react-bootstrap';
 
 export const getStatusBadge = (estado) => {
   switch (estado) {
+    case 'borrador':
+      return <Badge bg="dark-subtle" className="text-dark px-2 py-1">Borrador</Badge>;
     case 'entregado':
       return <Badge bg="success-subtle" className="text-success px-2 py-1">Entregado</Badge>;
     case 'despachado':

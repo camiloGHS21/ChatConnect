@@ -17,7 +17,11 @@ export const GRIS_TEXTO_HEX = 'FF6B7280';
 export const BORDE_HEX = 'FFD3DAE6';
 export const AZUL_CLARO_HEX = 'FFEFF4FF';
 
+/** Solo un borrador o un pedido confirmado se puede reabrir en el punto de venta. */
+export const esEditable = (estado) => estado === 'borrador' || estado === 'confirmado';
+
 const ESTADOS = {
+  borrador: 'Borrador',
   pendiente: 'Pendiente',
   confirmado: 'Confirmado',
   en_preparacion: 'En Preparación',

@@ -107,6 +107,9 @@ export class PedidoRepository {
         throw new NotFoundException(`Pedido #${id} no encontrado en la empresa ${empresaId}`);
       }
       if (pedido.estado === nuevo) return;
+      if (pedido.estado === 'borrador' && nuevo !== 'cancelado') {
+        throw new BadRequestException('Un borrador no cambia de estado: edítalo y confírmalo desde el punto de venta.');
+      }
       await liquidarReserva(em, empresaId, id, pedido.estado, nuevo);
 
       await em.update(PedidoModel, { id, empresaId }, { estado: nuevo });

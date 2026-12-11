@@ -4,6 +4,7 @@ import {
   Get,
   Patch,
   Post,
+  Put,
   Param,
   Query,
   ParseIntPipe,
@@ -11,6 +12,7 @@ import {
 import { PedidoRepository } from '../repositories/pedido.repository.js';
 import { PedidoCatalogoRepository } from '../repositories/pedido-catalogo.repository.js';
 import { PedidoVentaRepository } from '../repositories/pedido-venta.repository.js';
+import { PedidoEdicionRepository } from '../repositories/pedido-edicion.repository.js';
 import { CrearPedidoDto } from '../dto/crear-pedido.dto.js';
 
 /**
@@ -25,6 +27,7 @@ export class PedidoController {
     private readonly pedidoRepo: PedidoRepository,
     private readonly ventaRepo: PedidoVentaRepository,
     private readonly catalogoRepo: PedidoCatalogoRepository,
+    private readonly edicionRepo: PedidoEdicionRepository,
   ) {}
 
   /**
@@ -54,6 +57,30 @@ export class PedidoController {
     const idEmpresa = empresaId ? parseInt(empresaId, 10) : 1;
     const id = await this.ventaRepo.crear(dto, idEmpresa);
     return this.pedidoRepo.obtenerPorId(id, idEmpresa);
+  }
+
+  /**
+   * PUT /pedido/:id
+   * Reemplaza el contenido de un borrador o pedido confirmado (reserva el inventario de nuevo si aplica).
+   */
+  @Put(':id')
+  async actualizar(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CrearPedidoDto,
+    @Query('empresa_id') empresaId?: string,
+  ) {
+    const idEmpresa = empresaId ? parseInt(empresaId, 10) : 1;
+    await this.ventaRepo.actualizar(id, dto, idEmpresa);
+    return this.pedidoRepo.obtenerPorId(id, idEmpresa);
+  }
+
+  /**
+   * GET /pedido/:id/edicion
+   * Pedido editable con la forma del punto de venta (variante y opciones de cada línea).
+   */
+  @Get(':id/edicion')
+  async edicion(@Param('id', ParseIntPipe) id: number, @Query('empresa_id') empresaId?: string) {
+    return this.edicionRepo.obtener(id, empresaId ? parseInt(empresaId, 10) : 1);
   }
 
   /**

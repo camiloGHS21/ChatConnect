@@ -1,9 +1,13 @@
+import { useNavigate } from 'react-router-dom';
 import { Modal, Button, Table, Row, Col } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
+import { esEditable } from '../utils/pedidoFormato';
 import { getStatusBadge } from './StatusBadge';
 
 const PedidoDetailModal = ({ show, onHide, order, onUpdateStatus, onNotificarDespacho, onExport }) => {
+  const navigate = useNavigate();
   if (!order) return null;
+  const esBorrador = order.estado === 'borrador';
 
   return (
     <Modal show={show} onHide={onHide} size="lg" centered>
@@ -73,6 +77,11 @@ const PedidoDetailModal = ({ show, onHide, order, onUpdateStatus, onNotificarDes
           </tbody>
         </Table>
 
+        {esBorrador ? (
+          <div className="p-2 border rounded bg-light fs-12 text-muted">
+            Es un borrador: no cambia de estado hasta que lo edites y lo confirmes en el punto de venta.
+          </div>
+        ) : (
         <div className="d-flex justify-content-between align-items-center p-2 border rounded bg-light">
           <span className="fs-12 text-muted">Actualizar estado del pedido:</span>
           <div className="btn-group btn-group-sm">
@@ -102,6 +111,7 @@ const PedidoDetailModal = ({ show, onHide, order, onUpdateStatus, onNotificarDes
             </Button>
           </div>
         </div>
+        )}
       </Modal.Body>
       <Modal.Footer className="d-flex justify-content-between flex-wrap gap-2">
         <div className="d-flex gap-2">
@@ -126,18 +136,26 @@ const PedidoDetailModal = ({ show, onHide, order, onUpdateStatus, onNotificarDes
         </div>
         <div className="d-flex gap-2">
           <Button variant="secondary" size="sm" onClick={onHide}>Cerrar</Button>
-          <Button
-            variant="success"
-            size="sm"
-            onClick={() => {
-              onHide();
-              onNotificarDespacho(order);
-            }}
-            className="d-flex align-items-center gap-1"
-          >
-            <IconifyIcon icon="bxl:whatsapp" className="fs-16" />
-            Notificar Despacho
-          </Button>
+          {esEditable(order.estado) && (
+            <Button variant="primary" size="sm" className="d-flex align-items-center gap-1" onClick={() => navigate(`/pedidos/nuevo?editar=${order.id}`)}>
+              <IconifyIcon icon="iconamoon:edit" className="fs-16" />
+              Editar pedido
+            </Button>
+          )}
+          {!esBorrador && (
+            <Button
+              variant="success"
+              size="sm"
+              onClick={() => {
+                onHide();
+                onNotificarDespacho(order);
+              }}
+              className="d-flex align-items-center gap-1"
+            >
+              <IconifyIcon icon="bxl:whatsapp" className="fs-16" />
+              Notificar Despacho
+            </Button>
+          )}
         </div>
       </Modal.Footer>
     </Modal>

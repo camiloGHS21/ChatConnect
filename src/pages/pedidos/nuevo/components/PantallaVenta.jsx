@@ -1,6 +1,7 @@
 import { Button } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import useDialogoVenta from '../useDialogoVenta';
+import BannerEdicion from './BannerEdicion';
 import CarritoVenta from './CarritoVenta';
 import ClienteTarjeta from './ClienteTarjeta';
 import DialogosVenta from './DialogosVenta';
@@ -27,6 +28,7 @@ const PantallaVenta = ({ catalogo, venta, onVolver, onCambiarCliente }) => {
         </Button>
       </header>
 
+      <BannerEdicion venta={venta} />
       <div className="np-pantalla-cuerpo">
         <ClienteTarjeta cliente={venta.cliente} setClientes={catalogo.setClientes} onSeleccionar={venta.setCliente} onCambiar={onCambiarCliente} />
         <section className="np-tarjeta-bloque np-lineas" aria-label="Productos de la venta">

@@ -63,6 +63,22 @@ export const pedidoService = {
   },
 
   /**
+   * Reemplaza el contenido de un borrador o pedido confirmado.
+   */
+  async actualizarPedido(id, datos, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.put(`/pedido/${id}?empresa_id=${empresaId}`, datos);
+    return res.data;
+  },
+
+  /**
+   * Pedido editable con la forma del punto de venta (variante y opciones de cada línea).
+   */
+  async getPedidoEdicion(id, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.get(`/pedido/${id}/edicion?empresa_id=${empresaId}`);
+    return res.data;
+  },
+
+  /**
    * Actualiza el estado del pedido en PostgreSQL (con historial).
    */
   async actualizarEstado(id, estado, comentario, empresaId = getEmpresaIdSesion()) {

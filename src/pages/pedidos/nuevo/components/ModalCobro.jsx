@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Button, Form, Modal, Spinner } from 'react-bootstrap';
 import { formatoCop } from '../../utils/pedidoFormato';
 
-/** Confirmación del cobro: modalidad de entrega y total. Se monta solo mientras está abierto. */
-const ModalCobro = ({ cliente, total, guardando, onConfirmar, onCerrar }) => {
-  const [tipoEntrega, setTipoEntrega] = useState('tienda');
-  const [direccion, setDireccion] = useState(cliente?.direccion || '');
+/** Confirmación del pedido: modalidad de entrega y total. Se monta solo mientras está abierto. */
+const ModalCobro = ({ cliente, inicial, editando, total, guardando, onConfirmar, onCerrar }) => {
+  const [tipoEntrega, setTipoEntrega] = useState(inicial?.tipoEntrega || 'tienda');
+  const [direccion, setDireccion] = useState(inicial?.direccion || cliente?.direccion || '');
   const falta = tipoEntrega === 'domicilio' && !direccion.trim();
 
   const enviar = async (e) => {
@@ -18,7 +18,7 @@ const ModalCobro = ({ cliente, total, guardando, onConfirmar, onCerrar }) => {
     <Modal show onHide={onCerrar} centered className="np-modal">
       <Form onSubmit={enviar}>
         <Modal.Header closeButton closeLabel="Cerrar">
-          <Modal.Title as="h5">Confirmar pedido</Modal.Title>
+          <Modal.Title as="h5">{editando ? 'Guardar cambios del pedido' : 'Confirmar pedido'}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <p className="mb-2">Cliente: <strong>{cliente?.nombre || 'Consumidor final'}</strong></p>
@@ -36,7 +36,7 @@ const ModalCobro = ({ cliente, total, guardando, onConfirmar, onCerrar }) => {
           <Button variant="outline-secondary" onClick={onCerrar} disabled={guardando}>Cancelar</Button>
           <Button type="submit" autoFocus disabled={falta || guardando}>
             {guardando && <Spinner animation="border" size="sm" className="me-1" />}
-            Confirmar cobro
+            {editando ? 'Guardar cambios' : 'Confirmar pedido'}
           </Button>
         </Modal.Footer>
       </Form>

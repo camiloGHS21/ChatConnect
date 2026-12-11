@@ -1,6 +1,7 @@
 import { Badge } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import useDialogoVenta from '../useDialogoVenta';
+import BannerEdicion from './BannerEdicion';
 import CarritoVenta from './CarritoVenta';
 import ClienteSelector from './ClienteSelector';
 import DialogosVenta from './DialogosVenta';
@@ -12,6 +13,7 @@ const PanelVenta = ({ catalogo, venta }) => {
 
   return (
     <>
+      <BannerEdicion venta={venta} />
       <div className="np-bloque border-bottom">
         {venta.ventas > 0 && (
           <Badge key={venta.ventas} bg="warning-subtle" text="warning" className="float-end np-pop">

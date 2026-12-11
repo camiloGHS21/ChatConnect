@@ -12,8 +12,8 @@ export class CrearPedidoDto {
   cliente_id?: number | null;
   items: CrearPedidoItemDto[];
   descuento_porcentaje?: number;
-  /** `pendiente` = en espera · `confirmado` = cobrado. */
-  estado?: 'pendiente' | 'confirmado';
+  /** `borrador` = guardado para editar, sin reservar inventario · `confirmado` = pedido firme. */
+  estado?: 'borrador' | 'pendiente' | 'confirmado';
   tipo_entrega?: 'tienda' | 'domicilio';
   direccion_entrega?: string;
   nota?: string;

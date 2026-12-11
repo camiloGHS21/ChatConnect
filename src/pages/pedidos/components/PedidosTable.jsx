@@ -29,6 +29,7 @@ const PedidosTable = ({
           <div className="btn-group btn-group-sm flex-wrap">
             {[
               { id: 'all', label: 'Todos', variant: 'primary' },
+              { id: 'borrador', label: 'Borradores', variant: 'dark' },
               { id: 'pendiente', label: 'Pendientes', variant: 'secondary' },
               { id: 'en_preparacion', label: 'Preparación', variant: 'info' },
               { id: 'despachado', label: 'Despachados', variant: 'primary' },

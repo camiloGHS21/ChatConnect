@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { Button } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
+import { esEditable } from '../utils/pedidoFormato';
 
 const ESTADOS = [
   { id: 'pendiente', label: 'Marcar Pendiente' },
@@ -11,14 +13,16 @@ const ESTADOS = [
 ];
 
 const MENU_WIDTH = 210;
-const MENU_HEIGHT = 340;
+const MENU_HEIGHT = 380;
 
 /**
  * Menú de tres puntos renderizado en un portal sobre `document.body`,
  * para que quede por encima de la tabla sin generar scroll ni recortes.
  */
 const PedidoActionsMenu = ({ order, onUpdateStatus, onNotificarDespacho, onExport }) => {
+  const navigate = useNavigate();
   const [pos, setPos] = useState(null);
+  const esBorrador = order.estado === 'borrador';
   const btnRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -67,17 +71,26 @@ const PedidoActionsMenu = ({ order, onUpdateStatus, onNotificarDespacho, onExpor
             className="dropdown-menu fs-12 shadow-sm border-0"
             style={{ display: 'block', position: 'fixed', top: pos.top, left: pos.left, width: MENU_WIDTH, minWidth: MENU_WIDTH, zIndex: 2000, margin: 0 }}
           >
-            <h6 className="dropdown-header">Actualizar Estado</h6>
-            {ESTADOS.map((st) => (
-              <button
-                key={st.id}
-                type="button"
-                className={`dropdown-item ${order.estado === st.id ? 'active' : ''}`}
-                onClick={run(() => onUpdateStatus(order.id, st.id))}
-              >
-                {st.label}
+            {esEditable(order.estado) && (
+              <button type="button" className="dropdown-item d-flex align-items-center gap-2" onClick={run(() => navigate(`/pedidos/nuevo?editar=${order.id}`))}>
+                <IconifyIcon icon="iconamoon:edit" /> Editar pedido
               </button>
-            ))}
+            )}
+            {!esBorrador && (
+              <>
+                <h6 className="dropdown-header">Actualizar Estado</h6>
+                {ESTADOS.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    className={`dropdown-item ${order.estado === st.id ? 'active' : ''}`}
+                    onClick={run(() => onUpdateStatus(order.id, st.id))}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </>
+            )}
             <div className="dropdown-divider" />
             <h6 className="dropdown-header">Exportar Pedido</h6>
             <button type="button" className="dropdown-item d-flex align-items-center gap-2" onClick={run(() => onExport(order, 'pdf'))}>
@@ -86,10 +99,14 @@ const PedidoActionsMenu = ({ order, onUpdateStatus, onNotificarDespacho, onExpor
             <button type="button" className="dropdown-item d-flex align-items-center gap-2" onClick={run(() => onExport(order, 'excel'))}>
               <IconifyIcon icon="bxs:file" className="text-success" /> Exportar a Excel
             </button>
-            <div className="dropdown-divider" />
-            <button type="button" className="dropdown-item text-success d-flex align-items-center gap-1" onClick={run(() => onNotificarDespacho(order))}>
-              <IconifyIcon icon="bxl:whatsapp" /> Notificar Despacho
-            </button>
+            {!esBorrador && (
+              <>
+                <div className="dropdown-divider" />
+                <button type="button" className="dropdown-item text-success d-flex align-items-center gap-1" onClick={run(() => onNotificarDespacho(order))}>
+                  <IconifyIcon icon="bxl:whatsapp" /> Notificar Despacho
+                </button>
+              </>
+            )}
           </div>,
           document.body,
         )}
