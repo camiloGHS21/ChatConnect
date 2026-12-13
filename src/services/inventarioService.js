@@ -43,16 +43,24 @@ export const inventarioService = {
     return res.data;
   },
 
+  /** Atributos y variantes que se pueden elegir al agregar existencias. */
+  async getOpcionesExistencia(productoId, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.get(`/inventario/${productoId}/atributos?empresa_id=${empresaId}`);
+    return res.data;
+  },
+
   /**
    * Agrega unidades a la existencia actual (entrada de mercancía). El servidor suma sobre lo que
    * haya en ese momento, así no pisa ventas o reservas simultáneas. `varianteId` es obligatorio si
    * el producto lleva inventario por variante (0 = unidades sin variante asignada).
+   * `componentes` (p. ej. la talla elegida) reemplaza a `varianteId`: la variante se crea si falta.
    */
-  async agregarStock(productoId, cantidad, motivo = '', empresaId = getEmpresaIdSesion(), varianteId) {
+  async agregarStock(productoId, cantidad, motivo = '', empresaId = getEmpresaIdSesion(), varianteId, componentes) {
     const res = await HttpClient.post(`/inventario/${productoId}/ajuste?empresa_id=${empresaId}`, {
       incremento: Number(cantidad),
       motivo,
       ...(varianteId === undefined ? {} : { variante_id: varianteId }),
+      ...(componentes?.length ? { componentes } : {}),
     });
     return res.data;
   },

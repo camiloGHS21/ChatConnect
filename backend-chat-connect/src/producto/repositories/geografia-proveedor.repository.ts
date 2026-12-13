@@ -314,11 +314,17 @@ export class GeografiaProveedorRepository {
       };
     }
 
+    // «Azul claro» y «Azul oscuro» darían el mismo código, que es único por atributo.
+    let libre = codigo;
+    for (let n = 2; await this.componenteRepo.findOne({ where: { atributoId, codigo: ILike(libre) } }); n += 1) {
+      libre = `${codigo}${n}`;
+    }
+
     const created = await this.componenteRepo.save({
       empresaId,
       atributoId,
       nombre,
-      codigo,
+      codigo: libre,
       valor: dto.valor || nombre,
       orden: Number(dto.orden) || 99,
       estado: 'activo',

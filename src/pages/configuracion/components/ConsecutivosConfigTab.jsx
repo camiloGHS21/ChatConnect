@@ -39,7 +39,7 @@ const ConsecutivosConfigTab = () => {
         if (!active) return;
         setFeedback({
           type: 'danger',
-          message: error.response?.data?.message || 'No se pudieron cargar los consecutivos de PostgreSQL.',
+          message: error.response?.data?.message || 'No se pudieron cargar los consecutivos.',
         });
       })
       .finally(() => { if (active) setLoading(false); });
@@ -104,7 +104,7 @@ const ConsecutivosConfigTab = () => {
             Consecutivos de la Plataforma
           </h5>
           <small className="text-muted">
-            Define la numeración de productos y documentos. El prefijo es opcional y el próximo número se genera de forma atómica en PostgreSQL.
+            Define la numeración de productos y documentos. El prefijo es opcional y el próximo número se genera automáticamente sin repetirse.
           </small>
         </Card.Header>
 

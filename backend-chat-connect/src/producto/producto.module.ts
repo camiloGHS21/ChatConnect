@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProductoController } from './controllers/producto.controller.js';
+import { CatalogoMaestroController } from './controllers/catalogo-maestro.controller.js';
+import { CatalogoMaestroRepository } from './repositories/catalogo-maestro.repository.js';
 import { ProductoRepository } from './repositories/producto.repository.js';
 import { CatalogoRepository } from './repositories/catalogo.repository.js';
 import { CatalogoConfigRepository } from './repositories/catalogo-config.repository.js';
@@ -38,6 +40,7 @@ const repositories = [
   ProductoRepository,
   CatalogoRepository,
   CatalogoConfigRepository,
+  CatalogoMaestroRepository,
   RetencionRepository,
   GeografiaProveedorRepository,
   ProductoQueryRepository,
@@ -77,7 +80,7 @@ const repositories = [
       CiudadModel,
     ]),
   ],
-  controllers: [ProductoController, EmpresaLimpiezaController],
+  controllers: [ProductoController, CatalogoMaestroController, EmpresaLimpiezaController],
   providers: repositories,
   exports: repositories,
 })

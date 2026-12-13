@@ -83,7 +83,7 @@ const CatalogoPage = () => {
   return (
     <>
       <FullPageLoader show={isDeleting || isSyncing || isDeletingAll}
-        title={isDeletingAll ? 'Vaciando...' : 'Procesando...'} badge="PostgreSQL" />
+        title={isDeletingAll ? 'Vaciando...' : 'Procesando...'} badge="Catálogo" />
       <PageMetaData title="Productos - Catálogo" />
       <PageBreadcrumb title="Catálogo de Productos" subName="Meta Commerce y WhatsApp" />
 

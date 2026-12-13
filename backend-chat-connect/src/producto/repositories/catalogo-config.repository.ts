@@ -36,30 +36,18 @@ export class CatalogoConfigRepository {
    */
   async asegurarConfiguracionDianPorDefecto(empresaId = 1): Promise<void> {
     try {
+      // Las demás medidas y la medida de cada producto son de la empresa: aquí no se tocan.
       await this.dataSource.query(
-        `UPDATE public.medida
-         SET codigo = '94', nombre = 'Unidad', estado = 'activo'
-         WHERE empresa_id = $1 AND (codigo = '94' OR codigo = 'UND' OR id_medida = 1);`,
-        [empresaId],
-      );
-      const existeMedida94 = await this.dataSource.query(
-        `SELECT id_medida FROM public.medida WHERE empresa_id = $1 AND codigo = '94';`,
-        [empresaId],
-      );
-      if (!existeMedida94 || existeMedida94.length === 0) {
-        await this.dataSource.query(
-          `INSERT INTO public.medida (id_medida, empresa_id, codigo, nombre, estado)
-           VALUES (1, $1, '94', 'Unidad', 'activo')
-           ON CONFLICT DO NOTHING;`,
-          [empresaId],
-        );
-      }
-      await this.dataSource.query(
-        `UPDATE public.producto SET medida_id = 1 WHERE empresa_id = $1;`,
+        `UPDATE public.medida SET codigo = '94', nombre = 'Unidad', estado = 'activo'
+          WHERE empresa_id = $1 AND codigo = 'UND'
+            AND NOT EXISTS (SELECT 1 FROM public.medida m WHERE m.empresa_id = $1 AND m.codigo = '94');`,
         [empresaId],
       );
       await this.dataSource.query(
-        `DELETE FROM public.medida WHERE empresa_id = $1 AND codigo != '94';`,
+        `INSERT INTO public.medida (id_medida, empresa_id, codigo, nombre, estado)
+         SELECT setval(pg_get_serial_sequence('public.medida', 'id_medida'), (SELECT COALESCE(MAX(id_medida), 0) FROM public.medida) + 1),
+                $1, '94', 'Unidad', 'activo'
+          WHERE NOT EXISTS (SELECT 1 FROM public.medida WHERE empresa_id = $1 AND codigo = '94');`,
         [empresaId],
       );
 

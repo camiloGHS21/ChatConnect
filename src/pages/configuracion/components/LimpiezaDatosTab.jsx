@@ -29,7 +29,7 @@ const LimpiezaDatosTab = ({ onDataPurged }) => {
       if (!signal?.aborted) setResumen(data);
     } catch {
       if (signal?.aborted) return;
-      setFeedback({ type: 'danger', message: 'Error consultando registros en PostgreSQL.' });
+      setFeedback({ type: 'danger', message: 'Error consultando los registros.' });
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
@@ -91,7 +91,7 @@ const LimpiezaDatosTab = ({ onDataPurged }) => {
       setShowModal(false);
       setFeedback({
         type: 'success',
-        message: '¡Purga completada exitosamente! Se eliminaron los datos seleccionados en PostgreSQL.',
+        message: '¡Purga completada exitosamente! Se eliminaron los datos seleccionados.',
       });
 
       setOptions({
@@ -136,7 +136,7 @@ const LimpiezaDatosTab = ({ onDataPurged }) => {
             <IconifyIcon icon="bx:error-circle" className="fs-22" />
           </div>
           <div>
-            <h6 className="fw-bold text-danger mb-1 fs-14">Zona de Seguridad y Vaciado de Datos (PostgreSQL)</h6>
+            <h6 className="fw-bold text-danger mb-1 fs-14">Zona de Seguridad y Vaciado de Datos</h6>
             <p className="text-muted fs-12 mb-0">
               Esta sección permite depurar la base de datos de la empresa de forma irreversible. Puedes elegir
               eliminar únicamente las interacciones de IA y mensajes, los clientes, los productos, o realizar un
@@ -387,7 +387,7 @@ const LimpiezaDatosTab = ({ onDataPurged }) => {
         <Modal.Body className="p-3">
           <p className="fs-13 mb-3">
             Esta acción <strong>eliminará de forma irreversible</strong> los registros seleccionados directamente en
-            la base de datos PostgreSQL:
+            la base de datos:
           </p>
 
           <ul className="fs-12 text-muted mb-3">

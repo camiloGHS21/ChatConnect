@@ -1,6 +1,16 @@
-import React from 'react';
-import { Card, Row, Col, Form } from 'react-bootstrap';
+import React, { useState } from 'react';
+import { Alert, Button, Card, Row, Col, Form } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
+import ModalNuevoCatalogo from './ModalNuevoCatalogo';
+
+const Encabezado = ({ campo, texto, onNuevo }) => (
+  <div className="d-flex justify-content-between align-items-center mb-1">
+    <Form.Label htmlFor={campo} className="fw-semibold fs-13 mb-0">{texto}</Form.Label>
+    <Button variant="link" size="sm" className="p-0 text-decoration-none fs-12" onClick={onNuevo} aria-label={`Crear ${texto.toLowerCase()}`}>
+      + Nuevo
+    </Button>
+  </div>
+);
 
 const InventarioConfigCard = ({
   formData,
@@ -8,7 +18,11 @@ const InventarioConfigCard = ({
   inventoryTypesCatalog = [],
   measuresCatalog = [],
   errors = {},
+  catalogo,
 }) => {
+  const [nuevo, setNuevo] = useState(null);
+  const faltanDatos = !inventoryTypesCatalog.length || !measuresCatalog.length;
+
   React.useEffect(() => {
     if (!formData.medida_id && measuresCatalog.length > 0) {
       const defaultMeasure = measuresCatalog.find(m => String(m.codigo) === '94') || measuresCatalog[0];
@@ -35,10 +49,26 @@ const InventarioConfigCard = ({
         />
       </Card.Header>
       <Card.Body className="p-4">
+        {catalogo?.aviso && (
+          <Alert variant={catalogo.aviso.variant} dismissible onClose={catalogo.cerrarAviso} className="py-2 fs-13">
+            {catalogo.aviso.texto}
+          </Alert>
+        )}
+        {catalogo && (
+          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <span className="text-muted fs-13">
+              {faltanDatos ? 'Tu empresa aún no tiene todos los datos. Créalos o carga los predefinidos.' : 'Puedes crear tus propios datos o completar con los predefinidos.'}
+            </span>
+            <Button variant={faltanDatos ? 'primary' : 'outline-primary'} size="sm" onClick={catalogo.cargarPredefinidos} disabled={catalogo.cargando}>
+              <IconifyIcon icon="bx:download" className="me-1" />
+              {catalogo.cargando ? 'Cargando...' : 'Cargar datos predefinidos'}
+            </Button>
+          </div>
+        )}
         <Row className="g-3">
           <Col md={6}>
             <Form.Group controlId="producto-tipo-inventario">
-              <Form.Label className="fw-semibold fs-13">Tipo de Inventario</Form.Label>
+              <Encabezado campo="producto-tipo-inventario" texto="Tipo de Inventario" onNuevo={() => setNuevo('tipo')} />
               <Form.Select
                 value={formData.tipo_inventario_id || ''}
                 onChange={e => updateField('tipo_inventario_id', e.target.value)}
@@ -57,7 +87,7 @@ const InventarioConfigCard = ({
 
           <Col md={6}>
             <Form.Group controlId="producto-unidad-medida">
-              <Form.Label className="fw-semibold fs-13">Unidad de Medida</Form.Label>
+              <Encabezado campo="producto-unidad-medida" texto="Unidad de Medida" onNuevo={() => setNuevo('medida')} />
               <Form.Select
                 value={formData.medida_id || ''}
                 onChange={e => updateField('medida_id', e.target.value)}
@@ -137,6 +167,16 @@ const InventarioConfigCard = ({
           </Col>
         </Row>
       </Card.Body>
+      {nuevo && (
+        <ModalNuevoCatalogo
+          tipo={nuevo}
+          onCerrar={() => setNuevo(null)}
+          onCreado={(creado) => {
+            catalogo?.agregar(nuevo === 'medida' ? 'medidas' : 'tiposInventario', creado);
+            updateField(nuevo === 'medida' ? 'medida_id' : 'tipo_inventario_id', String(creado.id));
+          }}
+        />
+      )}
     </Card>
   );
 };

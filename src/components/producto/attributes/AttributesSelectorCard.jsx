@@ -7,6 +7,7 @@ const AttributesSelectorCard = ({
   assignedAttributes = [],
   onAssignAttribute,
   onOpenNewAttrModal,
+  catalogo,
 }) => {
   const [selectedAttrId, setSelectedAttrId] = useState('');
 
@@ -28,6 +29,13 @@ const AttributesSelectorCard = ({
           <p className="text-muted fs-14 mb-0">
             Asocia atributos dinámicos (Color, Talla, Material, etc.) al producto
           </p>
+        </div>
+        <div className="d-flex gap-2 ms-auto me-2">
+          {catalogo && (
+            <Button variant="outline-secondary" className="fs-13 fw-medium" onClick={catalogo.cargarPredefinidos} disabled={catalogo.cargando}>
+              {catalogo.cargando ? 'Cargando...' : 'Cargar tallas y colores'}
+            </Button>
+          )}
         </div>
         <Button
           variant="outline-primary"

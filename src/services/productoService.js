@@ -109,6 +109,24 @@ export const productoService = {
     return res.data;
   },
 
+  /** Crea un tipo de inventario. */
+  async crearTipoInventario(datos, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.post(`/productos/tipos-inventario?empresa_id=${empresaId}`, datos);
+    return res.data;
+  },
+
+  /** Crea una unidad de medida. */
+  async crearMedida(datos, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.post(`/productos/medidas?empresa_id=${empresaId}`, datos);
+    return res.data;
+  },
+
+  /** Carga los tipos, unidades, tallas y colores predefinidos que le falten a la empresa. */
+  async cargarPredefinidos(empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.post(`/productos/catalogos/predefinidos?empresa_id=${empresaId}`, {});
+    return res.data;
+  },
+
   /**
    * Lista los productos registrados en el catálogo.
    */

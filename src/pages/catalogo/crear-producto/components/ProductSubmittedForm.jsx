@@ -18,8 +18,8 @@ const ProductSubmittedForm = ({ productData, onCreateAnother, isEditing }) => {
           </h3>
           <p className="mb-3 text-muted fs-14">
             {isEditing
-              ? 'Los cambios han sido guardados en PostgreSQL.'
-              : 'El producto ha sido registrado exitosamente en PostgreSQL.'}
+              ? 'Los cambios han sido guardados exitosamente.'
+              : 'El producto ha sido registrado exitosamente.'}
           </p>
 
           {sinEnviar && (

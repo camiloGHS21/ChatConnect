@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
+import { opcionesDeExistencia, variantePorComponentes } from './inventario-atributos.helper.js';
 import { SIN_VARIANTE, SQL_STOCK_POR_VARIANTE, mapearStockPorVariante } from './inventario-variantes.helper.js';
 
 @Injectable()
@@ -144,7 +145,14 @@ export class InventarioRepository {
    * Con `sumar = true`, `nuevaExistencia` es la cantidad a AGREGAR y se suma a la existencia que haya
    * en ese momento dentro de la transacción, así no pisa ventas o reservas simultáneas.
    */
-  async ajustarStock(productoId: number, nuevaExistencia: number, empresaId = 1, varianteId?: number, sumar = false) {
+  async ajustarStock(
+    productoId: number,
+    nuevaExistencia: number,
+    empresaId = 1,
+    varianteId?: number,
+    sumar = false,
+    componentes?: number[],
+  ) {
     if (sumar) {
       if (!Number.isInteger(nuevaExistencia) || nuevaExistencia <= 0) {
         throw new BadRequestException('La cantidad a agregar debe ser un entero mayor que cero.');
@@ -165,6 +173,12 @@ export class InventarioRepository {
         throw new NotFoundException(`El producto con ID ${productoId} no existe.`);
       }
 
+      // Con opciones elegidas (talla, color…) se ajusta la variante que las combina, creándola si falta.
+      const porOpciones = componentes?.length
+        ? await variantePorComponentes(manager, empresaId, productoId, componentes)
+        : undefined;
+      if (porOpciones) varianteId = porOpciones;
+
       const todas = await manager.query(
         `SELECT id_inventario, producto_variante_id, existencia, reservado FROM public.inventario
           WHERE empresa_id = $1 AND producto_id = $2
@@ -172,7 +186,9 @@ export class InventarioRepository {
           FOR UPDATE;`,
         [empresaId, productoId],
       );
-      const filas = await this.filasDelAjuste(manager, todas, prod[0].nombre, productoId, varianteId);
+      const filas = porOpciones
+        ? todas.filter((f: any) => Number(f.producto_variante_id) === porOpciones)
+        : await this.filasDelAjuste(manager, todas, prod[0].nombre, productoId, varianteId);
 
       const reservado = filas.reduce((suma: number, f: any) => suma + Number(f.reservado || 0), 0);
       if (sumar) {
@@ -217,6 +233,16 @@ export class InventarioRepository {
       producto_id: productoId,
       existencia: nuevaExistencia,
     };
+  }
+
+  /** Atributos y variantes que se pueden elegir al agregar existencias de un producto. */
+  async opcionesDeExistencia(productoId: number, empresaId = 1) {
+    const [producto] = await this.dataSource.query(
+      `SELECT 1 FROM public.producto WHERE id_producto = $1 AND empresa_id = $2;`,
+      [productoId, empresaId],
+    );
+    if (!producto) throw new NotFoundException(`El producto con ID ${productoId} no existe.`);
+    return opcionesDeExistencia(this.dataSource, empresaId, productoId);
   }
 
   /** Filas que toca un ajuste: todas si el stock es común; solo las de la variante si se lleva por variante. */

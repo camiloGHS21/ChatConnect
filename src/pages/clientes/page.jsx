@@ -102,7 +102,7 @@ const ClientesPage = () => {
               Directorio de Clientes WhatsApp
             </CardTitle>
             <span className="text-muted fs-12">
-              Sincronizados en tiempo real desde PostgreSQL (public.tercero y public.pedido)
+              Sincronizados en tiempo real con sus pedidos
             </span>
           </div>
           <div className="crm-toolbar d-flex align-items-center gap-2">

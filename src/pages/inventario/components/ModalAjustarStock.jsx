@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Modal, Button, Form, Alert, Spinner } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import inventarioService from '@/services/inventarioService';
+import SelectorAtributoStock from './SelectorAtributoStock';
+import useOpcionesExistencia from './useOpcionesExistencia';
 
 const MOTIVO_INICIAL = 'Entrada de mercancía / Proveedor';
 
@@ -12,6 +14,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [varianteId, setVarianteId] = useState('');
+  const seleccion = useOpcionesExistencia(producto, show);
 
   useEffect(() => {
     if (producto && show) {
@@ -25,11 +28,15 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
   if (!producto) return null;
 
   const variantes = producto.variantes || [];
-  const porVariante = variantes.length > 0;
-  const variante = variantes.find((v) => String(v.id) === varianteId);
-  const faltaVariante = porVariante && !variante;
+  // Por opciones (talla, color…): cuando ya las tiene o cuando se escoge un atributo para empezar.
+  const porOpciones = seleccion.grupos.length > 0;
+  const conAtributos = seleccion.disponibles && (seleccion.asignados || !variantes.length);
+  const porVariante = !porOpciones && variantes.length > 0;
+  const variante = variantes.find((v) => String(v.id) === (porOpciones ? String(seleccion.varianteId) : varianteId));
+  const faltaVariante = porOpciones ? !seleccion.completo : porVariante && !variante;
   // Lo que se está aumentando: la variante elegida o, si el stock es común, el producto completo.
-  const actual = variante || producto;
+  const nueva = porOpciones && seleccion.completo && !variante;
+  const actual = nueva ? { existencia: 0, reservado: 0 } : variante || producto;
   const existenciaActual = Number(actual.existencia) || 0;
 
   const sumando = cantidad === '' ? 0 : Number(cantidad);
@@ -44,7 +51,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
   const handleSave = async () => {
     setError('');
     if (faltaVariante) {
-      setError('Elige la variante a la que vas a agregar unidades.');
+      setError(porOpciones ? 'Elige las opciones de las unidades que vas a agregar.' : 'Elige la variante a la que vas a agregar unidades.');
       return;
     }
     if (!cantidadValida) {
@@ -55,7 +62,8 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
     try {
       setLoading(true);
       const updated = await inventarioService.agregarStock(
-        producto.id || producto.producto_id, sumando, motivo, undefined, variante?.id,
+        producto.id || producto.producto_id, sumando, motivo, undefined,
+        porOpciones ? undefined : variante?.id, porOpciones ? seleccion.componentes : undefined,
       );
       if (onStockUpdated) onStockUpdated(updated);
       onHide();
@@ -95,6 +103,13 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
             <span>Reservado WhatsApp: <strong className="text-warning">{actual.reservado} uds</strong></span>
           </div>
         </div>
+
+        {conAtributos && <SelectorAtributoStock seleccion={seleccion} onError={setError} />}
+        {porOpciones && !variantes.length && Number(producto.existencia) > 0 && (
+          <Alert variant="warning" className="py-2 fs-12 mb-3">
+            Las {producto.existencia} uds que ya tienes quedan como «Sin variante asignada».
+          </Alert>
+        )}
 
         {porVariante && (
           <Form.Group className="mb-3" controlId="ajuste-variante">

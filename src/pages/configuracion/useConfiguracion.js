@@ -90,7 +90,7 @@ export const useConfiguracion = () => {
     } catch (err) {
       if (signal?.aborted) return;
       console.error('Error cargando configuraciones:', err);
-      setNotification({ type: 'danger', message: 'Error cargando catálogos de PostgreSQL' });
+      setNotification({ type: 'danger', message: 'Error cargando los catálogos' });
     } finally {
       if (!signal?.aborted) setLoading(false);
     }

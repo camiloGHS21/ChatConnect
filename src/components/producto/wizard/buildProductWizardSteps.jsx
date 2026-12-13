@@ -57,6 +57,7 @@ export const buildProductWizardSteps = ({
         formData={productData}
         updateField={updateField}
         catalogs={catalogs}
+        setCatalogs={setCatalogs}
         triggerDeleteConfirm={triggerDeleteConfirm}
         errors={errors}
       />

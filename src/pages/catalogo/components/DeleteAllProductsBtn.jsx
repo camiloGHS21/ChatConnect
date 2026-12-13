@@ -34,7 +34,7 @@ const DeleteAllProductsBtn = ({ disabled, onComplete, onError, onLoadingChange }
         className="d-flex align-items-center"
         onClick={() => setShowModal(true)}
         disabled={disabled || deleting}
-        title="Eliminar todos los productos de PostgreSQL y WhatsApp"
+        title="Eliminar todos los productos del sistema y de WhatsApp"
       >
         <IconifyIcon icon="bx:trash" className="me-1" />
         Borrar Todos
@@ -45,7 +45,7 @@ const DeleteAllProductsBtn = ({ disabled, onComplete, onError, onLoadingChange }
         onHide={() => !deleting && setShowModal(false)}
         onConfirm={handleConfirmDeleteAll}
         title="¿Eliminar TODOS los productos?"
-        message="Se eliminarán permanentemente todos los productos de la base de datos PostgreSQL y se retirarán del catálogo de WhatsApp. Esta acción no se puede deshacer."
+        message="Se eliminarán permanentemente todos los productos de la base de datos y se retirarán del catálogo de WhatsApp. Esta acción no se puede deshacer."
         confirmBtnText={deleting ? 'Eliminando...' : 'Sí, borrar todo'}
         cancelBtnText="Cancelar"
       />

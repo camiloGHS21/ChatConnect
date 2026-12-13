@@ -12,6 +12,7 @@ const AttributesComponentsForm = ({
   updateField,
   catalogs = {},
   triggerDeleteConfirm,
+  catalogo,
 }) => {
   const [allAttributes, setAllAttributes] = useState(() =>
     buildInitialAttributes(catalogs.atributos || [], catalogs.atributosComponentes || [])
@@ -117,6 +118,7 @@ const AttributesComponentsForm = ({
         assignedAttributes={formData.atributos_asignados || []}
         onAssignAttribute={handleAssignAttribute}
         onOpenNewAttrModal={() => setShowAttrModal(true)}
+        catalogo={catalogo}
       />
 
       <AttributesAssignedList

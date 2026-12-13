@@ -4,6 +4,7 @@ import InventarioConfigCard from '@/components/producto/inventory/InventarioConf
 import CodigosBarrasCard from '@/components/producto/inventory/CodigosBarrasCard';
 import ReferenciasCard from '@/components/producto/inventory/ReferenciasCard';
 import ProveedoresCard from '@/components/producto/inventory/ProveedoresCard';
+import useCatalogoInventario from '@/components/producto/inventory/useCatalogoInventario';
 import ModalNuevoProveedor from '@/components/producto/inventory/ModalNuevoProveedor';
 import AttributesComponentsForm from './AttributesComponentsForm';
 
@@ -15,11 +16,13 @@ const InventoryCodesForm = ({
   formData,
   updateField,
   catalogs = {},
+  setCatalogs,
   triggerDeleteConfirm,
   errors = {},
 }) => {
   const [showSupplierModal, setShowSupplierModal] = useState(false);
   const [allCustomSuppliers, setAllCustomSuppliers] = useState([]);
+  const catalogo = useCatalogoInventario(setCatalogs);
 
   const suppliersList = [...(catalogs.proveedores || []), ...allCustomSuppliers];
   const inventoryTypes = catalogs.tiposInventario || [];
@@ -55,6 +58,7 @@ const InventoryCodesForm = ({
         updateField={updateField}
         inventoryTypesCatalog={inventoryTypes}
         measuresCatalog={measures}
+        catalogo={catalogo}
         errors={errors}
       />
 
@@ -100,6 +104,7 @@ const InventoryCodesForm = ({
           formData={formData}
           updateField={updateField}
           catalogs={catalogs}
+          catalogo={catalogo}
           triggerDeleteConfirm={triggerDeleteConfirm}
         />
       </div>

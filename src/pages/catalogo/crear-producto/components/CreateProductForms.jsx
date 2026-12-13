@@ -104,7 +104,7 @@ const CreateProductForms = ({ productId }) => {
           isLoadingProduct
             ? 'Cargando datos desde la base de datos...'
             : productId
-            ? 'Guardando cambios en PostgreSQL y actualizando en WhatsApp Meta solo lo que cambió...'
+            ? 'Guardando cambios y actualizando en WhatsApp Meta solo lo que cambió...'
             : 'Guardando en la base de datos y publicando en el catálogo de Meta WhatsApp...'
         }
         badge="Sincronización con Meta WhatsApp"

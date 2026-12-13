@@ -6,4 +6,6 @@ export class AjustarStockDto {
   motivo?: string;
   /** Obligatoria si el producto lleva inventario por variante; 0 = unidades sin variante asignada. */
   variante_id?: number;
+  /** Opciones elegidas (p. ej. talla M): se usa o se crea la variante que las combina. */
+  componentes?: number[];
 }

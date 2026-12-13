@@ -162,7 +162,7 @@ const InventarioPage = () => {
               Existencias y Disponibilidad
             </CardTitle>
             <span className="text-muted fs-12">
-              Supervisión de inventario físico y reservas automáticas de carritos WhatsApp (public.inventario)
+              Supervisión de inventario físico y reservas automáticas de carritos WhatsApp
             </span>
           </div>
           <div className="crm-toolbar d-flex align-items-center gap-2">

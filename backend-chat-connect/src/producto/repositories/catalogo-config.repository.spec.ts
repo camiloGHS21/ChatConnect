@@ -36,17 +36,14 @@ describe('CatalogoConfigRepository', () => {
     );
   });
 
-  it('asegurarConfiguracionDianPorDefecto migra la medida e inserta los impuestos DIAN faltantes', async () => {
-    mockQuery
-      .mockResolvedValueOnce([]) // UPDATE medida
-      .mockResolvedValueOnce([{ id_medida: 1 }]) // SELECT medida 94 existe
-      .mockResolvedValueOnce([]); // UPDATE producto + DELETE medida
+  it('asegurarConfiguracionDianPorDefecto asegura la medida 94 e inserta los impuestos DIAN faltantes', async () => {
+    mockQuery.mockResolvedValue([]);
     impuestoRepo.findOne.mockResolvedValue(null);
     impuestoRepo.save.mockResolvedValue({});
 
     await repo.asegurarConfiguracionDianPorDefecto(3);
 
-    expect(mockQuery).toHaveBeenCalledTimes(4);
+    expect(mockQuery).toHaveBeenCalledTimes(2);
     expect(mockQuery.mock.calls.every(c => c[1][0] === 3)).toBe(true);
     expect(impuestoRepo.findOne).toHaveBeenCalledTimes(6);
     expect(impuestoRepo.save).toHaveBeenCalledTimes(6);
@@ -58,22 +55,16 @@ describe('CatalogoConfigRepository', () => {
     );
   });
 
-  it('asegurarConfiguracionDianPorDefecto inserta la medida 94 si no existe', async () => {
-    mockQuery
-      .mockResolvedValueOnce([]) // UPDATE medida
-      .mockResolvedValueOnce([]) // SELECT medida -> vacío
-      .mockResolvedValueOnce([]) // INSERT medida
-      .mockResolvedValueOnce([]) // UPDATE producto
-      .mockResolvedValueOnce([]); // DELETE medida
+  it('asegurarConfiguracionDianPorDefecto no borra medidas ni cambia la medida de los productos', async () => {
+    mockQuery.mockResolvedValue([]);
     impuestoRepo.findOne.mockResolvedValue({ id: 1 });
 
     await repo.asegurarConfiguracionDianPorDefecto(1);
 
-    expect(mockQuery).toHaveBeenCalledTimes(5);
-    const insertCall = mockQuery.mock.calls.find(c => String(c[0]).includes('INSERT INTO public.medida'));
-    expect(insertCall).toBeTruthy();
-    expect(insertCall![1]).toEqual([1]);
-    // impuestos ya existentes -> no se guardan
+    const sql = mockQuery.mock.calls.map(c => String(c[0])).join(' ');
+    expect(sql).not.toContain('DELETE FROM public.medida');
+    expect(sql).not.toContain('UPDATE public.producto');
+    expect(sql).toContain('INSERT INTO public.medida');
     expect(impuestoRepo.save).not.toHaveBeenCalled();
   });
 

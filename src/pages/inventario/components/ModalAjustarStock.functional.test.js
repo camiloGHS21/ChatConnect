@@ -16,7 +16,13 @@ before(async () => {
   h = await createFunctionalHarness();
   ({ default: ModalAjustarStock } = await h.load('/src/pages/inventario/components/ModalAjustarStock.jsx'));
 });
-beforeEach((t) => { h.begin(t); saved = []; hidden = 0; });
+beforeEach((t) => {
+  h.begin(t);
+  // Sin atributos disponibles el modal se comporta como siempre.
+  t.mock.method(h.http, 'get', async () => ({ data: null }));
+  saved = [];
+  hidden = 0;
+});
 afterEach(async () => h.cleanup());
 after(async () => h?.close());
 
@@ -168,3 +174,34 @@ for (const [id, existencia] of [['11', 6], ['0', 3]]) {
     ]);
   });
 }
+
+const TALLA = { id: 6, nombre: 'TALLA', componentes: [{ id: 61, nombre: 'S' }, { id: 62, nombre: 'M' }] };
+
+test('un producto sin variantes puede empezar a manejar talla y envía la opción elegida', async (t) => {
+  t.mock.method(h.http, 'get', async () => ({ data: { asignados: false, atributos: [TALLA], variantes: [] } }));
+  t.mock.method(h.http, 'post', async () => ({ data: { ...producto, existencia: 14 } }));
+  await mount();
+  await h.change('#ajuste-atributo', '6');
+  assert.match(h.text(), /quedan como «Sin variante asignada»/);
+  assert.equal(h.button('Agregar al inventario').disabled, true);
+  await h.click(h.button('M'));
+  assert.match(h.text(), /Tienes0\+ 0=Quedarán0/);
+  await h.change('input[type="number"]', '4');
+  await h.click('Agregar al inventario');
+  assert.deepEqual(h.http.post.mock.calls[0].arguments, [
+    '/inventario/42/ajuste?empresa_id=1', { incremento: 4, motivo: 'Entrada de mercancía / Proveedor', componentes: [62] },
+  ]);
+});
+
+test('con talla ya asignada obliga a elegirla y muestra las existencias de esa talla', async (t) => {
+  const conTalla = { ...producto, variantes: [{ id: 11, nombre: 'S', sku: 'CAFE-S', existencia: 5, reservado: 1 }] };
+  t.mock.method(h.http, 'get', async () => ({
+    data: { asignados: true, atributos: [TALLA], variantes: [{ id: 11, componentes: [61], existencia: 5 }] },
+  }));
+  await mount({ producto: conTalla });
+  assert.equal(document.querySelector('#ajuste-atributo'), null);
+  assert.equal(document.querySelector('#ajuste-variante'), null);
+  assert.equal(h.button('Agregar al inventario').disabled, true);
+  await h.click(h.button('S'));
+  assert.match(h.text(), /Tienes5\+ 0=Quedarán5/);
+});

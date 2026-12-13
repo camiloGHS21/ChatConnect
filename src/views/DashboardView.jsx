@@ -49,7 +49,7 @@ const DashboardView = () => {
         <Col md={4}>
           <Card className="border-0 shadow-sm h-100">
             <CardBody>
-              <div className="text-muted mb-1 small text-uppercase fw-semibold">Base de Datos PostgreSQL</div>
+              <div className="text-muted mb-1 small text-uppercase fw-semibold">Base de Datos</div>
               <h4 className="fw-bold text-dark mb-2">22 Entidades ERD</h4>
               <p className="text-muted small mb-0">Modelos Usuarios, Empresas, Roles configurados</p>
             </CardBody>

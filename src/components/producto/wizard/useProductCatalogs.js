@@ -1,6 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 import productoService from '@/services/productoService';
 
+/** Cada atributo con sus opciones, como los usa el formulario. */
+export const estructurarAtributos = (catData) =>
+  (catData.atributos || []).map((attr) => ({
+    ...attr,
+    id_atributo: attr.id,
+    componentes: (catData.atributosComponentes || [])
+      .filter((comp) => String(comp.atributo_id) === String(attr.id))
+      .map((comp) => ({ ...comp, id_atributo_componente: comp.id })),
+  }));
+
 /**
  * Hook para cargar y estructurar los catálogos maestros desde PostgreSQL.
  */
@@ -29,16 +39,7 @@ export const useProductCatalogs = (updateField, { esNuevo = true } = {}) => {
           subcategorias: (catData.subcategorias || []).filter(sub => String(sub.categoria_id) === String(cat.id)),
         }));
 
-        const attributesWithComps = (catData.atributos || []).map(attr => ({
-          ...attr,
-          id_atributo: attr.id,
-          componentes: (catData.atributosComponentes || [])
-            .filter(comp => String(comp.atributo_id) === String(attr.id))
-            .map(comp => ({
-              ...comp,
-              id_atributo_componente: comp.id,
-            })),
-        }));
+        const attributesWithComps = estructurarAtributos(catData);
 
         setCatalogs({
           ...catData,

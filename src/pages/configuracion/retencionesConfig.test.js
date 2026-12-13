@@ -223,7 +223,7 @@ test('error de carga muestra aviso sin inventar retenciones', async t => {
   t.mock.method(console, 'error', () => {});
   get.mock.mockImplementation(async () => { throw new Error('Network error'); });
   await mount();
-  assert.match(container.textContent, /Error cargando catálogos de PostgreSQL/);
+  assert.match(container.textContent, /Error cargando los catálogos/);
   assert.equal(container.querySelectorAll('tbody input').length, 0);
 });
 
