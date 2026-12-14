@@ -4,6 +4,7 @@ import { ProductoController } from './controllers/producto.controller.js';
 import { CatalogoMaestroController } from './controllers/catalogo-maestro.controller.js';
 import { CatalogoMaestroRepository } from './repositories/catalogo-maestro.repository.js';
 import { ProductoRepository } from './repositories/producto.repository.js';
+import { AtributoRepository } from './repositories/atributo.repository.js';
 import { CatalogoRepository } from './repositories/catalogo.repository.js';
 import { CatalogoConfigRepository } from './repositories/catalogo-config.repository.js';
 import { RetencionRepository } from './repositories/retencion.repository.js';
@@ -38,6 +39,7 @@ import { DatabaseModule } from '../database/database.module.js';
 
 const repositories = [
   ProductoRepository,
+  AtributoRepository,
   CatalogoRepository,
   CatalogoConfigRepository,
   CatalogoMaestroRepository,

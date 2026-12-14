@@ -3,7 +3,6 @@ import {
   Logger,
   BadRequestException,
 } from '@nestjs/common';
-import { alcance, filtroAtributo, type Alcance } from './atributo-alcance.helper.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, ILike, Raw } from 'typeorm';
 import {
@@ -214,43 +213,13 @@ export class GeografiaProveedorRepository {
   async crearAtributo(dto: any, empresaId = 1) {
     const nombre = (dto.nombre || '').trim();
     if (!nombre) throw new BadRequestException('El nombre del atributo es requerido');
-    const origen = alcance(dto);
-    if (origen.productoId) {
-      const [producto] = await this.dataSource.query(
-        'SELECT 1 FROM public.producto WHERE empresa_id = $1 AND id_producto = $2', [empresaId, origen.productoId],
-      );
-      if (!producto) throw new BadRequestException('El producto no pertenece a esta empresa.');
-    }
     const base = (dto.codigo?.trim() || nombre.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6) || 'ATTR').toUpperCase();
 
     const existing = await this.atributoRepo.findOne({
-      where: { empresaId, ...filtroAtributo(dto), estado: 'activo', nombre: Raw(alias => `LOWER(${alias}) = LOWER(:nombre)`, { nombre }) },
+      where: { empresaId, estado: 'activo', nombre: Raw(alias => `LOWER(${alias}) = LOWER(:nombre)`, { nombre }) },
     });
     if (existing) {
-      if (!existing.productoId && !existing.borradorId) {
-        throw new BadRequestException('Este producto ya tiene ese atributo.');
-      }
-      const comps = await this.componenteRepo.find({
-        where: { empresaId, atributoId: Number(existing.id), estado: 'activo' },
-        order: { orden: 'ASC', nombre: 'ASC' },
-      });
-      return {
-        id: Number(existing.id),
-        nombre: existing.nombre,
-        codigo: existing.codigo,
-        descripcion: existing.descripcion,
-        permite_multiples: existing.permiteMultiples,
-        genera_variante: existing.generaVariante,
-        obligatorio: existing.obligatorio,
-        componentes: comps.map(c => ({
-          id: Number(c.id),
-          atributo_id: Number(c.atributoId),
-          nombre: c.nombre,
-          codigo: c.codigo,
-          valor: c.valor,
-          orden: c.orden,
-        })),
-      };
+      throw new BadRequestException(`Ya existe el atributo «${existing.nombre}». Asócialo desde la lista, o edítalo ahí.`);
     }
 
     // Dos nombres distintos pueden compartir las seis primeras letras.
@@ -264,7 +233,6 @@ export class GeografiaProveedorRepository {
       const atributos = manager.getRepository(AtributoModel);
       const componentes = manager.getRepository(AtributoComponenteModel);
       const created = await atributos.save({
-        ...origen,
         empresaId,
         nombre,
         codigo,
@@ -321,39 +289,21 @@ export class GeografiaProveedorRepository {
     });
   }
 
-  /** Solo se elimina directamente una opción de la lista todavía sin asociar. */
-  async eliminarAtributo(id: number, datos: Alcance, empresaId: number) {
-    const { productoId, borradorId } = alcance(datos);
-    const filas = await this.dataSource.query(
-      `WITH retirado AS (
-         UPDATE public.atributo a SET estado = 'inactivo', updated_at = now()
-          WHERE a.empresa_id = $1 AND a.id_atributo = $2 AND a.estado = 'activo'
-            AND (a.producto_id = $3 OR a.borrador_id = $4::uuid)
-            AND NOT EXISTS (SELECT 1 FROM public.producto_atributo pa
-                             WHERE pa.atributo_id = a.id_atributo AND pa.estado = 'activo')
-          RETURNING id_atributo)
-       SELECT id_atributo FROM retirado`,
-      [empresaId, id, productoId ?? null, borradorId ?? null],
-    );
-    if (!filas.length) throw new BadRequestException('No se puede eliminar el atributo. Revisa si está asociado al producto.');
-    return { id };
-  }
-
   /**
    * Crea un nuevo componente de atributo.
    */
-  async crearComponente(dto: Alcance & { atributo_id: number; nombre: string; codigo?: string; valor?: string; orden?: number }, empresaId = 1) {
+  async crearComponente(dto: { atributo_id: number; nombre: string; codigo?: string; valor?: string; orden?: number }, empresaId = 1) {
     const nombre = (dto.nombre || '').trim();
     const atributoId = Number(dto.atributo_id);
     if (!nombre || !atributoId) throw new BadRequestException('El atributo padre y el nombre son requeridos');
     const propio = await this.atributoRepo.findOne({
-      where: { id: atributoId, empresaId, estado: 'activo', ...alcance(dto) },
+      where: { id: atributoId, empresaId, estado: 'activo' },
     });
-    if (!propio) throw new BadRequestException('El atributo no es exclusivo de este producto.');
+    if (!propio) throw new BadRequestException('El atributo no existe.');
     const codigo = (dto.codigo || nombre.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4) || 'VAL').toUpperCase();
 
     const existing = await this.componenteRepo.findOne({
-      where: { empresaId, atributoId, nombre: ILike(nombre) },
+      where: { empresaId, atributoId, estado: 'activo', nombre: ILike(nombre) },
     });
     if (existing) {
       return {

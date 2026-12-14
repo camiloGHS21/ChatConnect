@@ -210,18 +210,10 @@ describe('ProductoCreateRepository', () => {
     expect(imagenes[1][1]).toEqual([42, 'https://cdn.foo.com/b.png', 'B', 5, false]);
   });
 
-  it('traslada al nuevo producto los atributos de ese borrador y empresa', async () => {
-    const borrador_id = '71e8a3ec-e08d-4e00-9b84-2bf8489aa7ac';
-    await repo.crearProducto({ nombre: 'Taladro', borrador_id }, 8);
-    const cambios = llamadasCon(qr, 'UPDATE public.atributo SET producto_id');
-    expect(cambios[0][1]).toEqual([42, 8, borrador_id]);
-    expect(qr.commitTransaction).toHaveBeenCalled();
-  });
-
   it('inserta variantes con componentes explícitos y evita el fallback', async () => {
     qr.query.mockImplementation(async (sql: string) => {
       if (sql.includes('INSERT INTO public.producto (')) return [filaProducto];
-      if (sql.includes('FOR UPDATE OF a')) return [{ id: 1, componente: 7 }, { id: 2, componente: 8 }];
+      if (sql.includes('FOR SHARE OF a')) return [{ id: 1, componente: 7 }, { id: 2, componente: 8 }];
       if (sql.includes('INSERT INTO public.producto_variante')) return [{ id_producto_variante: 55 }];
       return [];
     });
@@ -242,7 +234,7 @@ describe('ProductoCreateRepository', () => {
   it('hace matching de componentes por nombre o código cuando la variante no los trae', async () => {
     qr.query.mockImplementation(async (sql: string) => {
       if (sql.includes('INSERT INTO public.producto (')) return [filaProducto];
-      if (sql.includes('FOR UPDATE OF a')) return [{ id: 1, componente: 7 }, { id: 2, componente: 8 }];
+      if (sql.includes('FOR SHARE OF a')) return [{ id: 1, componente: 7 }, { id: 2, componente: 8 }];
       if (sql.includes('INSERT INTO public.producto_variante')) return [{ id_producto_variante: 55 }];
       if (sql.includes('FROM public.producto_atributo_componente pac')) {
         return [

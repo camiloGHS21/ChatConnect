@@ -3,7 +3,7 @@ import {
   Logger,
   BadRequestException,
 } from '@nestjs/common';
-import { guardarAtributosProducto, validarAtributosProducto } from './atributo-alcance.helper.js';
+import { guardarAtributosProducto, validarAtributosProducto } from './producto-atributos.helper.js';
 import { DataSource } from 'typeorm';
 import { CreateProductoDto } from '../dto/create-producto.dto.js';
 import { resolverUrlImagenGuardada } from './image-upload.helper.js';
@@ -277,15 +277,7 @@ export class ProductoCreateRepository {
         }
       }
 
-      // Los atributos sin asociar también quedan en la lista privada del producto.
-      if (dto.borrador_id) {
-        await queryRunner.query(
-          `UPDATE public.atributo SET producto_id = $1, borrador_id = NULL, updated_at = now()
-           WHERE empresa_id = $2 AND borrador_id = $3::uuid AND producto_id IS NULL AND estado = 'activo'`,
-          [productoId, empresaId, dto.borrador_id],
-        );
-      }
-      await validarAtributosProducto(queryRunner, empresaId, productoId, dto);
+      await validarAtributosProducto(queryRunner, empresaId, dto);
 
       // 11. Atributos y componentes
       await guardarAtributosProducto(queryRunner, productoId, dto);

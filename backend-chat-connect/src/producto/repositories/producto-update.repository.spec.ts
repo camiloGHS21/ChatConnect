@@ -86,7 +86,7 @@ describe('ProductoUpdateRepository', () => {
         return params[1] === 1 && [1, 2].includes(Number(params[0])) ? [{ id_retencion: Number(params[0]) }] : [];
       }
       if (sql.includes('SELECT id_producto_atributo FROM public.producto_atributo')) return [];
-      if (sql.includes('FOR UPDATE OF a')) return [{ id: 1, componente: 100 }, { id: 1, componente: 101 }, { id: 2, componente: 7 }];
+      if (sql.includes('FOR SHARE OF a')) return [{ id: 1, componente: 100 }, { id: 1, componente: 101 }, { id: 2, componente: 7 }];
       if (sql.includes('INSERT INTO public.producto_atributo (')) return [{ id_producto_atributo: 30 }];
       if (sql.includes('INSERT INTO public.producto_variante (')) return [{ id_producto_variante: 55 }];
       return [];
@@ -235,22 +235,10 @@ describe('ProductoUpdateRepository', () => {
     expect(seo[1][1]).toBe('Producto Viejo'); // título cae al nombre previo
   });
 
-  it('rechaza atributos ajenos y evita sobrescribir los datos del producto', async () => {
-    await expect(repo.actualizarProducto(42, { atributos_asignados: [{ id_atributo: 99 }] })).rejects.toThrow(/ajeno/);
+  it('rechaza atributos que no son de la empresa y evita sobrescribir el producto', async () => {
+    await expect(repo.actualizarProducto(42, { atributos_asignados: [{ id_atributo: 99 }] })).rejects.toThrow(/no existe/);
     expect(qr.rollbackTransaction).toHaveBeenCalled();
-    expect(llamadasCon('DELETE FROM public.producto_atributo WHERE')).toHaveLength(0);
-  });
-
-  it('impide eliminar atributos con inventario o reservas', async () => {
-    qr.query.mockImplementation(async (sql: string) => {
-      if (sql.includes('FOR UPDATE OF a')) return [{ id: 1, componente: 100 }];
-      if (sql.includes('FOR UPDATE OF i')) return [{}];
-      return [];
-    });
-    await expect(repo.actualizarProducto(42, {
-      atributos_asignados: [], atributos_eliminados: [1], variantes: [],
-    })).rejects.toThrow(/existencias o reservas/);
-    expect(qr.rollbackTransaction).toHaveBeenCalled();
+    expect(llamadasCon('INSERT INTO public.producto_atributo (')).toHaveLength(0);
   });
 
   it('reactiva el vínculo sin borrar los demás atributos del producto', async () => {
@@ -265,7 +253,7 @@ describe('ProductoUpdateRepository', () => {
     expect(params).toEqual([42, 1, false, 1, 'activo']);
     expect(llamadasCon('DELETE FROM public.producto_atributo_componente')[0][1]).toEqual([30]);
     const componentes = llamadasCon('INSERT INTO public.producto_atributo_componente');
-    expect(componentes.map((c) => c[1])).toEqual([[30, 100, 1], [30, 101, 2]]);
+    expect(componentes.map((c) => c[1])).toEqual([[30, 100, 1, 1], [30, 101, 2, 1]]);
   });
 
   it('desasocia conservando las opciones sin eliminar la definición del atributo', async () => {
@@ -274,7 +262,7 @@ describe('ProductoUpdateRepository', () => {
       atributos_desasociados: [{ id_atributo: 1, obligatorio: true, componentes_seleccionados: [101] }],
     });
     expect(llamadasCon('INSERT INTO public.producto_atributo (')[0][1]).toEqual([42, 1, true, 1, 'inactivo']);
-    expect(llamadasCon('INSERT INTO public.producto_atributo_componente')[0][1]).toEqual([30, 101, 1]);
+    expect(llamadasCon('INSERT INTO public.producto_atributo_componente')[0][1]).toEqual([30, 101, 1, 1]);
     expect(llamadasCon('UPDATE public.atributo SET')).toHaveLength(0);
     expect(llamadasCon('DELETE FROM public.producto_atributo WHERE')).toHaveLength(0);
   });
@@ -282,19 +270,17 @@ describe('ProductoUpdateRepository', () => {
   it('rechaza desasociar atributos ajenos o usar opciones desasociadas en variantes', async () => {
     await expect(repo.actualizarProducto(42, {
       atributos_asignados: [], atributos_desasociados: [{ id_atributo: 99 }],
-    })).rejects.toThrow(/ajeno/);
+    })).rejects.toThrow(/no existe/);
     await expect(repo.actualizarProducto(42, {
       atributos_asignados: [], atributos_desasociados: [{ id_atributo: 1, componentes_seleccionados: [101] }],
       variantes: [{ sku: 'SKU-1', componentes: [{ componenteId: 101 }] }],
     })).rejects.toThrow(/variante/);
   });
 
-  it('solo elimina el vínculo indicado expresamente', async () => {
-    await repo.actualizarProducto(42, { atributos_asignados: [], atributos_eliminados: [1], variantes: [] });
-    expect(llamadasCon('DELETE FROM public.producto_atributo WHERE')[0][1]).toEqual([42, [1]]);
-  });
-
   it('sincroniza las variantes usando el precio del producto cuando no traen uno', async () => {
+    const base = qr.query.getMockImplementation()!;
+    qr.query.mockImplementation(async (sql: string, params?: unknown[]) =>
+      (sql.includes('FOR SHARE OF a') ? [{ id: 1, componente: 7 }] : base(sql, params)));
     await repo.actualizarProducto(42, {
       variantes: [{ sku: 'SKU-1', componentes: [{ componenteId: 7 }] }],
     } as any);

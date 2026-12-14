@@ -4,7 +4,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import { guardarAtributosProducto, validarAtributosProducto } from './atributo-alcance.helper.js';
+import { guardarAtributosProducto, validarAtributosProducto } from './producto-atributos.helper.js';
 import { DataSource } from 'typeorm';
 import { UpdateProductoDto } from '../dto/update-producto.dto.js';
 import { resolverUrlImagenGuardada } from './image-upload.helper.js';
@@ -295,7 +295,7 @@ export class ProductoUpdateRepository {
         }
       }
 
-      await validarAtributosProducto(queryRunner, empresaId, productoId, dto);
+      await validarAtributosProducto(queryRunner, empresaId, dto);
       // 11. Las asociaciones omitidas se conservan para poder volver a activarlas.
       if (dto.atributos_asignados !== undefined) {
         await queryRunner.query(

@@ -59,7 +59,7 @@ describe('ProductoController', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    controller = new ProductoController(repo, retencionRepo as unknown as RetencionRepository);
+    controller = new ProductoController(repo, retencionRepo as unknown as RetencionRepository, {} as never);
   });
 
   it('getCatalogos, getSiguienteCodigo y seedFerreteria usan empresa por defecto 1', async () => {
@@ -73,9 +73,9 @@ describe('ProductoController', () => {
   });
 
   it('getCatalogos convierte empresa_id a número', async () => {
-    await controller.getCatalogos('5', '73');
+    await controller.getCatalogos('5');
 
-    expect(mocks.getCatalogos).toHaveBeenCalledWith(5, { producto_id: '73' });
+    expect(mocks.getCatalogos).toHaveBeenCalledWith(5);
   });
 
   it('crearProducto prioriza dto.empresa_id sobre el query param', async () => {

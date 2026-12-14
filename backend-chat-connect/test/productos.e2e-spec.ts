@@ -15,17 +15,19 @@ describe('Productos HTTP — CRUD contracts with repository doubles', () => {
     await http?.app.close();
   });
 
-  it('consulta y elimina atributos solo en el producto indicado', async () => {
-    http.repo.getCatalogos.mockResolvedValue({ atributos: [] });
-    http.repo.eliminarAtributo.mockResolvedValue({ id: 22 });
-    const catalogo = await http.app.inject({ url: '/productos/catalogos?empresa_id=8&producto_id=42' });
-    expect(catalogo.statusCode).toBe(200);
-    expect(http.repo.getCatalogos).toHaveBeenCalledWith(8, { producto_id: '42' });
-    const retiro = await http.app.inject({
-      method: 'DELETE', url: '/productos/atributos/22?empresa_id=8&producto_id=42',
+  it('edita y elimina atributos y opciones de la empresa', async () => {
+    http.atributos.editarAtributo.mockResolvedValue({ id: 22, nombre: 'Talla' });
+    http.atributos.eliminarAtributo.mockResolvedValue({ id: 22 });
+    http.atributos.eliminarComponente.mockResolvedValue({ id: 7 });
+    const edicion = await http.app.inject({
+      method: 'PATCH', url: '/productos/atributos/22?empresa_id=8', payload: { nombre: 'Talla' },
     });
-    expect(retiro.statusCode).toBe(200);
-    expect(http.repo.eliminarAtributo).toHaveBeenCalledWith(22, { producto_id: '42' }, 8);
+    expect(edicion.statusCode).toBe(200);
+    expect(http.atributos.editarAtributo).toHaveBeenCalledWith(22, { nombre: 'Talla' }, 8);
+    await http.app.inject({ method: 'DELETE', url: '/productos/atributos/22?empresa_id=8' });
+    expect(http.atributos.eliminarAtributo).toHaveBeenCalledWith(22, 8);
+    await http.app.inject({ method: 'DELETE', url: '/productos/componentes/7?empresa_id=8' });
+    expect(http.atributos.eliminarComponente).toHaveBeenCalledWith(7, 8);
   });
 
   it.each([

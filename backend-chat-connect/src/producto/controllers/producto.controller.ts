@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Patch, Delete, Body, Query, Param, HttpCode
 import { PermitirAsesor, SoloAdmin, SoloAdminEscritura } from '../../login/decorators/roles.decorator.js';
 import { ProductoRepository } from '../repositories/producto.repository.js';
 import { RetencionRepository } from '../repositories/retencion.repository.js';
+import { AtributoRepository } from '../repositories/atributo.repository.js';
 import { CreateProductoDto } from '../dto/create-producto.dto.js';
 import { UpdateProductoDto } from '../dto/update-producto.dto.js';
 import { CreateColeccionDto } from '../dto/create-coleccion.dto.js';
@@ -22,18 +23,14 @@ export class ProductoController {
   constructor(
     private readonly productoRepo: ProductoRepository,
     private readonly retencionRepo: RetencionRepository,
+    private readonly atributoRepo: AtributoRepository,
   ) { }
 
   @SoloAdmin()
   @Get('catalogos')
-  async getCatalogos(
-    @Query('empresa_id') empresaId?: string,
-    @Query('producto_id') producto_id?: string,
-    @Query('borrador_id') borrador_id?: string,
-  ) {
+  async getCatalogos(@Query('empresa_id') empresaId?: string) {
     const id = empresaId ? parseInt(empresaId, 10) : 1;
-    if (!producto_id && !borrador_id) return this.productoRepo.getCatalogos(id);
-    return this.productoRepo.getCatalogos(id, { producto_id, borrador_id });
+    return await this.productoRepo.getCatalogos(id);
   }
 
   @SoloAdmin()
@@ -115,14 +112,31 @@ export class ProductoController {
   }
 
   @SoloAdmin()
+  @Patch('atributos/:id')
+  editarAtributo(@Param('id') id: string, @Body() dto: { nombre?: string }, @Query('empresa_id') empresaId?: string) {
+    return this.atributoRepo.editarAtributo(Number(id), dto, Number(empresaId || 1));
+  }
+
+  @SoloAdmin()
   @Delete('atributos/:id')
-  eliminarAtributo(
+  eliminarAtributo(@Param('id') id: string, @Query('empresa_id') empresaId?: string) {
+    return this.atributoRepo.eliminarAtributo(Number(id), Number(empresaId || 1));
+  }
+
+  @SoloAdmin()
+  @Patch('componentes/:id')
+  editarComponente(
     @Param('id') id: string,
-    @Query('empresa_id') empresaId: string,
-    @Query('producto_id') producto_id?: string,
-    @Query('borrador_id') borrador_id?: string,
+    @Body() dto: { nombre?: string; valor?: string },
+    @Query('empresa_id') empresaId?: string,
   ) {
-    return this.productoRepo.eliminarAtributo(Number(id), { producto_id, borrador_id }, Number(empresaId || 1));
+    return this.atributoRepo.editarComponente(Number(id), dto, Number(empresaId || 1));
+  }
+
+  @SoloAdmin()
+  @Delete('componentes/:id')
+  eliminarComponente(@Param('id') id: string, @Query('empresa_id') empresaId?: string) {
+    return this.atributoRepo.eliminarComponente(Number(id), Number(empresaId || 1));
   }
 
   @Post('componentes')

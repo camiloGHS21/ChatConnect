@@ -1,6 +1,7 @@
 import { ProductoController } from '../../src/producto/controllers/producto.controller.js';
 import { ProductoRepository } from '../../src/producto/repositories/producto.repository.js';
 import { RetencionRepository } from '../../src/producto/repositories/retencion.repository.js';
+import { AtributoRepository } from '../../src/producto/repositories/atributo.repository.js';
 import { ampliarLimiteDeProducto } from '../../src/producto/config/limite-cuerpo.js';
 import { createHttpApp, mockMethods } from './http-app.js';
 
@@ -23,7 +24,6 @@ export async function createProductHttp() {
     'crearListaPrecio',
     'crearProveedor',
     'crearAtributo',
-    'eliminarAtributo',
     'crearComponente',
     'getCatalogosConfiguracion',
     'actualizarCategoria',
@@ -54,13 +54,15 @@ export async function createProductHttp() {
     'enviarCatalogoMultiCategoria',
   );
   const retenciones = mockMethods('actualizarEstado');
+  const atributos = mockMethods('editarAtributo', 'eliminarAtributo', 'editarComponente', 'eliminarComponente');
   const app = await createHttpApp(
     ProductoController,
     [
       { provide: ProductoRepository, useValue: repo },
       { provide: RetencionRepository, useValue: retenciones },
+      { provide: AtributoRepository, useValue: atributos },
     ],
     { antesDeIniciar: ampliarLimiteDeProducto },
   );
-  return { app, repo, retenciones };
+  return { app, repo, retenciones, atributos };
 }

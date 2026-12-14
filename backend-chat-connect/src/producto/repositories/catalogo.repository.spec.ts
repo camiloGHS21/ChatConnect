@@ -157,14 +157,14 @@ describe('CatalogoRepository', () => {
     });
   });
 
-  it('sin producto o borrador no consulta ni devuelve atributos de la empresa', async () => {
-    for (const catalogo of [categoriaRepo, subcategoriaRepo, marcaRepo, impuestoRepo, listaPrecioRepo]) {
+  it('devuelve los atributos activos de la empresa para cualquier producto', async () => {
+    for (const catalogo of [categoriaRepo, subcategoriaRepo, marcaRepo, impuestoRepo, listaPrecioRepo, atributoRepo, componenteRepo]) {
       catalogo.find.mockResolvedValue([]);
     }
     mockQuery.mockResolvedValue([]);
-    expect(await repo.getCatalogos(3)).toMatchObject({ atributos: [], atributosComponentes: [] });
-    expect(atributoRepo.find).not.toHaveBeenCalled();
-    expect(componenteRepo.find).not.toHaveBeenCalled();
+    await repo.getCatalogos(3);
+    expect(atributoRepo.find).toHaveBeenCalledWith({ where: { empresaId: 3, estado: 'activo' }, order: { nombre: 'ASC' } });
+    expect(componenteRepo.find).toHaveBeenCalledOnce();
   });
 
   it('getCatalogos envuelve los errores en InternalServerErrorException', async () => {

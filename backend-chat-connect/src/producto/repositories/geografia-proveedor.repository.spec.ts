@@ -4,7 +4,6 @@ import type { DataSource } from 'typeorm';
 import { AtributoModel } from '../models/producto.model.js';
 import { GeografiaProveedorRepository } from './geografia-proveedor.repository.js';
 
-const borrador_id = '714b3c78-9dfc-43fe-a6cc-9e2382ceb5ba';
 const makeRepo = () => ({
   find: vi.fn(),
   findOne: vi.fn(),
@@ -215,26 +214,9 @@ describe('GeografiaProveedorRepository', () => {
     expect(atributoRepo.save).not.toHaveBeenCalled();
   });
 
-  it('crearAtributo retorna el existente con sus componentes activos', async () => {
-    atributoRepo.findOne.mockResolvedValue({
-      id: '3', borradorId: borrador_id,
-      nombre: 'Talla',
-      codigo: 'TALLA',
-      estado: 'activo',
-      descripcion: null,
-      permiteMultiples: true,
-      generaVariante: true,
-      obligatorio: false,
-    });
-    componenteRepo.find.mockResolvedValue([
-      { id: 6, atributoId: 3, nombre: 'S', codigo: 'S', valor: 'S', orden: 1 },
-    ]);
-
-    const res = await repo.crearAtributo({ borrador_id, nombre: 'Talla' }, 1);
-    expect(res.id).toBe(3);
-    expect(res.componentes).toEqual([
-      { id: 6, atributo_id: 3, nombre: 'S', codigo: 'S', valor: 'S', orden: 1 },
-    ]);
+  it('crearAtributo avisa cuál es el atributo que ya existe, sin importar mayúsculas', async () => {
+    atributoRepo.findOne.mockResolvedValue({ id: '3', nombre: 'talla', estado: 'activo' });
+    await expect(repo.crearAtributo({ nombre: 'Talla' }, 1)).rejects.toThrow(/«talla»/);
     expect(atributoRepo.save).not.toHaveBeenCalled();
   });
 
@@ -252,7 +234,7 @@ describe('GeografiaProveedorRepository', () => {
     componenteRepo.save.mockImplementation(async (c: any) => ({ id: 100 + c.orden, ...c }));
 
     const res = await repo.crearAtributo(
-      { borrador_id, nombre: 'Color', componentes_rapidos: 'Rojo, Verde, Azul' },
+      { nombre: 'Color', componentes_rapidos: 'Rojo, Verde, Azul' },
       1,
     );
 
@@ -278,7 +260,7 @@ describe('GeografiaProveedorRepository', () => {
     atributoRepo.save.mockImplementation(async data => ({ id: 8, ...data }));
     componenteRepo.save.mockImplementation(async data => ({ id: 30 + data.orden, ...data }));
     const res = await repo.crearAtributo({
-      borrador_id, nombre: 'Material interior', componentes_rapidos: 'Cuero liso, Cuero mate, CUERO LISO',
+      nombre: 'Material interior', componentes_rapidos: 'Cuero liso, Cuero mate, CUERO LISO',
     }, 6);
 
     expect(atributoRepo.findOne).toHaveBeenNthCalledWith(2, { where: { empresaId: 6, codigo: 'MATERI' } });
@@ -286,25 +268,11 @@ describe('GeografiaProveedorRepository', () => {
     expect(res.componentes.map(c => c.codigo)).toEqual(['CUER', 'CUER2']);
   });
 
-  it('rechaza crear atributos sin producto o borrador', async () => {
-    atributoRepo.findOne.mockResolvedValue({ id: 3, estado: 'inactivo' });
-    await expect(repo.crearAtributo({ nombre: 'Acabado' }, 4)).rejects.toThrow(/borrador/);
-    expect(atributoRepo.save).not.toHaveBeenCalled();
-  });
-
-  it('elimina solo un atributo sin asociar perteneciente al producto o al borrador', async () => {
-    mockQuery.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id_atributo: '34' }]);
-    await expect(repo.eliminarAtributo(34, { producto_id: 4 }, 7)).rejects.toThrow(/eliminar/);
-    expect(mockQuery.mock.calls[0][1]).toEqual([7, 34, 4, null]);
-    expect(await repo.eliminarAtributo(34, { borrador_id }, 7)).toEqual({ id: 34 });
-    expect(mockQuery.mock.calls[1][1]).toEqual([7, 34, null, borrador_id]);
-  });
-
   it('crearComponente exige atributo padre y nombre', async () => {
     await expect(repo.crearComponente({ atributo_id: 0, nombre: 'S' })).rejects.toThrow(
       BadRequestException,
     );
-    await expect(repo.crearComponente({ borrador_id, atributo_id: 3, nombre: '' })).rejects.toThrow(
+    await expect(repo.crearComponente({ atributo_id: 3, nombre: '' })).rejects.toThrow(
       BadRequestException,
     );
   });
@@ -319,13 +287,13 @@ describe('GeografiaProveedorRepository', () => {
       valor: 'S',
       orden: 1,
     });
-    const existente = await repo.crearComponente({ borrador_id, atributo_id: 3, nombre: 'S' }, 1);
+    const existente = await repo.crearComponente({ atributo_id: 3, nombre: 'S' }, 1);
     expect(existente.id).toBe(6);
     expect(componenteRepo.save).not.toHaveBeenCalled();
 
     componenteRepo.findOne.mockResolvedValueOnce(null);
     componenteRepo.save.mockResolvedValue({ id: 7, atributoId: 3, nombre: 'M', codigo: 'M', valor: 'M', orden: 99 });
-    const nuevo = await repo.crearComponente({ borrador_id, atributo_id: 3, nombre: 'M' }, 2);
+    const nuevo = await repo.crearComponente({ atributo_id: 3, nombre: 'M' }, 2);
     expect(componenteRepo.save).toHaveBeenCalledWith({
       empresaId: 2,
       atributoId: 3,

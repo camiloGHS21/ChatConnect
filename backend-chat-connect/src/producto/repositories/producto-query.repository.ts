@@ -234,7 +234,6 @@ export class ProductoQueryRepository {
          JOIN public.atributo a ON a.id_atributo = pa.atributo_id
          LEFT JOIN public.producto_atributo_componente pac ON pac.producto_atributo_id = pa.id_producto_atributo AND pac.estado = 'activo'
          WHERE pa.producto_id = $1 AND a.empresa_id = $2 AND a.estado = 'activo'
-           AND (a.producto_id = $1 OR (a.producto_id IS NULL AND a.borrador_id IS NULL))
          GROUP BY pa.id_producto_atributo, pa.atributo_id, a.nombre, a.codigo, pa.obligatorio, pa.orden
          ORDER BY pa.orden, pa.id_producto_atributo;`,
         [productoId, empresaId],
