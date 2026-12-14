@@ -187,6 +187,14 @@ export class PlataformaRepository {
     return { id, bloqueada: true };
   }
 
+  async fijarVencimiento(empresaId: unknown, venceEn: unknown) {
+    const id = await this.existente(empresaId);
+    const fecha = new Date(typeof venceEn === 'string' ? venceEn : Number.NaN);
+    if (Number.isNaN(fecha.getTime())) throw new BadRequestException({ error: 'La fecha no es válida.' });
+    await this.licencias.fijar(id, fecha);
+    return { id, venceEn: fecha.toISOString() };
+  }
+
   private async existente(empresaId: unknown): Promise<number> {
     const id = entero(empresaId, 'La empresa', Number.MAX_SAFE_INTEGER);
     const [fila] = await this.dataSource.query('SELECT 1 FROM public.empresa WHERE id_empresa = $1', [id]);

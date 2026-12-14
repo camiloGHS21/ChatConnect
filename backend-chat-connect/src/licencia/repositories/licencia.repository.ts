@@ -95,6 +95,16 @@ export class LicenciaRepository implements OnApplicationBootstrap {
     this.cache.delete(empresaId);
   }
 
+  /** Fija la fecha tal cual (bloquear y desbloquear desde el panel). */
+  async fijar(empresaId: number, venceEn: Date): Promise<void> {
+    await this.dataSource.query(
+      `INSERT INTO public.licencia_empresa (empresa_id, vence_en) VALUES ($1, $2)
+       ON CONFLICT (empresa_id) DO UPDATE SET vence_en = $2, updated_at = now()`,
+      [empresaId, venceEn],
+    );
+    this.cache.delete(empresaId);
+  }
+
   /** Sin registro, o a más de 50 años (pago único), la empresa no vence. */
   private async vencimiento(empresaId: number): Promise<Date | null> {
     const guardado = this.cache.get(empresaId);

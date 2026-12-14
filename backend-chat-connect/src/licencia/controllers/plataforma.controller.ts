@@ -35,6 +35,11 @@ export class PlataformaController {
     return this.plataforma.renovar(id, dto?.meses);
   }
 
+  @Post(':id/vence')
+  vence(@Param('id') id: string, @Body() dto: { venceEn?: string }) {
+    return this.plataforma.fijarVencimiento(id, dto?.venceEn);
+  }
+
   @Post(':id/bloquear')
   bloquear(@Param('id') id: string) {
     return this.plataforma.bloquear(id);
