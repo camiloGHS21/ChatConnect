@@ -15,9 +15,19 @@ export class PlataformaController {
     return this.plataforma.listar();
   }
 
+  @Get(':id')
+  detalle(@Param('id') id: string) {
+    return this.plataforma.detalle(id);
+  }
+
   @Post()
   crear(@Body() dto: any) {
     return this.plataforma.crear(dto);
+  }
+
+  @Post(':id')
+  editar(@Param('id') id: string, @Body() dto: any) {
+    return this.plataforma.editar(id, dto);
   }
 
   @Post(':id/meses')
