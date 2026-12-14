@@ -1,13 +1,11 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import productoService from '@/services/productoService';
 import { buildInitialAttributes } from '../attributes/attributeHelpers';
 
 /**
  * Hook para cargar y estructurar los catálogos maestros desde PostgreSQL.
  */
-export const useProductCatalogs = (updateField, { productId, borradorId } = {}) => {
-  const esNuevo = !productId;
-  const origen = useMemo(() => productId ? { producto_id: productId } : { borrador_id: borradorId }, [productId, borradorId]);
+export const useProductCatalogs = (updateField, { esNuevo = true } = {}) => {
   const [catalogs, setCatalogs] = useState({});
   const [loading, setLoading] = useState(true);
   const updateFieldRef = useRef(updateField);
@@ -19,12 +17,10 @@ export const useProductCatalogs = (updateField, { productId, borradorId } = {}) 
 
   useEffect(() => {
     let isMounted = true;
-    setLoading(true);
-    setCatalogs({});
     const loadData = async () => {
       try {
         const [catData, code] = await Promise.all([
-          productoService.getCatalogos(undefined, origen),
+          productoService.getCatalogos(),
           esNuevo ? productoService.getSiguienteCodigo().catch(() => '') : '',
         ]);
         if (!isMounted) return;
@@ -60,9 +56,9 @@ export const useProductCatalogs = (updateField, { productId, borradorId } = {}) 
     };
     loadData();
     return () => { isMounted = false; };
-  }, [esNuevo, origen]);
+  }, [esNuevo]);
 
-  return { catalogs: { ...catalogs, origen }, setCatalogs, loading };
+  return { catalogs, setCatalogs, loading };
 };
 
 export default useProductCatalogs;

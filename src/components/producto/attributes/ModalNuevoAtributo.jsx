@@ -4,7 +4,7 @@ import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import productoService from '@/services/productoService';
 import { getProductErrorMessage } from '../productErrorMessage';
 
-const ModalNuevoAtributo = ({ show, onHide, onSave, origen, existingAttributes = [] }) => {
+const ModalNuevoAtributo = ({ show, onHide, onSave, existingAttributes = [] }) => {
   const initialForm = {
     nombre: '',
     descripcion: '',
@@ -24,15 +24,15 @@ const ModalNuevoAtributo = ({ show, onHide, onSave, origen, existingAttributes =
       setError('Por favor ingresa el nombre del atributo.');
       return;
     }
-    if (existingAttributes.some(a => a.nombre?.trim().toLowerCase() === name.toLowerCase())) {
-      setError(`Ya existe un atributo con el nombre "${name}".`);
+    const repetido = existingAttributes.find(a => a.nombre?.trim().toLowerCase() === name.toLowerCase());
+    if (repetido) {
+      setError(`Ya existe el atributo «${repetido.nombre}». Asócialo desde la lista, o edítalo ahí.`);
       return;
     }
 
     try {
       setLoading(true);
       const created = await productoService.crearAtributo({
-        ...origen,
         nombre: name,
         descripcion: form.descripcion.trim(),
         permite_multiples: form.permite_multiples,

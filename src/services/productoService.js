@@ -8,9 +8,8 @@ export const productoService = {
   /**
    * Carga los catálogos maestros reales desde la base de datos (categorías, marcas, impuestos, etc.).
    */
-  async getCatalogos(empresaId = getEmpresaIdSesion(), origen = {}) {
-    const params = new URLSearchParams({ empresa_id: empresaId, ...origen });
-    const res = await HttpClient.get(`/productos/catalogos?${params}`);
+  async getCatalogos(empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.get(`/productos/catalogos?empresa_id=${empresaId}`);
     return res.data;
   },
 
@@ -102,9 +101,24 @@ export const productoService = {
     return res.data;
   },
 
-  async eliminarAtributo(id, origen) {
-    const params = new URLSearchParams({ empresa_id: getEmpresaIdSesion(), ...origen });
-    const res = await HttpClient.delete(`/productos/atributos/${id}?${params}`);
+  /** Cambia el nombre de un atributo de la empresa. */
+  async editarAtributo(id, datos, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.patch(`/productos/atributos/${id}?empresa_id=${empresaId}`, datos);
+    return res.data;
+  },
+
+  async eliminarAtributo(id, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.delete(`/productos/atributos/${id}?empresa_id=${empresaId}`);
+    return res.data;
+  },
+
+  async editarComponente(id, datos, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.patch(`/productos/componentes/${id}?empresa_id=${empresaId}`, datos);
+    return res.data;
+  },
+
+  async eliminarComponente(id, empresaId = getEmpresaIdSesion()) {
+    const res = await HttpClient.delete(`/productos/componentes/${id}?empresa_id=${empresaId}`);
     return res.data;
   },
 

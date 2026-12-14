@@ -52,7 +52,6 @@ export const getInitialProductState = (siguienteCodigo = '') => ({
   proveedores: [],
 
   // SECCIÓN 7 & 8 — Atributos y Variantes
-  borrador_id: crypto.randomUUID(),
   atributos_asignados: [],
   variantes: [],
 

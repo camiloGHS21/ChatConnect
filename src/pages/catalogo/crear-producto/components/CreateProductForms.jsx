@@ -34,7 +34,7 @@ const CreateProductForms = ({ productId }) => {
     }
   };
 
-  const { catalogs, setCatalogs } = useProductCatalogs(updateField, { productId, borradorId: productId ? undefined : productData.borrador_id });
+  const { catalogs, setCatalogs } = useProductCatalogs(updateField, { esNuevo: !productId });
 
   const {
     isSubmitted,

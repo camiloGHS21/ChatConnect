@@ -12,8 +12,8 @@ const AttributesSelectorCard = ({
   error,
   onRetry,
   onDelete,
+  onEdit,
   detached = [],
-  productName,
 }) => {
   const availableAttributes = allAttributes.filter(
     a => !(assignedAttributes || []).some(x => String(x.id_atributo) === String(a.id_atributo))
@@ -34,7 +34,7 @@ const AttributesSelectorCard = ({
         <div>
           <h5 className="card-title mb-1 fw-bold text-body fs-15">Atributos del Producto</h5>
           <p className="text-muted fs-14 mb-0">
-            Estos atributos solo estarán disponibles para <strong>{productName || 'este producto'}</strong>.
+            Los atributos sirven para cualquier producto. Asocia, edita o elimina desde aquí.
           </p>
         </div>
         <Button
@@ -71,7 +71,7 @@ const AttributesSelectorCard = ({
                   {availableAttributes.length ? '-- Elige un atributo existente --'
                     : loading ? 'Cargando atributos…'
                     : allAttributes.length ? 'Todos los atributos están asociados'
-                    : error ? 'Catálogo no disponible' : 'Este producto aún no tiene atributos'}
+                    : error ? 'Catálogo no disponible' : 'Aún no has creado atributos'}
                 </option>
                 {availableAttributes.map(a => (
                   <option key={a.id_atributo} value={a.id_atributo}>
@@ -91,15 +91,6 @@ const AttributesSelectorCard = ({
                 <IconifyIcon icon="bx:link" className="me-1 fs-16" />
                 {canReassign ? 'Volver a asociar' : 'Asociar Atributo'}
               </Button>
-              <Button
-                variant="outline-danger"
-                className="d-flex align-items-center gap-1 px-3"
-                disabled={!canAssign || loading}
-                onClick={() => onDelete(selected)}
-                aria-label="Eliminar atributo de la lista"
-              >
-                <IconifyIcon icon="bx:trash" /> Eliminar
-              </Button>
             </Col>
           </Row>
           {canReassign && (
@@ -107,6 +98,26 @@ const AttributesSelectorCard = ({
               <IconifyIcon icon="bx:check-circle" className="fs-16 flex-shrink-0" />
               <span>Desasociaste <strong>{selected.nombre}</strong>. Puedes volver a asociarlo con las mismas opciones.</span>
             </div>
+          )}
+          {allAttributes.length > 0 && (
+            <ul className="list-unstyled border-top mt-3 mb-0 pt-2" aria-label="Atributos de la empresa">
+              {allAttributes.map(a => (
+                <li key={a.id_atributo} className="d-flex align-items-center gap-2 py-1">
+                  <span className="fs-13 fw-semibold text-body">{a.nombre}</span>
+                  <span className="fs-12 text-muted text-truncate flex-grow-1">
+                    {(a.componentes || []).map(c => c.nombre).join(', ') || 'Sin opciones'}
+                  </span>
+                  <Button variant="outline-secondary" size="sm" className="d-inline-flex align-items-center gap-1 fs-12"
+                    disabled={loading} onClick={() => onEdit(a)} aria-label={`Editar atributo ${a.nombre}`}>
+                    <IconifyIcon icon="bx:edit" /> Editar
+                  </Button>
+                  <Button variant="outline-danger" size="sm" className="d-inline-flex align-items-center gap-1 fs-12"
+                    disabled={loading} onClick={() => onDelete(a)} aria-label={`Eliminar atributo ${a.nombre}`}>
+                    <IconifyIcon icon="bx:trash" /> Eliminar
+                  </Button>
+                </li>
+              ))}
+            </ul>
           )}
         </Card.Body>
       </Card>

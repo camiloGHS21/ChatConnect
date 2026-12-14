@@ -73,11 +73,9 @@ test('Incluye las secciones del asistente con los tipos esperados', () => {
 });
 
 test('Un producto nuevo no trae textos de ejemplo', () => {
-  const { codigo_interno: codigo, estado_producto: estado, estado_publicacion: publicacion, borrador_id, ...resto } = estadoInicial('PRD-0001');
+  const { codigo_interno: codigo, estado_producto: estado, estado_publicacion: publicacion, ...resto } = estadoInicial('PRD-0001');
 
   assert.equal(codigo, 'PRD-0001');
-  assert.match(borrador_id, /^[a-f0-9-]{36}$/);
-  assert.notEqual(borrador_id, estadoInicial().borrador_id);
   assert.equal(estado, 'activo');
   assert.equal(publicacion, 'publicado');
   for (const [clave, valor] of Object.entries(resto)) {
