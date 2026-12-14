@@ -54,7 +54,7 @@ const InventarioConfigCard = ({
             {catalogo.aviso.texto}
           </Alert>
         )}
-        {catalogo && (
+        {/* {catalogo && (
           <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <span className="text-muted fs-13">
               {faltanDatos ? 'Tu empresa aún no tiene todos los datos. Créalos o carga los predefinidos.' : 'Puedes crear tus propios datos o completar con los predefinidos.'}
@@ -64,7 +64,7 @@ const InventarioConfigCard = ({
               {catalogo.cargando ? 'Cargando...' : 'Cargar datos predefinidos'}
             </Button>
           </div>
-        )}
+        )}*/}
         <Row className="g-3">
           <Col md={6}>
             <Form.Group controlId="producto-tipo-inventario">
