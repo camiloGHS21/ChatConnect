@@ -9,8 +9,8 @@ const ids = () => Array.from(select().options, o => o.value).filter(Boolean);
 const catalogUrl = '/productos/catalogos?empresa_id=6&producto_id=42';
 const borradorId = 'b5177214-fe12-4536-9913-9c0fc1a4314b';
 
-function Form({ show = true, esNuevo = false }) {
-  const [formData, setFormData] = useState({});
+function Form({ show = true, esNuevo = false, initial = {} }) {
+  const [formData, setFormData] = useState(initial);
   const updateField = (key, value) => setFormData(prev => ({ ...prev, [key]: value }));
   const { catalogs, setCatalogs } = useProductCatalogs(updateField, esNuevo ? { borradorId } : { productId: 42 });
   return show ? React.createElement(AttributesComponentsForm, {
@@ -68,7 +68,24 @@ test('lee el catálogo del producto, preselecciona el nuevo y conserva sus opcio
   assert.match(h.text(), /Atributo: Acabado/);
   assert.match(h.text(), /Mate/);
   assert.match(h.text(), /Brillante/);
-  await h.click(h.query('[aria-label="Eliminar atributo Acabado"]'));
+  const brillo = () => h.query('[aria-label="Seleccionar Brillante para Acabado"]');
+  const obligatorio = () => h.query('#switch-obligatorio-87');
+  await h.click(brillo());
+  await h.click(obligatorio());
+  const requerido = obligatorio().checked;
+  await h.click(h.query('[aria-label="Desasociar Acabado"]'));
+  assert.deepEqual(ids(), ['87', '91']);
+  assert.equal(select().value, '87');
+  assert.doesNotMatch(h.text(), /Atributo: Acabado/);
+  assert.equal(h.http.delete.mock.callCount(), 0);
+  await h.click('Volver a asociar');
+  assert.deepEqual(ids(), ['91']);
+  assert.equal(brillo().checked, true);
+  assert.equal(h.query('[aria-label="Seleccionar Mate para Acabado"]').checked, true);
+  assert.equal(obligatorio().checked, requerido);
+
+  await h.click(h.query('[aria-label="Desasociar Acabado"]'));
+  await h.click(h.query('[aria-label="Eliminar atributo de la lista"]'));
   assert.match(h.text(), /al guardar los cambios/);
   await h.click('Sí, eliminar');
   assert.deepEqual(ids(), ['91']);
@@ -141,4 +158,21 @@ test('un error de eliminación conserva la selección y explica la causa', async
   await h.click('Sí, eliminar');
   assert.match(h.text(), /El atributo está en uso/);
   assert.deepEqual(ids(), ['81']);
+});
+
+test('al reabrir el producto permite recuperar solo las opciones que se habían marcado', async t => {
+  t.mock.method(h.http, 'get', async () => ({ data: {
+    atributos: [{ id: 87, nombre: 'Acabado' }],
+    atributosComponentes: [{ id: 9, atributo_id: 87, nombre: 'Mate' }, { id: 10, atributo_id: 87, nombre: 'Brillante' }],
+  } }));
+  await h.render(React.createElement(Form, { initial: {
+    atributos_desasociados: [{ id_atributo: 87, obligatorio: true, componentes_seleccionados: [10] }],
+  } }));
+  await h.change(select(), '87');
+  await h.click('Volver a asociar');
+  assert.deepEqual(ids(), []);
+  assert.equal(h.query('[aria-label="Seleccionar Mate para Acabado"]').checked, false);
+  assert.equal(h.query('[aria-label="Seleccionar Brillante para Acabado"]').checked, true);
+  assert.equal(h.query('#switch-obligatorio-87').checked, true);
+  assert.equal(h.http.post.mock.callCount(), 0);
 });

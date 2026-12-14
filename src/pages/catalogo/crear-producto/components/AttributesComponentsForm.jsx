@@ -14,33 +14,10 @@ const AttributesComponentsForm = ({
   catalogs = {},
   setCatalogs,
 }) => {
-  const { allAttributes, setAllAttributes, handleCreated, selector, confirmDelete, deletion } =
+  const { allAttributes, setAllAttributes, handleCreated, selector, unassign, confirmDelete, deletion } =
     useProductAttributes(catalogs, setCatalogs, formData, updateField);
   const [showAttrModal, setShowAttrModal] = useState(false);
   const [compModal, setCompModal] = useState({ show: false, attr: null, initialData: null });
-
-  const handleAssignAttribute = (attrId) => {
-    const meta = allAttributes.find(a => String(a.id_atributo) === String(attrId));
-    if (!meta) return;
-    const initialSelected = meta.componentes.slice(0, 1).map(c => c.id_atributo_componente);
-    const updated = [
-      ...(formData.atributos_asignados || []),
-      {
-        id_atributo: meta.id_atributo,
-        nombre: meta.nombre,
-        obligatorio: meta.obligatorio || false,
-        componentes_seleccionados: initialSelected,
-      },
-    ];
-    updateField('atributos_asignados', updated);
-    updateField('variantes', regenerateVariants(updated, allAttributes, formData));
-  };
-
-  const handleRemoveAttribute = (attrId) => {
-    const updated = (formData.atributos_asignados || []).filter(a => String(a.id_atributo) !== String(attrId));
-    updateField('atributos_asignados', updated);
-    updateField('variantes', regenerateVariants(updated, allAttributes, formData));
-  };
 
   const handleToggleComponent = (attrId, compId) => {
     const updated = (formData.atributos_asignados || []).map(a => {
@@ -107,11 +84,10 @@ const AttributesComponentsForm = ({
       <AttributesSelectorCard
         allAttributes={allAttributes}
         assignedAttributes={formData.atributos_asignados || []}
-        onAssignAttribute={handleAssignAttribute}
         onOpenNewAttrModal={() => setShowAttrModal(true)}
         {...selector}
         productName={formData.nombre}
-        onDelete={attr => confirmDelete(attr)}
+        onDelete={confirmDelete}
       />
 
       <AttributesAssignedList
@@ -122,7 +98,7 @@ const AttributesComponentsForm = ({
         onOpenAddComponent={(attr) => setCompModal({ show: true, attr, initialData: null })}
         onOpenEditComponent={(attrId, attrNombre, comp) => setCompModal({ show: true, attr: { id_atributo: attrId, nombre: attrNombre }, initialData: comp })}
         onDeleteComponent={handleDeleteComponent}
-        onRemoveAttribute={attr => confirmDelete(attr, handleRemoveAttribute)}
+        onUnassignAttribute={unassign}
       />
 
       <VariantsTableCard

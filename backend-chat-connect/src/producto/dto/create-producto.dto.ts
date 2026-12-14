@@ -108,6 +108,7 @@ export class CreateProductoDto {
   proveedores?: ProveedorItemDto[];
   imagenes?: ImagenItemDto[];
   atributos_asignados?: AtributoAsignadoDto[];
+  atributos_desasociados?: AtributoAsignadoDto[];
   variantes?: VarianteItemDto[];
 
   // SEO / IA

@@ -58,5 +58,6 @@ export class UpdateProductoDto {
 
   imagenes?: ImagenItemDto[];
   atributos_asignados?: AtributoAsignadoDto[];
+  atributos_desasociados?: AtributoAsignadoDto[];
   variantes?: VarianteItemDto[];
 }

@@ -4,7 +4,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import { validarAtributosProducto } from './atributo-alcance.helper.js';
+import { guardarAtributosProducto, validarAtributosProducto } from './atributo-alcance.helper.js';
 import { DataSource } from 'typeorm';
 import { UpdateProductoDto } from '../dto/update-producto.dto.js';
 import { resolverUrlImagenGuardada } from './image-upload.helper.js';
@@ -296,43 +296,14 @@ export class ProductoUpdateRepository {
       }
 
       await validarAtributosProducto(queryRunner, empresaId, productoId, dto);
-      // 11. Atributos y componentes
+      // 11. Las asociaciones omitidas se conservan para poder volver a activarlas.
       if (dto.atributos_asignados !== undefined) {
-        const oldProdAttrs = await queryRunner.query(
-          `SELECT id_producto_atributo FROM public.producto_atributo WHERE producto_id = $1;`,
-          [productoId],
+        await queryRunner.query(
+          `UPDATE public.producto_atributo SET estado = 'inactivo', updated_at = now()
+           WHERE producto_id = $1 AND estado = 'activo' AND NOT (atributo_id = ANY($2::bigint[]))`,
+          [productoId, dto.atributos_asignados.map(a => Number(a.id_atributo))],
         );
-        const oldAttrIds = oldProdAttrs.map((r: any) => r.id_producto_atributo);
-        if (oldAttrIds.length > 0) {
-          await queryRunner.query(
-            `DELETE FROM public.producto_atributo_componente WHERE producto_atributo_id = ANY($1);`,
-            [oldAttrIds],
-          );
-        }
-        await queryRunner.query(`DELETE FROM public.producto_atributo WHERE producto_id = $1;`, [productoId]);
-
-        for (const attr of dto.atributos_asignados) {
-          if (attr.id_atributo) {
-            const attrRes = await queryRunner.query(
-              `INSERT INTO public.producto_atributo (producto_id, atributo_id, obligatorio, orden, estado)
-               VALUES ($1, $2, $3, $4, 'activo') RETURNING id_producto_atributo;`,
-              [productoId, Number(attr.id_atributo), Boolean(attr.obligatorio), Number(attr.orden) || 1],
-            );
-            const prodAttrId = attrRes[0]?.id_producto_atributo;
-            if (prodAttrId && attr.componentes_seleccionados && attr.componentes_seleccionados.length > 0) {
-              for (let ci = 0; ci < attr.componentes_seleccionados.length; ci++) {
-                const cId = Number(attr.componentes_seleccionados[ci]);
-                if (!isNaN(cId)) {
-                  await queryRunner.query(
-                    `INSERT INTO public.producto_atributo_componente (producto_atributo_id, atributo_componente_id, orden, estado)
-                     VALUES ($1, $2, $3, 'activo') ON CONFLICT DO NOTHING;`,
-                    [prodAttrId, cId, ci + 1],
-                  );
-                }
-              }
-            }
-          }
-        }
+        await guardarAtributosProducto(queryRunner, productoId, dto);
       }
 
       // 12. Variantes

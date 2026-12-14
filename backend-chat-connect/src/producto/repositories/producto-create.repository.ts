@@ -3,7 +3,7 @@ import {
   Logger,
   BadRequestException,
 } from '@nestjs/common';
-import { validarAtributosProducto } from './atributo-alcance.helper.js';
+import { guardarAtributosProducto, validarAtributosProducto } from './atributo-alcance.helper.js';
 import { DataSource } from 'typeorm';
 import { CreateProductoDto } from '../dto/create-producto.dto.js';
 import { resolverUrlImagenGuardada } from './image-upload.helper.js';
@@ -287,34 +287,8 @@ export class ProductoCreateRepository {
       }
       await validarAtributosProducto(queryRunner, empresaId, productoId, dto);
 
-      // 11. Atributos
-      if (dto.atributos_asignados && dto.atributos_asignados.length > 0) {
-        for (const attr of dto.atributos_asignados) {
-          if (attr.id_atributo) {
-            const attrRes = await queryRunner.query(
-              `INSERT INTO public.producto_atributo (producto_id, atributo_id, obligatorio, orden, estado)
-               VALUES ($1, $2, $3, $4, 'activo')
-               ON CONFLICT (producto_id, atributo_id) DO UPDATE SET obligatorio = EXCLUDED.obligatorio
-               RETURNING id_producto_atributo;`,
-              [productoId, Number(attr.id_atributo), Boolean(attr.obligatorio), Number(attr.orden) || 1],
-            );
-            const prodAttrId = attrRes[0]?.id_producto_atributo;
-            if (prodAttrId && attr.componentes_seleccionados && attr.componentes_seleccionados.length > 0) {
-              for (let ci = 0; ci < attr.componentes_seleccionados.length; ci++) {
-                const cId = Number(attr.componentes_seleccionados[ci]);
-                if (!isNaN(cId)) {
-                  await queryRunner.query(
-                    `INSERT INTO public.producto_atributo_componente (producto_atributo_id, atributo_componente_id, orden, estado)
-                     VALUES ($1, $2, $3, 'activo')
-                     ON CONFLICT DO NOTHING;`,
-                    [prodAttrId, cId, ci + 1],
-                  );
-                }
-              }
-            }
-          }
-        }
-      }
+      // 11. Atributos y componentes
+      await guardarAtributosProducto(queryRunner, productoId, dto);
 
       // 12. Variantes
       if (dto.variantes && dto.variantes.length > 0) {
@@ -356,7 +330,7 @@ export class ProductoCreateRepository {
                    FROM public.producto_atributo_componente pac
                    JOIN public.producto_atributo pa ON pa.id_producto_atributo = pac.producto_atributo_id
                    JOIN public.atributo_componente ac ON ac.id_atributo_componente = pac.atributo_componente_id
-                   WHERE pa.producto_id = $1 AND pac.estado = 'activo';`,
+                   WHERE pa.producto_id = $1 AND pa.estado = 'activo' AND pac.estado = 'activo';`,
                   [productoId],
                 );
                 const matchTarget = `${v.sku || ''} ${v.combinacion || ''} ${v.referencia || ''}`.toLowerCase();

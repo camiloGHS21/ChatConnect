@@ -12,13 +12,16 @@ const AttributesSelectorCard = ({
   error,
   onRetry,
   onDelete,
+  detached = [],
   productName,
 }) => {
   const availableAttributes = allAttributes.filter(
     a => !(assignedAttributes || []).some(x => String(x.id_atributo) === String(a.id_atributo))
   );
 
-  const canAssign = availableAttributes.some(a => String(a.id_atributo) === selectedAttrId);
+  const selected = availableAttributes.find(a => String(a.id_atributo) === selectedAttrId);
+  const canAssign = Boolean(selected);
+  const canReassign = canAssign && detached.some(a => String(a.id_atributo) === selectedAttrId);
   const handleAssign = () => {
     if (!canAssign) return;
     onAssignAttribute(selectedAttrId);
@@ -82,23 +85,29 @@ const AttributesSelectorCard = ({
                 variant="primary"
                 className="w-100 fw-medium d-flex align-items-center justify-content-center"
                 style={{ height: '38px', borderRadius: '6px' }}
-                disabled={!canAssign}
+                disabled={!canAssign || loading}
                 onClick={handleAssign}
               >
                 <IconifyIcon icon="bx:link" className="me-1 fs-16" />
-                Asociar Atributo
+                {canReassign ? 'Volver a asociar' : 'Asociar Atributo'}
               </Button>
               <Button
                 variant="outline-danger"
                 className="d-flex align-items-center gap-1 px-3"
                 disabled={!canAssign || loading}
-                onClick={() => onDelete(availableAttributes.find(a => String(a.id_atributo) === selectedAttrId))}
+                onClick={() => onDelete(selected)}
                 aria-label="Eliminar atributo de la lista"
               >
                 <IconifyIcon icon="bx:trash" /> Eliminar
               </Button>
             </Col>
           </Row>
+          {canReassign && (
+            <div role="status" className="mt-2 d-flex gap-1 align-items-center text-success fs-13">
+              <IconifyIcon icon="bx:check-circle" className="fs-16 flex-shrink-0" />
+              <span>Desasociaste <strong>{selected.nombre}</strong>. Puedes volver a asociarlo con las mismas opciones.</span>
+            </div>
+          )}
         </Card.Body>
       </Card>
     </>

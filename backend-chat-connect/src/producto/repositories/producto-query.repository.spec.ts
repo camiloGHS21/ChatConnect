@@ -111,6 +111,21 @@ describe('ProductoQueryRepository', () => {
       expect(mockQuery).toHaveBeenCalledTimes(1);
     });
 
+    it('separa las opciones desasociadas de las que se usan en el producto', async () => {
+      setupDetalle({
+        producto: [{ id_producto: '15', nombre: 'Martillo' }],
+        atributosAsignados: [{
+          id_atributo: '2', estado_asociacion: 'inactivo', nombre: 'Color',
+          obligatorio: true, componentes_seleccionados: ['10', '11'],
+        }],
+      });
+      const detalle = await repo.getProductoPorId(15, 9);
+      expect(detalle.atributos_asignados).toEqual([]);
+      expect(detalle.atributos_desasociados).toMatchObject([{
+        id_atributo: 2, nombre: 'Color', obligatorio: true, componentes_seleccionados: [10, 11],
+      }]);
+    });
+
     it('mapea el detalle del producto y todas sus relaciones', async () => {
       setupDetalle({
         producto: [{

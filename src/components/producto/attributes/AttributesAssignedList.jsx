@@ -14,7 +14,7 @@ const AttributesAssignedList = ({
   onOpenAddComponent,
   onOpenEditComponent,
   onDeleteComponent,
-  onRemoveAttribute,
+  onUnassignAttribute,
 }) => {
   if (assignedAttributes.length === 0) return null;
 
@@ -40,7 +40,7 @@ const AttributesAssignedList = ({
             <Col lg={6} md={12} key={assigned.id_atributo}>
               <Card className="border shadow-none rounded-3 bg-body h-100" style={{ borderColor: 'var(--bs-border-color)' }}>
                 <Card.Header
-                  className="py-2.5 px-3 d-flex align-items-center justify-content-between"
+                  className="py-2 px-3 d-flex flex-wrap gap-2 align-items-center justify-content-between"
                   style={{ backgroundColor: 'var(--bs-tertiary-bg)', borderBottom: '1px solid var(--bs-border-color)' }}
                 >
                   <div className="d-flex align-items-center">
@@ -57,13 +57,18 @@ const AttributesAssignedList = ({
                       className="fs-12 fw-semibold text-secondary me-2 d-inline-flex gap-1 align-items-center"
                     />
                     <Button
-                      variant="link"
-                      className="p-0 text-danger border-0"
-                      onClick={() => onRemoveAttribute(assigned)}
-                      title="Eliminar atributo del producto"
-                      aria-label={`Eliminar atributo ${assigned.nombre}`}
+                      variant="outline-secondary"
+                      size="sm"
+                      className="d-inline-flex align-items-center gap-1 fs-12"
+                      onClick={() => onUnassignAttribute(assigned)}
+                      title="Quitar la asociación y conservar el atributo en la lista"
+                      aria-label={`Desasociar ${assigned.nombre}`}
                     >
-                      <IconifyIcon icon="bx:trash" className="fs-18 text-danger" />
+                      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M8 3v3M3 8h3m10 13v-3m5-2h-3M10 8l3-3a4.24 4.24 0 0 1 6 6l-3 3M8 10l-3 3a4.24 4.24 0 0 0 6 6l3-3" />
+                      </svg>
+                      Desasociar
                     </Button>
                   </div>
                 </Card.Header>

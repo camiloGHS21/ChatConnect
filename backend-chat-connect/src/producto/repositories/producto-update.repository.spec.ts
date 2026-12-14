@@ -253,30 +253,45 @@ describe('ProductoUpdateRepository', () => {
     expect(qr.rollbackTransaction).toHaveBeenCalled();
   });
 
-  it('reconstruye atributos borrando los componentes anteriores', async () => {
-    qr.query.mockImplementation(async (sql: string) => {
-      if (sql.includes('SELECT id_producto_atributo FROM public.producto_atributo')) {
-        return [{ id_producto_atributo: 10 }, { id_producto_atributo: 11 }];
-      }
-      if (sql.includes('FOR UPDATE OF a')) return [{ id: 1, componente: 100 }, { id: 1, componente: 101 }, { id: 2, componente: 7 }];
-      if (sql.includes('INSERT INTO public.producto_atributo (')) return [{ id_producto_atributo: 30 }];
-      return [];
-    });
-
+  it('reactiva el vínculo sin borrar los demás atributos del producto', async () => {
     await repo.actualizarProducto(42, {
       atributos_asignados: [{ id_atributo: 1, componentes_seleccionados: [100, 101] }],
-    } as any);
+    });
 
-    expect(llamadasCon('DELETE FROM public.producto_atributo_componente')[0][1]).toEqual([[10, 11]]);
-    expect(llamadasCon('DELETE FROM public.producto_atributo WHERE')[0][1]).toEqual([42]);
+    expect(llamadasCon('UPDATE public.producto_atributo SET')[0][1]).toEqual([42, [1]]);
+    expect(llamadasCon('DELETE FROM public.producto_atributo WHERE')).toHaveLength(0);
+    const [sql, params] = llamadasCon('INSERT INTO public.producto_atributo (')[0];
+    expect(sql).toContain('ON CONFLICT (producto_id, atributo_id) DO UPDATE');
+    expect(params).toEqual([42, 1, false, 1, 'activo']);
+    expect(llamadasCon('DELETE FROM public.producto_atributo_componente')[0][1]).toEqual([30]);
     const componentes = llamadasCon('INSERT INTO public.producto_atributo_componente');
     expect(componentes.map((c) => c[1])).toEqual([[30, 100, 1], [30, 101, 2]]);
   });
 
-  it('no borra componentes cuando el producto no tenía atributos previos', async () => {
-    await repo.actualizarProducto(42, { atributos_asignados: [{ id_atributo: 1 }] } as any);
+  it('desasocia conservando las opciones sin eliminar la definición del atributo', async () => {
+    await repo.actualizarProducto(42, {
+      atributos_asignados: [], variantes: [],
+      atributos_desasociados: [{ id_atributo: 1, obligatorio: true, componentes_seleccionados: [101] }],
+    });
+    expect(llamadasCon('INSERT INTO public.producto_atributo (')[0][1]).toEqual([42, 1, true, 1, 'inactivo']);
+    expect(llamadasCon('INSERT INTO public.producto_atributo_componente')[0][1]).toEqual([30, 101, 1]);
+    expect(llamadasCon('UPDATE public.atributo SET')).toHaveLength(0);
+    expect(llamadasCon('DELETE FROM public.producto_atributo WHERE')).toHaveLength(0);
+  });
 
-    expect(llamadasCon('DELETE FROM public.producto_atributo_componente')).toHaveLength(0);
+  it('rechaza desasociar atributos ajenos o usar opciones desasociadas en variantes', async () => {
+    await expect(repo.actualizarProducto(42, {
+      atributos_asignados: [], atributos_desasociados: [{ id_atributo: 99 }],
+    })).rejects.toThrow(/ajeno/);
+    await expect(repo.actualizarProducto(42, {
+      atributos_asignados: [], atributos_desasociados: [{ id_atributo: 1, componentes_seleccionados: [101] }],
+      variantes: [{ sku: 'SKU-1', componentes: [{ componenteId: 101 }] }],
+    })).rejects.toThrow(/variante/);
+  });
+
+  it('solo elimina el vínculo indicado expresamente', async () => {
+    await repo.actualizarProducto(42, { atributos_asignados: [], atributos_eliminados: [1], variantes: [] });
+    expect(llamadasCon('DELETE FROM public.producto_atributo WHERE')[0][1]).toEqual([42, [1]]);
   });
 
   it('sincroniza las variantes usando el precio del producto cuando no traen uno', async () => {

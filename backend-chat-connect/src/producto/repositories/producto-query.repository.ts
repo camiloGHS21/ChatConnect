@@ -221,6 +221,7 @@ export class ProductoQueryRepository {
         `SELECT
            pa.id_producto_atributo,
            pa.atributo_id AS id_atributo,
+           pa.estado AS estado_asociacion,
            a.nombre,
            a.codigo,
            pa.obligatorio,
@@ -232,10 +233,11 @@ export class ProductoQueryRepository {
          FROM public.producto_atributo pa
          JOIN public.atributo a ON a.id_atributo = pa.atributo_id
          LEFT JOIN public.producto_atributo_componente pac ON pac.producto_atributo_id = pa.id_producto_atributo AND pac.estado = 'activo'
-         WHERE pa.producto_id = $1 AND pa.estado = 'activo'
+         WHERE pa.producto_id = $1 AND a.empresa_id = $2 AND a.estado = 'activo'
+           AND (a.producto_id = $1 OR (a.producto_id IS NULL AND a.borrador_id IS NULL))
          GROUP BY pa.id_producto_atributo, pa.atributo_id, a.nombre, a.codigo, pa.obligatorio, pa.orden
-         ORDER BY pa.orden ASC;`,
-        [productoId],
+         ORDER BY pa.orden, pa.id_producto_atributo;`,
+        [productoId, empresaId],
       ),
       this.dataSource.query(
         `SELECT
@@ -269,6 +271,14 @@ export class ProductoQueryRepository {
     ]);
 
     const seo = seoIa[0] || {};
+    const mapearAtributo = (a: any) => ({
+      id_atributo: Number(a.id_atributo),
+      nombre: a.nombre,
+      codigo: a.codigo,
+      obligatorio: Boolean(a.obligatorio),
+      orden: Number(a.orden) || 1,
+      componentes_seleccionados: (a.componentes_seleccionados || []).map(Number),
+    });
 
     return {
       id: Number(prod.id_producto),
@@ -366,14 +376,8 @@ export class ProductoQueryRepository {
         principal: Boolean(pv.principal),
       })),
 
-      atributos_asignados: atributosAsignados.map((a: any) => ({
-        id_atributo: Number(a.id_atributo),
-        nombre: a.nombre,
-        codigo: a.codigo,
-        obligatorio: Boolean(a.obligatorio),
-        orden: Number(a.orden) || 1,
-        componentes_seleccionados: (a.componentes_seleccionados || []).map(Number),
-      })),
+      atributos_asignados: atributosAsignados.filter((a: any) => a.estado_asociacion !== 'inactivo').map(mapearAtributo),
+      atributos_desasociados: atributosAsignados.filter((a: any) => a.estado_asociacion === 'inactivo').map(mapearAtributo),
       variantes: variantes.map((v: any) => ({
         id: Number(v.id),
         sku: v.sku,
