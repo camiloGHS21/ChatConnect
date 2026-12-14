@@ -4,6 +4,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { validarAtributosProducto } from './atributo-alcance.helper.js';
 import { DataSource } from 'typeorm';
 import { UpdateProductoDto } from '../dto/update-producto.dto.js';
 import { resolverUrlImagenGuardada } from './image-upload.helper.js';
@@ -294,6 +295,7 @@ export class ProductoUpdateRepository {
         }
       }
 
+      await validarAtributosProducto(queryRunner, empresaId, productoId, dto);
       // 11. Atributos y componentes
       if (dto.atributos_asignados !== undefined) {
         const oldProdAttrs = await queryRunner.query(

@@ -1,8 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { DataSource, type EntityManager } from 'typeorm';
-import { ATRIBUTOS_PREDEFINIDOS, MEDIDAS_PREDEFINIDAS, TIPOS_PREDEFINIDOS } from './catalogo-predefinido.data.js';
-
-type Consulta = Pick<EntityManager, 'query'>;
+import { DataSource } from 'typeorm';
+import { MEDIDAS_PREDEFINIDAS, TIPOS_PREDEFINIDOS } from './catalogo-predefinido.data.js';
 
 /**
  * Inserta sin chocar con filas creadas antes con un id explícito: la secuencia se adelanta en la
@@ -63,38 +61,7 @@ export class CatalogoMaestroRepository {
         const filas = await em.query(SQL_MEDIDA, [empresaId, m.codigo, m.nombre]);
         creados.medidas += filas.length;
       }
-      for (const atributo of ATRIBUTOS_PREDEFINIDOS) {
-        const { id, nuevo } = await this.asegurarAtributo(em, empresaId, atributo.nombre, atributo.codigo);
-        if (nuevo) creados.atributos += 1;
-        for (const [indice, [nombre, codigo]] of atributo.opciones.entries()) {
-          const filas = await em.query(
-            `INSERT INTO public.atributo_componente (empresa_id, atributo_id, nombre, codigo, valor, orden, estado)
-             SELECT $1, $2, $3::varchar, $4::varchar, $3::varchar, $5, 'activo'
-              WHERE NOT EXISTS (SELECT 1 FROM public.atributo_componente
-                                 WHERE atributo_id = $2 AND (LOWER(nombre) = LOWER($3::varchar) OR UPPER(codigo) = UPPER($4::varchar)))
-             RETURNING id_atributo_componente`,
-            [empresaId, id, nombre, codigo, indice + 1],
-          );
-          creados.opciones += filas.length;
-        }
-      }
       return creados;
     });
-  }
-
-  /** Reutiliza el atributo de la empresa aunque difiera en mayúsculas (p. ej. «TALLA»). */
-  private async asegurarAtributo(em: Consulta, empresaId: number, nombre: string, codigo: string) {
-    const [existente] = await em.query(
-      `SELECT id_atributo AS id FROM public.atributo
-        WHERE empresa_id = $1 AND (LOWER(nombre) = LOWER($2) OR UPPER(codigo) = UPPER($3)) LIMIT 1`,
-      [empresaId, nombre, codigo],
-    );
-    if (existente) return { id: Number(existente.id), nuevo: false };
-    const [creado] = await em.query(
-      `INSERT INTO public.atributo (empresa_id, nombre, codigo, permite_multiples, genera_variante, obligatorio, estado)
-       VALUES ($1, $2, $3, true, true, false, 'activo') RETURNING id_atributo AS id`,
-      [empresaId, nombre, codigo],
-    );
-    return { id: Number(creado.id), nuevo: true };
   }
 }

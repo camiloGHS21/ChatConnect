@@ -8,8 +8,9 @@ export const productoService = {
   /**
    * Carga los catálogos maestros reales desde la base de datos (categorías, marcas, impuestos, etc.).
    */
-  async getCatalogos(empresaId = getEmpresaIdSesion()) {
-    const res = await HttpClient.get(`/productos/catalogos?empresa_id=${empresaId}`);
+  async getCatalogos(empresaId = getEmpresaIdSesion(), origen = {}) {
+    const params = new URLSearchParams({ empresa_id: empresaId, ...origen });
+    const res = await HttpClient.get(`/productos/catalogos?${params}`);
     return res.data;
   },
 
@@ -101,6 +102,12 @@ export const productoService = {
     return res.data;
   },
 
+  async eliminarAtributo(id, origen) {
+    const params = new URLSearchParams({ empresa_id: getEmpresaIdSesion(), ...origen });
+    const res = await HttpClient.delete(`/productos/atributos/${id}?${params}`);
+    return res.data;
+  },
+
   /**
    * Crea un nuevo componente de atributo en PostgreSQL.
    */
@@ -121,7 +128,7 @@ export const productoService = {
     return res.data;
   },
 
-  /** Carga los tipos, unidades, tallas y colores predefinidos que le falten a la empresa. */
+  /** Carga los tipos de inventario y unidades de medida predefinidos que le falten a la empresa. */
   async cargarPredefinidos(empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.post(`/productos/catalogos/predefinidos?empresa_id=${empresaId}`, {});
     return res.data;

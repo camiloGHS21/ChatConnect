@@ -26,9 +26,14 @@ export class ProductoController {
 
   @SoloAdmin()
   @Get('catalogos')
-  async getCatalogos(@Query('empresa_id') empresaId?: string) {
+  async getCatalogos(
+    @Query('empresa_id') empresaId?: string,
+    @Query('producto_id') producto_id?: string,
+    @Query('borrador_id') borrador_id?: string,
+  ) {
     const id = empresaId ? parseInt(empresaId, 10) : 1;
-    return await this.productoRepo.getCatalogos(id);
+    if (!producto_id && !borrador_id) return this.productoRepo.getCatalogos(id);
+    return this.productoRepo.getCatalogos(id, { producto_id, borrador_id });
   }
 
   @SoloAdmin()
@@ -107,6 +112,17 @@ export class ProductoController {
   async crearAtributo(@Body() dto: any, @Query('empresa_id') empresaId?: string) {
     const id = dto.empresa_id || (empresaId ? parseInt(empresaId, 10) : 1);
     return await this.productoRepo.crearAtributo(dto, id);
+  }
+
+  @SoloAdmin()
+  @Delete('atributos/:id')
+  eliminarAtributo(
+    @Param('id') id: string,
+    @Query('empresa_id') empresaId: string,
+    @Query('producto_id') producto_id?: string,
+    @Query('borrador_id') borrador_id?: string,
+  ) {
+    return this.productoRepo.eliminarAtributo(Number(id), { producto_id, borrador_id }, Number(empresaId || 1));
   }
 
   @Post('componentes')

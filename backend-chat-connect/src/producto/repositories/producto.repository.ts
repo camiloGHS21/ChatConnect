@@ -1,3 +1,4 @@
+import type { Alcance } from './atributo-alcance.helper.js';
 import { Injectable } from '@nestjs/common';
 import { CreateProductoDto } from '../dto/create-producto.dto.js';
 import { UpdateProductoDto } from '../dto/update-producto.dto.js';
@@ -44,8 +45,8 @@ export class ProductoRepository {
     return this.catalogoConfigRepo.asegurarConfiguracionDianPorDefecto(empresaId);
   }
 
-  async getCatalogos(empresaId = 1) {
-    return this.catalogoRepo.getCatalogos(empresaId);
+  async getCatalogos(empresaId = 1, origen?: Alcance) {
+    return this.catalogoRepo.getCatalogos(empresaId, origen);
   }
 
   async getSiguienteCodigo(empresaId = 1): Promise<{ codigo: string }> {
@@ -127,6 +128,10 @@ export class ProductoRepository {
 
   async crearAtributo(dto: any, empresaId = 1) {
     return this.geografiaProveedorRepo.crearAtributo(dto, empresaId);
+  }
+
+  async eliminarAtributo(id: number, origen: Alcance, empresaId: number) {
+    return this.geografiaProveedorRepo.eliminarAtributo(id, origen, empresaId);
   }
 
   async crearComponente(dto: { atributo_id: number; nombre: string; codigo?: string; valor?: string; descripcion?: string; orden?: number }, empresaId = 1) {

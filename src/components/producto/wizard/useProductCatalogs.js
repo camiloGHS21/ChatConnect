@@ -1,20 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import productoService from '@/services/productoService';
-
-/** Cada atributo con sus opciones, como los usa el formulario. */
-export const estructurarAtributos = (catData) =>
-  (catData.atributos || []).map((attr) => ({
-    ...attr,
-    id_atributo: attr.id,
-    componentes: (catData.atributosComponentes || [])
-      .filter((comp) => String(comp.atributo_id) === String(attr.id))
-      .map((comp) => ({ ...comp, id_atributo_componente: comp.id })),
-  }));
+import { buildInitialAttributes } from '../attributes/attributeHelpers';
 
 /**
  * Hook para cargar y estructurar los catálogos maestros desde PostgreSQL.
  */
-export const useProductCatalogs = (updateField, { esNuevo = true } = {}) => {
+export const useProductCatalogs = (updateField, { productId, borradorId } = {}) => {
+  const esNuevo = !productId;
+  const origen = useMemo(() => productId ? { producto_id: productId } : { borrador_id: borradorId }, [productId, borradorId]);
   const [catalogs, setCatalogs] = useState({});
   const [loading, setLoading] = useState(true);
   const updateFieldRef = useRef(updateField);
@@ -26,11 +19,13 @@ export const useProductCatalogs = (updateField, { esNuevo = true } = {}) => {
 
   useEffect(() => {
     let isMounted = true;
+    setLoading(true);
+    setCatalogs({});
     const loadData = async () => {
       try {
         const [catData, code] = await Promise.all([
-          productoService.getCatalogos(),
-          esNuevo ? productoService.getSiguienteCodigo() : '',
+          productoService.getCatalogos(undefined, origen),
+          esNuevo ? productoService.getSiguienteCodigo().catch(() => '') : '',
         ]);
         if (!isMounted) return;
 
@@ -39,12 +34,12 @@ export const useProductCatalogs = (updateField, { esNuevo = true } = {}) => {
           subcategorias: (catData.subcategorias || []).filter(sub => String(sub.categoria_id) === String(cat.id)),
         }));
 
-        const attributesWithComps = estructurarAtributos(catData);
+        const { atributos, atributosComponentes, ...otrosCatalogos } = catData;
 
         setCatalogs({
-          ...catData,
+          ...otrosCatalogos,
           categorias: categoriesWithSubs,
-          atributos: attributesWithComps,
+          atributos: buildInitialAttributes(atributos, atributosComponentes),
         });
 
         if (code) {
@@ -57,6 +52,7 @@ export const useProductCatalogs = (updateField, { esNuevo = true } = {}) => {
           updateFieldRef.current?.('medida_id', String(medida94.id));
         }
       } catch (err) {
+        if (isMounted) setCatalogs(prev => ({ ...prev, atributos: null }));
         console.warn('Error al cargar catálogos desde backend:', err);
       } finally {
         if (isMounted) setLoading(false);
@@ -64,9 +60,9 @@ export const useProductCatalogs = (updateField, { esNuevo = true } = {}) => {
     };
     loadData();
     return () => { isMounted = false; };
-  }, [esNuevo]);
+  }, [esNuevo, origen]);
 
-  return { catalogs, setCatalogs, loading };
+  return { catalogs: { ...catalogs, origen }, setCatalogs, loading };
 };
 
 export default useProductCatalogs;

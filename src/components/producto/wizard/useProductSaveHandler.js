@@ -24,7 +24,7 @@ export const useProductSaveHandler = ({
     setIsLoadingProduct(true);
     setSaveError('');
     productoService
-      .getProducto(productId, 1)
+      .getProducto(productId)
       .then((data) => {
         if (data) {
           const formatted = {

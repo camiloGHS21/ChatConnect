@@ -1,22 +1,11 @@
-export const buildInitialAttributes = (rawAttrs = [], rawComps = []) => {
-  return rawAttrs.map(a => ({
-    id_atributo: a.id || a.id_atributo,
-    nombre: a.nombre,
-    codigo: a.codigo,
-    descripcion: a.descripcion,
-    permite_multiples: a.permite_multiples,
-    genera_variante: a.genera_variante,
-    obligatorio: a.obligatorio,
-    componentes: (a.componentes && a.componentes.length > 0)
-      ? a.componentes.map(c => ({ ...c, id_atributo_componente: c.id || c.id_atributo_componente }))
-      : rawComps
-          .filter(c => String(c.atributo_id) === String(a.id || a.id_atributo))
-          .map(c => ({
-            id_atributo_componente: c.id || c.id_atributo_componente,
-            nombre: c.nombre,
-            codigo: c.codigo,
-            valor: c.valor,
-            orden: c.orden,
-          })),
-  }));
-};
+// GET /catalogos entrega las opciones por separado y POST /atributos las incluye en el registro.
+export const buildInitialAttributes = (attributes = [], components = []) =>
+  attributes.map(attribute => {
+    const id = attribute.id ?? attribute.id_atributo;
+    const options = attribute.componentes ?? components.filter(c => String(c.atributo_id) === String(id));
+    return {
+      ...attribute,
+      id_atributo: id,
+      componentes: options.map(c => ({ ...c, id_atributo_componente: c.id ?? c.id_atributo_componente })),
+    };
+  });

@@ -11,6 +11,7 @@ import {
 } from './create-producto.dto.js';
 
 export class UpdateProductoDto {
+  atributos_eliminados?: number[];
   empresa_id?: number;
   categoria_id?: number | null;
   subcategoria_id?: number | null;

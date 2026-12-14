@@ -177,15 +177,45 @@ for (const [id, existencia] of [['11', 6], ['0', 3]]) {
 
 const TALLA = { id: 6, nombre: 'TALLA', componentes: [{ id: 61, nombre: 'S' }, { id: 62, nombre: 'M' }] };
 
-test('un producto sin variantes puede empezar a manejar talla y envía la opción elegida', async (t) => {
+test('sin atributos propios no ofrece el catálogo de la empresa', async t => {
   t.mock.method(h.http, 'get', async () => ({ data: { asignados: false, atributos: [TALLA], variantes: [] } }));
+  await mount();
+  assert.doesNotMatch(h.text(), /TALLA|Cargar tallas/);
+  assert.equal(document.querySelector('#ajuste-atributo'), null);
+  assert.equal(h.query('input[type="number"]').disabled, false);
+});
+
+test('si falla la consulta bloquea el ajuste hasta que se reintenta', async t => {
+  let intentos = 0;
+  t.mock.method(h.http, 'get', async () => {
+    if (!intentos++) throw new Error('sin conexión');
+    return { data: { asignados: true, atributos: [TALLA], variantes: [] } };
+  });
+  await mount();
+  assert.equal(h.button('Agregar al inventario').disabled, true);
+  await h.click('Reintentar');
+  assert.match(h.text(), /TALLA/);
+});
+
+test('una respuesta tardía de otro producto no modifica el ajuste actual', async t => {
+  const anterior = deferred();
+  t.mock.method(h.http, 'get', async url => url.includes('/42/') ? anterior.promise :
+    { data: { asignados: false, atributos: [] } });
+  await mount();
+  assert.equal(h.query('input[type="number"]').disabled, true);
+  await mount({ producto: { ...producto, id: 99 } });
+  await act(async () => anterior.resolve({ data: { asignados: true, atributos: [TALLA] } }));
+  assert.doesNotMatch(h.text(), /TALLA/);
+});
+
+test('envía solo las opciones que generan variantes y muestra las descriptivas', async t => {
+  const material = { id: 8, nombre: 'Material', genera_variante: false, componentes: [{ id: 95, nombre: 'Lona' }] };
+  t.mock.method(h.http, 'get', async () => ({ data: { asignados: true, atributos: [TALLA, material], variantes: [] } }));
   t.mock.method(h.http, 'post', async () => ({ data: { ...producto, existencia: 14 } }));
   await mount();
-  await h.change('#ajuste-atributo', '6');
-  assert.match(h.text(), /quedan como «Sin variante asignada»/);
+  assert.match(h.text(), /Lona/);
   assert.equal(h.button('Agregar al inventario').disabled, true);
   await h.click(h.button('M'));
-  assert.match(h.text(), /Tienes0\+ 0=Quedarán0/);
   await h.change('input[type="number"]', '4');
   await h.click('Agregar al inventario');
   assert.deepEqual(h.http.post.mock.calls[0].arguments, [

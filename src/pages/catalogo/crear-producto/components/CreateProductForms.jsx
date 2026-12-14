@@ -34,7 +34,7 @@ const CreateProductForms = ({ productId }) => {
     }
   };
 
-  const { catalogs, setCatalogs } = useProductCatalogs(updateField, { esNuevo: !productId });
+  const { catalogs, setCatalogs } = useProductCatalogs(updateField, { productId, borradorId: productId ? undefined : productData.borrador_id });
 
   const {
     isSubmitted,
@@ -130,10 +130,9 @@ const CreateProductForms = ({ productId }) => {
         saveButtonText={productId ? 'Guardar Cambios' : 'Guardar y Crear Producto'}
       />
       <DeleteConfirmationModal
-        show={deleteModalConfig.show}
+        {...deleteModalConfig}
         onHide={() => setDeleteModalConfig(p => ({ ...p, show: false }))}
         onConfirm={() => { if (deleteModalConfig.onConfirm) deleteModalConfig.onConfirm(); setDeleteModalConfig(p => ({ ...p, show: false })); }}
-        {...deleteModalConfig}
       />
     </>
   );

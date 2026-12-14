@@ -15,7 +15,6 @@ const AttributesAssignedList = ({
   onOpenEditComponent,
   onDeleteComponent,
   onRemoveAttribute,
-  triggerDeleteConfirm,
 }) => {
   if (assignedAttributes.length === 0) return null;
 
@@ -55,20 +54,16 @@ const AttributesAssignedList = ({
                       label="Obligatorio"
                       checked={assigned.obligatorio ?? true}
                       onChange={(e) => onToggleObligatorio?.(assigned.id_atributo, e.target.checked)}
-                      className="fs-12 fw-semibold text-secondary me-2 d-inline-flex align-items-center"
+                      className="fs-12 fw-semibold text-secondary me-2 d-inline-flex gap-1 align-items-center"
                     />
                     <Button
                       variant="link"
                       className="p-0 text-danger border-0"
-                      onClick={() => triggerDeleteConfirm ? triggerDeleteConfirm({
-                        title: '¿Desasociar atributo?',
-                        itemName: assigned.nombre,
-                        onConfirm: () => onRemoveAttribute(assigned.id_atributo)
-                      }) : onRemoveAttribute(assigned.id_atributo)}
+                      onClick={() => onRemoveAttribute(assigned)}
                       title="Eliminar atributo del producto"
-                                            aria-label="Eliminar atributo del producto"
+                      aria-label={`Eliminar atributo ${assigned.nombre}`}
                     >
-                      <IconifyIcon icon="bx:x" className="fs-18 text-danger" />
+                      <IconifyIcon icon="bx:trash" className="fs-18 text-danger" />
                     </Button>
                   </div>
                 </Card.Header>
@@ -92,8 +87,7 @@ const AttributesAssignedList = ({
                       <span className="text-muted fs-12 p-1">No hay componentes disponibles para este atributo.</span>
                     ) : (
                       componentsList.map(comp => {
-                        const isSelected = selectedIds.includes(String(comp.id_atributo_componente)) ||
-                          selectedIds.includes(String(comp.nombre));
+                        const isSelected = selectedIds.includes(String(comp.id_atributo_componente));
                         return (
                           <div
                             key={comp.id_atributo_componente}

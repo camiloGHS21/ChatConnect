@@ -1,54 +1,42 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import inventarioService from '@/services/inventarioService';
 
-const firma = (ids) => [...ids].sort((a, b) => a - b).join(',');
+const firma = ids => [...ids].sort((a, b) => a - b).join(',');
 
-/** Atributos (talla, color…) que se eligen al agregar existencias y la variante que resultan. */
 export default function useOpcionesExistencia(producto, show) {
-  const [opciones, setOpciones] = useState(null);
-  const [atributoId, setAtributoId] = useState('');
-  const [elegidos, setElegidos] = useState({});
   const id = show && producto ? producto.id || producto.producto_id : null;
-
-  const cargar = useCallback(async (productoId) => {
-    try {
-      const data = await inventarioService.getOpcionesExistencia(productoId);
-      setOpciones(Array.isArray(data?.atributos) ? data : null);
-    } catch {
-      // Sin esta información se ajusta como siempre: stock general o la lista de variantes.
-      setOpciones(null);
-    }
-  }, []);
+  const [peticion, setPeticion] = useState(0);
+  const [resultado, setResultado] = useState(null);
+  const [elegidos, setElegidos] = useState({});
 
   useEffect(() => {
-    setOpciones(null);
-    setAtributoId('');
+    let vigente = true;
+    setResultado(null);
     setElegidos({});
-    if (id) cargar(id);
-  }, [id, cargar]);
+    if (id) {
+      inventarioService.getOpcionesExistencia(id).then(data => {
+        if (vigente) setResultado({ id, data });
+      }).catch(() => {
+        if (vigente) setResultado({ id, error: true });
+      });
+    }
+    return () => { vigente = false; };
+  }, [id, peticion]);
 
-  const atributos = opciones?.atributos || [];
-  const asignados = Boolean(opciones?.asignados);
-  const grupos = asignados ? atributos : atributos.filter((a) => String(a.id) === atributoId);
-  const completo = grupos.length > 0 && grupos.every((g) => elegidos[g.id]);
-  const componentes = completo ? grupos.map((g) => elegidos[g.id]) : [];
-  const variante = completo ? (opciones.variantes || []).find((v) => firma(v.componentes) === firma(componentes)) : null;
+  const actual = resultado?.id === id ? resultado : null;
+  const opciones = actual?.data;
+  const atributos = opciones?.asignados && Array.isArray(opciones.atributos) ? opciones.atributos : [];
+  const grupos = atributos.filter(g => g.genera_variante !== false);
+  const completo = grupos.length > 0 && grupos.every(g => elegidos[g.id]);
+  const componentes = completo ? grupos.map(g => elegidos[g.id]) : [];
+  const variante = completo ? opciones.variantes?.find(v => firma(v.componentes) === firma(componentes)) : null;
 
   return {
-    disponibles: opciones !== null,
-    asignados,
-    atributos,
-    grupos,
-    atributoId,
-    elegirAtributo: (valor) => {
-      setAtributoId(valor);
-      setElegidos({});
-    },
-    elegidos,
-    elegir: (grupo, componenteId) => setElegidos((previo) => ({ ...previo, [grupo]: componenteId })),
-    completo,
-    componentes,
+    cargando: Boolean(id && !actual),
+    error: actual?.error,
+    recargar: () => setPeticion(n => n + 1),
+    atributos, grupos, elegidos, completo, componentes,
+    elegir: (grupo, valor) => setElegidos(prev => ({ ...prev, [grupo]: valor })),
     varianteId: variante?.id || null,
-    recargar: () => cargar(id),
   };
 }

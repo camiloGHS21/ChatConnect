@@ -23,20 +23,13 @@ export const regenerateVariants = (assignedAttrs, attrsPool, formData) => {
     );
     const selectedComps = (meta?.componentes || []).filter(c => {
       const sel = (attr.componentes_seleccionados || []).map(String);
-      return sel.includes(String(c.id_atributo_componente)) || sel.includes(String(c.nombre));
+      return sel.includes(String(c.id_atributo_componente));
     });
     const nextCombos = [];
     combinations.forEach(existing => {
       selectedComps.forEach(comp => {
-        let safeCode = comp.codigo || '';
-        if (comp.nombre === 'Negro') safeCode = 'NEG';
-        else if (comp.nombre === 'Blanco') safeCode = 'BLA';
-        else if (comp.nombre === '40') safeCode = 'T40';
-        else if (comp.nombre === '41') safeCode = 'T41';
-        else if (comp.nombre === '38') safeCode = 'T38';
-        else if (comp.nombre === '39') safeCode = 'T39';
-        else if (comp.nombre === '42') safeCode = 'T42';
-        else if (!safeCode) safeCode = (comp.nombre.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4) || 'VAL').toUpperCase();
+        const safeCode = comp.codigo ||
+          (comp.nombre.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4) || 'VAL').toUpperCase();
 
         nextCombos.push([
           ...existing,
@@ -65,7 +58,7 @@ export const regenerateVariants = (assignedAttrs, attrsPool, formData) => {
 
     return {
       id: idx + 1,
-      sku,
+      sku: matched?.sku || sku,
       combinacion: comboName,
       componentes: combo,
       codigo_barras: matched?.codigo_barras || '',

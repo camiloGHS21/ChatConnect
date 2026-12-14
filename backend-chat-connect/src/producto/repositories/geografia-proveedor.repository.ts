@@ -3,8 +3,9 @@ import {
   Logger,
   BadRequestException,
 } from '@nestjs/common';
+import { alcance, filtroAtributo, type Alcance } from './atributo-alcance.helper.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, ILike } from 'typeorm';
+import { Repository, DataSource, ILike, Raw } from 'typeorm';
 import {
   DepartamentoModel,
   CiudadModel,
@@ -213,12 +214,22 @@ export class GeografiaProveedorRepository {
   async crearAtributo(dto: any, empresaId = 1) {
     const nombre = (dto.nombre || '').trim();
     if (!nombre) throw new BadRequestException('El nombre del atributo es requerido');
-    const codigo = (dto.codigo || nombre.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6) || 'ATTR').toUpperCase();
+    const origen = alcance(dto);
+    if (origen.productoId) {
+      const [producto] = await this.dataSource.query(
+        'SELECT 1 FROM public.producto WHERE empresa_id = $1 AND id_producto = $2', [empresaId, origen.productoId],
+      );
+      if (!producto) throw new BadRequestException('El producto no pertenece a esta empresa.');
+    }
+    const base = (dto.codigo?.trim() || nombre.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6) || 'ATTR').toUpperCase();
 
     const existing = await this.atributoRepo.findOne({
-      where: [{ empresaId, nombre: ILike(nombre) }, { empresaId, codigo: ILike(codigo) }],
+      where: { empresaId, ...filtroAtributo(dto), estado: 'activo', nombre: Raw(alias => `LOWER(${alias}) = LOWER(:nombre)`, { nombre }) },
     });
     if (existing) {
+      if (!existing.productoId && !existing.borradorId) {
+        throw new BadRequestException('Este producto ya tiene ese atributo.');
+      }
       const comps = await this.componenteRepo.find({
         where: { empresaId, atributoId: Number(existing.id), estado: 'activo' },
         order: { orden: 'ASC', nombre: 'ASC' },
@@ -242,62 +253,103 @@ export class GeografiaProveedorRepository {
       };
     }
 
-    const created = await this.atributoRepo.save({
-      empresaId,
-      nombre,
-      codigo,
-      descripcion: dto.descripcion || null,
-      permiteMultiples: dto.permite_multiples !== undefined ? Boolean(dto.permite_multiples) : true,
-      generaVariante: dto.genera_variante !== undefined ? Boolean(dto.genera_variante) : true,
-      obligatorio: Boolean(dto.obligatorio),
-      estado: 'activo',
-    });
-
-    const createdComps: any[] = [];
-    if (dto.componentes_rapidos && typeof dto.componentes_rapidos === 'string') {
-      const parts = dto.componentes_rapidos.split(',').map((s: string) => s.trim()).filter(Boolean);
-      for (let i = 0; i < parts.length; i++) {
-        const cName = parts[i];
-        const cCode = (cName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4) || `C${i + 1}`).toUpperCase();
-        const comp = await this.componenteRepo.save({
-          empresaId,
-          atributoId: Number(created.id),
-          nombre: cName,
-          codigo: cCode,
-          valor: cName,
-          orden: i + 1,
-          estado: 'activo',
-        });
-        createdComps.push({
-          id: Number(comp.id),
-          atributo_id: Number(comp.atributoId),
-          nombre: comp.nombre,
-          codigo: comp.codigo,
-          valor: comp.valor,
-          orden: comp.orden,
-        });
-      }
+    // Dos nombres distintos pueden compartir las seis primeras letras.
+    let codigo = base;
+    for (let n = 2; await this.atributoRepo.findOne({ where: { empresaId, codigo } }); n++) {
+      if (dto.codigo?.trim()) throw new BadRequestException('Ya existe un atributo con ese código.');
+      codigo = base + n;
     }
 
-    return {
-      id: Number(created.id),
-      nombre: created.nombre,
-      codigo: created.codigo,
-      descripcion: created.descripcion,
-      permite_multiples: created.permiteMultiples,
-      genera_variante: created.generaVariante,
-      obligatorio: created.obligatorio,
-      componentes: createdComps,
-    };
+    return this.dataSource.transaction(async manager => {
+      const atributos = manager.getRepository(AtributoModel);
+      const componentes = manager.getRepository(AtributoComponenteModel);
+      const created = await atributos.save({
+        ...origen,
+        empresaId,
+        nombre,
+        codigo,
+        descripcion: dto.descripcion || null,
+        permiteMultiples: dto.permite_multiples !== undefined ? Boolean(dto.permite_multiples) : true,
+        generaVariante: dto.genera_variante !== undefined ? Boolean(dto.genera_variante) : true,
+        obligatorio: Boolean(dto.obligatorio),
+        estado: 'activo',
+      });
+
+      const createdComps: any[] = [];
+      if (dto.componentes_rapidos && typeof dto.componentes_rapidos === 'string') {
+        const parts: string[] = dto.componentes_rapidos.split(',').map((s: string) => s.trim()).filter(Boolean);
+        const codigos = new Set<string>();
+        const nombres = new Set<string>();
+        for (let i = 0; i < parts.length; i++) {
+          const cName = parts[i];
+          if (nombres.has(cName.toLowerCase())) continue;
+          nombres.add(cName.toLowerCase());
+          const prefijo = (cName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4) || `C${i + 1}`).toUpperCase();
+          let cCode = prefijo;
+          for (let n = 2; codigos.has(cCode); n++) cCode = prefijo + n;
+          codigos.add(cCode);
+          const comp = await componentes.save({
+            empresaId,
+            atributoId: Number(created.id),
+            nombre: cName,
+            codigo: cCode,
+            valor: cName,
+            orden: i + 1,
+            estado: 'activo',
+          });
+          createdComps.push({
+            id: Number(comp.id),
+            atributo_id: Number(comp.atributoId),
+            nombre: comp.nombre,
+            codigo: comp.codigo,
+            valor: comp.valor,
+            orden: comp.orden,
+          });
+        }
+      }
+
+      return {
+        id: Number(created.id),
+        nombre: created.nombre,
+        codigo: created.codigo,
+        descripcion: created.descripcion,
+        permite_multiples: created.permiteMultiples,
+        genera_variante: created.generaVariante,
+        obligatorio: created.obligatorio,
+        componentes: createdComps,
+      };
+    });
+  }
+
+  /** Solo se elimina directamente una opción de la lista todavía sin asociar. */
+  async eliminarAtributo(id: number, datos: Alcance, empresaId: number) {
+    const { productoId, borradorId } = alcance(datos);
+    const filas = await this.dataSource.query(
+      `WITH retirado AS (
+         UPDATE public.atributo a SET estado = 'inactivo', updated_at = now()
+          WHERE a.empresa_id = $1 AND a.id_atributo = $2 AND a.estado = 'activo'
+            AND (a.producto_id = $3 OR a.borrador_id = $4::uuid)
+            AND NOT EXISTS (SELECT 1 FROM public.producto_atributo pa
+                             WHERE pa.atributo_id = a.id_atributo AND pa.estado = 'activo')
+          RETURNING id_atributo)
+       SELECT id_atributo FROM retirado`,
+      [empresaId, id, productoId ?? null, borradorId ?? null],
+    );
+    if (!filas.length) throw new BadRequestException('No se puede eliminar el atributo. Revisa si está asociado al producto.');
+    return { id };
   }
 
   /**
    * Crea un nuevo componente de atributo.
    */
-  async crearComponente(dto: { atributo_id: number; nombre: string; codigo?: string; valor?: string; orden?: number }, empresaId = 1) {
+  async crearComponente(dto: Alcance & { atributo_id: number; nombre: string; codigo?: string; valor?: string; orden?: number }, empresaId = 1) {
     const nombre = (dto.nombre || '').trim();
     const atributoId = Number(dto.atributo_id);
     if (!nombre || !atributoId) throw new BadRequestException('El atributo padre y el nombre son requeridos');
+    const propio = await this.atributoRepo.findOne({
+      where: { id: atributoId, empresaId, estado: 'activo', ...alcance(dto) },
+    });
+    if (!propio) throw new BadRequestException('El atributo no es exclusivo de este producto.');
     const codigo = (dto.codigo || nombre.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4) || 'VAL').toUpperCase();
 
     const existing = await this.componenteRepo.findOne({

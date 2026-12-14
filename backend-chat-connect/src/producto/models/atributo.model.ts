@@ -19,7 +19,13 @@ export class AtributoModel {
   @Column({ type: 'bigint', name: 'empresa_id' })
   empresaId: number;
 
-  @Column({ type: 'varchar', length: 150, name: 'nombre' })
+  @Column({ type: 'bigint', name: 'producto_id', nullable: true })
+  productoId?: number | null;
+
+  @Column({ type: 'uuid', name: 'borrador_id', nullable: true })
+  borradorId?: string | null;
+
+  @Column({ type: 'varchar', length: 100, name: 'nombre' })
   nombre: string;
 
   @Column({ type: 'varchar', length: 50, name: 'codigo' })

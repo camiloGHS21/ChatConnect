@@ -73,9 +73,9 @@ describe('ProductoController', () => {
   });
 
   it('getCatalogos convierte empresa_id a número', async () => {
-    await controller.getCatalogos('5');
+    await controller.getCatalogos('5', '73');
 
-    expect(mocks.getCatalogos).toHaveBeenCalledWith(5);
+    expect(mocks.getCatalogos).toHaveBeenCalledWith(5, { producto_id: '73' });
   });
 
   it('crearProducto prioriza dto.empresa_id sobre el query param', async () => {

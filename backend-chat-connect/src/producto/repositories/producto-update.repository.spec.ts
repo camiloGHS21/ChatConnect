@@ -86,6 +86,7 @@ describe('ProductoUpdateRepository', () => {
         return params[1] === 1 && [1, 2].includes(Number(params[0])) ? [{ id_retencion: Number(params[0]) }] : [];
       }
       if (sql.includes('SELECT id_producto_atributo FROM public.producto_atributo')) return [];
+      if (sql.includes('FOR UPDATE OF a')) return [{ id: 1, componente: 100 }, { id: 1, componente: 101 }, { id: 2, componente: 7 }];
       if (sql.includes('INSERT INTO public.producto_atributo (')) return [{ id_producto_atributo: 30 }];
       if (sql.includes('INSERT INTO public.producto_variante (')) return [{ id_producto_variante: 55 }];
       return [];
@@ -234,11 +235,30 @@ describe('ProductoUpdateRepository', () => {
     expect(seo[1][1]).toBe('Producto Viejo'); // título cae al nombre previo
   });
 
+  it('rechaza atributos ajenos y evita sobrescribir los datos del producto', async () => {
+    await expect(repo.actualizarProducto(42, { atributos_asignados: [{ id_atributo: 99 }] })).rejects.toThrow(/ajeno/);
+    expect(qr.rollbackTransaction).toHaveBeenCalled();
+    expect(llamadasCon('DELETE FROM public.producto_atributo WHERE')).toHaveLength(0);
+  });
+
+  it('impide eliminar atributos con inventario o reservas', async () => {
+    qr.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('FOR UPDATE OF a')) return [{ id: 1, componente: 100 }];
+      if (sql.includes('FOR UPDATE OF i')) return [{}];
+      return [];
+    });
+    await expect(repo.actualizarProducto(42, {
+      atributos_asignados: [], atributos_eliminados: [1], variantes: [],
+    })).rejects.toThrow(/existencias o reservas/);
+    expect(qr.rollbackTransaction).toHaveBeenCalled();
+  });
+
   it('reconstruye atributos borrando los componentes anteriores', async () => {
     qr.query.mockImplementation(async (sql: string) => {
       if (sql.includes('SELECT id_producto_atributo FROM public.producto_atributo')) {
         return [{ id_producto_atributo: 10 }, { id_producto_atributo: 11 }];
       }
+      if (sql.includes('FOR UPDATE OF a')) return [{ id: 1, componente: 100 }, { id: 1, componente: 101 }, { id: 2, componente: 7 }];
       if (sql.includes('INSERT INTO public.producto_atributo (')) return [{ id_producto_atributo: 30 }];
       return [];
     });

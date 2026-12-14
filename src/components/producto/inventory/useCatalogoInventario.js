@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import productoService from '@/services/productoService';
-import { estructurarAtributos } from '@/components/producto/wizard/useProductCatalogs';
 import { getProductErrorMessage } from '../productErrorMessage';
 
 /** Crear tipos de inventario y medidas, y cargar los datos predefinidos de la empresa. */
@@ -18,10 +17,8 @@ export default function useCatalogoInventario(setCatalogs) {
         ...previo,
         tiposInventario: data.tiposInventario || [],
         medidas: data.medidas || [],
-        atributos: estructurarAtributos(data),
-        atributosComponentes: data.atributosComponentes || [],
       }));
-      setAviso({ variant: 'success', texto: 'Datos predefinidos cargados: tipos de inventario, unidades, tallas y colores.' });
+      setAviso({ variant: 'success', texto: 'Datos predefinidos cargados: tipos de inventario y unidades de medida.' });
     } catch (err) {
       setAviso({ variant: 'danger', texto: getProductErrorMessage(err, 'No se pudieron cargar los datos predefinidos.') });
     } finally {

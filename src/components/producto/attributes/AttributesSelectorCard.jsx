@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Card, Row, Col, Form, Button } from 'react-bootstrap';
 import IconifyIcon from '@/components/wrappers/IconifyIcon';
 
@@ -7,16 +6,21 @@ const AttributesSelectorCard = ({
   assignedAttributes = [],
   onAssignAttribute,
   onOpenNewAttrModal,
-  catalogo,
+  selectedAttrId,
+  setSelectedAttrId,
+  loading,
+  error,
+  onRetry,
+  onDelete,
+  productName,
 }) => {
-  const [selectedAttrId, setSelectedAttrId] = useState('');
-
   const availableAttributes = allAttributes.filter(
     a => !(assignedAttributes || []).some(x => String(x.id_atributo) === String(a.id_atributo))
   );
 
+  const canAssign = availableAttributes.some(a => String(a.id_atributo) === selectedAttrId);
   const handleAssign = () => {
-    if (!selectedAttrId) return;
+    if (!canAssign) return;
     onAssignAttribute(selectedAttrId);
     setSelectedAttrId('');
   };
@@ -27,19 +31,13 @@ const AttributesSelectorCard = ({
         <div>
           <h5 className="card-title mb-1 fw-bold text-body fs-15">Atributos del Producto</h5>
           <p className="text-muted fs-14 mb-0">
-            Asocia atributos dinámicos (Color, Talla, Material, etc.) al producto
+            Estos atributos solo estarán disponibles para <strong>{productName || 'este producto'}</strong>.
           </p>
         </div>
-        {/* <div className="d-flex gap-2 ms-auto me-2">
-          {catalogo && (
-            <Button variant="outline-secondary" className="fs-13 fw-medium" onClick={catalogo.cargarPredefinidos} disabled={catalogo.cargando}>
-              {catalogo.cargando ? 'Cargando...' : 'Cargar tallas y colores'}
-            </Button>
-          )}
-        </div>*/}
         <Button
           variant="outline-primary"
           onClick={onOpenNewAttrModal}
+          disabled={loading}
           className="fs-13 fw-medium d-flex align-items-center gap-1"
           style={{ borderRadius: '6px' }}
         >
@@ -49,18 +47,29 @@ const AttributesSelectorCard = ({
 
       <Card className="border shadow-none mb-4 bg-body rounded-3" style={{ borderColor: 'var(--bs-border-color)' }}>
         <Card.Body className="p-3">
+          {error && (
+            <div role="alert" className="text-warning mb-2">
+              {error} <Button variant="link" size="sm" onClick={onRetry} disabled={loading}>Reintentar</Button>
+            </div>
+          )}
           <Row className="g-2 align-items-end">
-            <Col lg={9} md={8} sm={7}>
+            <Col lg={8} md={7}>
               <Form.Label className="fs-12 fw-semibold text-secondary mb-1">
                 Seleccionar Atributo para Asociar al Producto
               </Form.Label>
               <Form.Select
                 aria-label="Atributo para asociar al producto"
-                value={selectedAttrId}
+                value={canAssign ? selectedAttrId : ''}
+                disabled={!availableAttributes.length}
                 onChange={e => setSelectedAttrId(e.target.value)}
                 style={{ borderColor: 'var(--bs-border-color)', borderRadius: '6px', height: '38px' }}
               >
-                <option value="">-- Elige un atributo existente --</option>
+                <option value="">
+                  {availableAttributes.length ? '-- Elige un atributo existente --'
+                    : loading ? 'Cargando atributos…'
+                    : allAttributes.length ? 'Todos los atributos están asociados'
+                    : error ? 'Catálogo no disponible' : 'Este producto aún no tiene atributos'}
+                </option>
                 {availableAttributes.map(a => (
                   <option key={a.id_atributo} value={a.id_atributo}>
                     {a.nombre} {a.genera_variante ? '• Genera Variantes' : ''}
@@ -68,16 +77,25 @@ const AttributesSelectorCard = ({
                 ))}
               </Form.Select>
             </Col>
-            <Col lg={3} md={4} sm={5}>
+            <Col lg={4} md={5} className="d-flex gap-2">
               <Button
                 variant="primary"
                 className="w-100 fw-medium d-flex align-items-center justify-content-center"
                 style={{ height: '38px', borderRadius: '6px' }}
-                disabled={!selectedAttrId}
+                disabled={!canAssign}
                 onClick={handleAssign}
               >
                 <IconifyIcon icon="bx:link" className="me-1 fs-16" />
                 Asociar Atributo
+              </Button>
+              <Button
+                variant="outline-danger"
+                className="d-flex align-items-center gap-1 px-3"
+                disabled={!canAssign || loading}
+                onClick={() => onDelete(availableAttributes.find(a => String(a.id_atributo) === selectedAttrId))}
+                aria-label="Eliminar atributo de la lista"
+              >
+                <IconifyIcon icon="bx:trash" /> Eliminar
               </Button>
             </Col>
           </Row>

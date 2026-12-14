@@ -4,7 +4,7 @@ import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import productoService from '@/services/productoService';
 import { getProductErrorMessage } from '../productErrorMessage';
 
-const ModalNuevoAtributo = ({ show, onHide, onSave, existingAttributes = [] }) => {
+const ModalNuevoAtributo = ({ show, onHide, onSave, origen, existingAttributes = [] }) => {
   const initialForm = {
     nombre: '',
     descripcion: '',
@@ -32,6 +32,7 @@ const ModalNuevoAtributo = ({ show, onHide, onSave, existingAttributes = [] }) =
     try {
       setLoading(true);
       const created = await productoService.crearAtributo({
+        ...origen,
         nombre: name,
         descripcion: form.descripcion.trim(),
         permite_multiples: form.permite_multiples,
@@ -40,16 +41,7 @@ const ModalNuevoAtributo = ({ show, onHide, onSave, existingAttributes = [] }) =
         componentes_rapidos: form.componentes_rapidos.trim(),
       });
 
-      const newAttr = {
-        ...created,
-        id_atributo: created.id,
-        componentes: (created.componentes || []).map(c => ({
-          ...c,
-          id_atributo_componente: c.id,
-        })),
-      };
-
-      onSave(newAttr);
+      onSave(created);
       setForm(initialForm);
       onHide();
     } catch (err) {
@@ -74,6 +66,7 @@ const ModalNuevoAtributo = ({ show, onHide, onSave, existingAttributes = [] }) =
           <Form.Label className="fw-semibold fs-12">Nombre del Atributo *</Form.Label>
           <Form.Control
             type="text"
+            maxLength={100}
             placeholder="Ej: Calibre, Acabado, Voltaje"
             value={form.nombre}
             onChange={e => setForm({ ...form, nombre: e.target.value })}

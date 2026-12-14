@@ -15,6 +15,19 @@ describe('Productos HTTP — CRUD contracts with repository doubles', () => {
     await http?.app.close();
   });
 
+  it('consulta y elimina atributos solo en el producto indicado', async () => {
+    http.repo.getCatalogos.mockResolvedValue({ atributos: [] });
+    http.repo.eliminarAtributo.mockResolvedValue({ id: 22 });
+    const catalogo = await http.app.inject({ url: '/productos/catalogos?empresa_id=8&producto_id=42' });
+    expect(catalogo.statusCode).toBe(200);
+    expect(http.repo.getCatalogos).toHaveBeenCalledWith(8, { producto_id: '42' });
+    const retiro = await http.app.inject({
+      method: 'DELETE', url: '/productos/atributos/22?empresa_id=8&producto_id=42',
+    });
+    expect(retiro.statusCode).toBe(200);
+    expect(http.repo.eliminarAtributo).toHaveBeenCalledWith(22, { producto_id: '42' }, 8);
+  });
+
   it.each([
     ['/productos', 'getProductos', [1], [{ id: 31, nombre: 'Tornillo' }]],
     ['/productos?empresa_id=8', 'getProductos', [8], []],

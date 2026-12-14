@@ -105,7 +105,7 @@ describe('CatalogoRepository', () => {
       .mockResolvedValueOnce([{ id: 9, codigo: '94', nombre: 'Unidad' }])
       .mockResolvedValueOnce([{ id: 11, nombre: 'Proveedor S.A.', numero_documento: '900' }]);
 
-    const res = await repo.getCatalogos(2);
+    const res = await repo.getCatalogos(2, { producto_id: 11 });
 
     expect(catalogoConfigRepo.asegurarConfiguracionDianPorDefecto).toHaveBeenCalledWith(2);
     expect(retencionRepo.asegurarPorDefecto).toHaveBeenCalledExactlyOnceWith(2);
@@ -155,6 +155,16 @@ describe('CatalogoRepository', () => {
       where: { empresaId: 2, estado: 'activo' },
       order: { nombre: 'ASC' },
     });
+  });
+
+  it('sin producto o borrador no consulta ni devuelve atributos de la empresa', async () => {
+    for (const catalogo of [categoriaRepo, subcategoriaRepo, marcaRepo, impuestoRepo, listaPrecioRepo]) {
+      catalogo.find.mockResolvedValue([]);
+    }
+    mockQuery.mockResolvedValue([]);
+    expect(await repo.getCatalogos(3)).toMatchObject({ atributos: [], atributosComponentes: [] });
+    expect(atributoRepo.find).not.toHaveBeenCalled();
+    expect(componenteRepo.find).not.toHaveBeenCalled();
   });
 
   it('getCatalogos envuelve los errores en InternalServerErrorException', async () => {

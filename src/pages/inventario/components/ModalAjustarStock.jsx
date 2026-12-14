@@ -28,10 +28,10 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
   if (!producto) return null;
 
   const variantes = producto.variantes || [];
-  // Por opciones (talla, color…): cuando ya las tiene o cuando se escoge un atributo para empezar.
+  // Solo las opciones configuradas para este producto definen el ajuste.
   const porOpciones = seleccion.grupos.length > 0;
-  const conAtributos = seleccion.disponibles && (seleccion.asignados || !variantes.length);
-  const porVariante = !porOpciones && variantes.length > 0;
+  const bloqueado = seleccion.cargando || seleccion.error;
+  const porVariante = !bloqueado && !porOpciones && variantes.length > 0;
   const variante = variantes.find((v) => String(v.id) === (porOpciones ? String(seleccion.varianteId) : varianteId));
   const faltaVariante = porOpciones ? !seleccion.completo : porVariante && !variante;
   // Lo que se está aumentando: la variante elegida o, si el stock es común, el producto completo.
@@ -50,6 +50,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
 
   const handleSave = async () => {
     setError('');
+    if (bloqueado) return;
     if (faltaVariante) {
       setError(porOpciones ? 'Elige las opciones de las unidades que vas a agregar.' : 'Elige la variante a la que vas a agregar unidades.');
       return;
@@ -100,11 +101,18 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
           </div>
           <div className="d-flex flex-wrap justify-content-between gap-1 mt-2 pt-2 border-top fs-12">
             <span>{faltaVariante ? 'Existencia total' : 'Existencia actual'}: <strong>{actual.existencia} uds</strong></span>
-            <span>Reservado WhatsApp: <strong className="text-warning">{actual.reservado} uds</strong></span>
+            <span>Reservado WhatsApp: <strong className="text-warning">{actual.reservado} {Number(actual.reservado) === 1 ? 'ud' : 'uds'}</strong></span>
           </div>
         </div>
 
-        {conAtributos && <SelectorAtributoStock seleccion={seleccion} onError={setError} />}
+        {seleccion.cargando && <p role="status">Consultando atributos…</p>}
+        {seleccion.error && (
+          <Alert variant="warning" className="py-2 fs-13">
+            No se pudieron consultar los atributos.
+            <Button variant="link" size="sm" onClick={seleccion.recargar}>Reintentar</Button>
+          </Alert>
+        )}
+        {seleccion.atributos.length > 0 && <SelectorAtributoStock seleccion={seleccion} />}
         {porOpciones && !variantes.length && Number(producto.existencia) > 0 && (
           <Alert variant="warning" className="py-2 fs-12 mb-3">
             Las {producto.existencia} uds que ya tienes quedan como «Sin variante asignada».
@@ -136,7 +144,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
             step="1"
             inputMode="numeric"
             placeholder="0"
-            disabled={faltaVariante}
+            disabled={bloqueado || faltaVariante}
             value={cantidad}
             onChange={(e) => setCantidad(e.target.value)}
             className="fw-bold fs-16"
@@ -179,7 +187,7 @@ const ModalAjustarStock = ({ show, onHide, producto, onStockUpdated }) => {
           variant="primary"
           size="sm"
           onClick={handleSave}
-          disabled={loading || faltaVariante}
+          disabled={loading || bloqueado || faltaVariante}
           className="d-flex align-items-center gap-1"
         >
           {loading && <Spinner size="sm" animation="border" />}

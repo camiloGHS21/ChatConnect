@@ -104,8 +104,7 @@ const InventoryCodesForm = ({
           formData={formData}
           updateField={updateField}
           catalogs={catalogs}
-          catalogo={catalogo}
-          triggerDeleteConfirm={triggerDeleteConfirm}
+          setCatalogs={setCatalogs}
         />
       </div>
 

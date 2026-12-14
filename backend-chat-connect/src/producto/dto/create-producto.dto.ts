@@ -66,6 +66,7 @@ export interface VarianteItemDto {
 }
 
 export class CreateProductoDto {
+  borrador_id?: string;
   empresa_id?: number;
   categoria_id?: number | null;
   subcategoria_id?: number | null;

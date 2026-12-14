@@ -18,7 +18,7 @@ const CreateProduct = () => {
         <Col>
           <Card>
             <CardBody>
-              <CreateProductForms productId={productId} />
+              <CreateProductForms key={productId || 'nuevo'} productId={productId} />
             </CardBody>
           </Card>
         </Col>

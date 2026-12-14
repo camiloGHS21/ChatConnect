@@ -23,6 +23,7 @@ export async function createProductHttp() {
     'crearListaPrecio',
     'crearProveedor',
     'crearAtributo',
+    'eliminarAtributo',
     'crearComponente',
     'getCatalogosConfiguracion',
     'actualizarCategoria',

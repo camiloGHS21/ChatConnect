@@ -1,3 +1,4 @@
+import { AtributosPorProducto1797282000000 } from './migrations/atributos-por-producto.js';
 import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import dotenv from 'dotenv';
@@ -29,6 +30,8 @@ dotenv.config();
         database: process.env.DB_NAME || 'chatbotDatabase',
         entities: [EmpresaModel, UsuarioModel],
         autoLoadEntities: true,
+        migrations: [AtributosPorProducto1797282000000],
+        migrationsRun: true,
         synchronize: false, // ¡ESTRICTO!: Nunca alterar o sobrescribir tablas en la base de datos
         logging: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : false,
         retryAttempts: 10,

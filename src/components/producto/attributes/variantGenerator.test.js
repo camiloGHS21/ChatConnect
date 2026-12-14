@@ -35,3 +35,13 @@ test('Al regenerar toma el precio del producto y conserva los datos reales de la
   assert.equal(roja.precio, 5000);
   assert.equal(azul.precio, 5000);
 });
+
+test('usa el código guardado y no confunde tallas numéricas con identificadores', () => {
+  const grupo = { id_atributo: 1, genera_variante: true, componentes: [
+    { id_atributo_componente: 39, nombre: '40', codigo: 'CAL40' },
+    { id_atributo_componente: 90, nombre: '39', codigo: 'CAL39' },
+  ] };
+  const asignado = { id_atributo: 1, nombre: 'Talla', componentes_seleccionados: [39] };
+  const variantes = regenerateVariants([asignado], [grupo], { codigo_interno: 'Z' });
+  assert.deepEqual(variantes.map(v => v.sku), ['Z-CAL40']);
+});

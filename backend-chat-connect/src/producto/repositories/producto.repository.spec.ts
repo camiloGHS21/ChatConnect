@@ -108,7 +108,7 @@ describe('ProductoRepository', () => {
     await expect(repo.getCatalogos()).resolves.toEqual({ categorias: [] });
     await expect(repo.getSiguienteCodigo()).resolves.toEqual({ codigo: 'P-001' });
 
-    expect(catalogoRepo.getCatalogos).toHaveBeenCalledWith(1);
+    expect(catalogoRepo.getCatalogos).toHaveBeenCalledWith(1, undefined);
     expect(productoQueryRepo.getSiguienteCodigo).toHaveBeenCalledWith(1);
   });
 

@@ -3,7 +3,7 @@ import type { EntityManager } from 'typeorm';
 
 /**
  * Existencias por atributo (talla, color…): convierte las opciones elegidas en la variante del
- * producto, creándola y asociando el atributo si todavía no existe.
+ * producto, creándola solo para opciones ya configuradas en el producto.
  */
 
 type Consulta = Pick<EntityManager, 'query'>;
@@ -19,41 +19,30 @@ const SQL_VARIANTES_PRODUCTO = `
    WHERE pv.producto_id = $1
    ORDER BY pv.id_producto_variante`;
 
-/** Atributos que ya definen las variantes del producto. */
-const SQL_ATRIBUTOS_EN_USO = `
-  SELECT DISTINCT ac.atributo_id::int AS id
-    FROM public.producto_variante pv
-    JOIN public.variante_componente vc ON vc.producto_variante_id = pv.id_producto_variante
-    JOIN public.atributo_componente ac ON ac.id_atributo_componente = vc.atributo_componente_id
-   WHERE pv.producto_id = $1 AND pv.estado = 'activo'`;
+// La misma consulta delimita las opciones mostradas y las que acepta el ajuste.
+const SQL_ASIGNADOS = `
+  SELECT a.id_atributo::int AS id, a.nombre, a.genera_variante,
+         COALESCE(JSON_AGG(JSON_BUILD_OBJECT('id', c.id_atributo_componente::int, 'nombre', c.nombre)
+           ORDER BY pac.orden, c.orden, c.id_atributo_componente)
+           FILTER (WHERE c.id_atributo_componente IS NOT NULL), '[]'::json) AS componentes
+    FROM public.producto_atributo pa
+    JOIN public.producto p ON p.id_producto = pa.producto_id AND p.empresa_id = $1
+    JOIN public.atributo a ON a.id_atributo = pa.atributo_id AND a.empresa_id = p.empresa_id
+      AND a.estado = 'activo' AND (a.producto_id = p.id_producto OR (a.producto_id IS NULL AND a.borrador_id IS NULL))
+    LEFT JOIN public.producto_atributo_componente pac ON pac.producto_atributo_id = pa.id_producto_atributo
+      AND pac.estado = 'activo'
+    LEFT JOIN public.atributo_componente c ON c.id_atributo_componente = pac.atributo_componente_id
+      AND c.atributo_id = a.id_atributo AND c.empresa_id = p.empresa_id AND c.estado = 'activo'
+   WHERE pa.producto_id = $2 AND pa.estado = 'activo'
+   GROUP BY a.id_atributo, pa.orden
+   ORDER BY pa.orden, a.nombre`;
 
-/**
- * Lo que se puede elegir al agregar existencias. Si el producto ya tiene atributos (`asignados`) hay
- * que elegir una opción de cada uno; si no, se puede escoger uno de los de la empresa.
- */
+type Grupo = { id: number; genera_variante: boolean; componentes: { id: number; nombre: string }[] };
+
 export async function opcionesDeExistencia(db: Consulta, empresaId: number, productoId: number) {
-  const atributos = await db.query(
-    `SELECT a.id_atributo::int AS id, a.nombre,
-            (EXISTS (SELECT 1 FROM public.producto_atributo pa
-                      WHERE pa.producto_id = $2 AND pa.atributo_id = a.id_atributo AND pa.estado = 'activo')) AS asignado,
-            COALESCE((SELECT JSON_AGG(JSON_BUILD_OBJECT('id', c.id_atributo_componente::int, 'nombre', c.nombre)
-                             ORDER BY c.orden, c.id_atributo_componente)
-                        FROM public.atributo_componente c
-                       WHERE c.atributo_id = a.id_atributo AND c.estado = 'activo'), '[]'::json) AS componentes
-       FROM public.atributo a
-      WHERE a.empresa_id = $1 AND a.estado = 'activo' AND a.genera_variante
-      ORDER BY a.nombre`,
-    [empresaId, productoId],
-  );
-  const enUso = new Set((await db.query(SQL_ATRIBUTOS_EN_USO, [productoId])).map((f: any) => Number(f.id)));
+  const atributos = await db.query(SQL_ASIGNADOS, [empresaId, productoId]);
   const variantes = await db.query(SQL_VARIANTES_PRODUCTO, [productoId]);
-  // Manda lo que ya usan las variantes; si aún no hay, los atributos asociados al producto.
-  const propios = atributos.filter((a: any) => (enUso.size ? enUso.has(a.id) : a.asignado));
-  return {
-    asignados: propios.length > 0,
-    atributos: (propios.length ? propios : atributos).map(({ id, nombre, componentes }: any) => ({ id, nombre, componentes })),
-    variantes,
-  };
+  return { asignados: atributos.length > 0, atributos, variantes };
 }
 
 /** Devuelve la variante con exactamente esos componentes; si no existe, la crea. */
@@ -72,24 +61,15 @@ export async function variantePorComponentes(
     `SELECT codigo_interno FROM public.producto WHERE id_producto = $1 AND empresa_id = $2 FOR UPDATE`,
     [productoId, empresaId],
   );
-  const elegidos: { id: number; nombre: string; atributo_id: number }[] = await em.query(
-    `SELECT c.id_atributo_componente::int AS id, c.nombre, c.atributo_id::int AS atributo_id
-       FROM public.atributo_componente c
-       JOIN public.atributo a ON a.id_atributo = c.atributo_id
-      WHERE c.id_atributo_componente = ANY($1) AND c.empresa_id = $2 AND c.estado = 'activo' AND a.estado = 'activo'
-      ORDER BY c.atributo_id`,
-    [ids, empresaId],
-  );
-  const atributos = new Set(elegidos.map((c) => c.atributo_id));
-  if (!producto || elegidos.length !== ids.length || atributos.size !== elegidos.length) {
-    throw new BadRequestException('Elige una sola opción válida por cada atributo.');
+  const grupos: Grupo[] = await em.query(SQL_ASIGNADOS, [empresaId, productoId]);
+  const requeridos = grupos.filter(g => g.genera_variante);
+  const elegidos = requeridos.flatMap(g => g.componentes.filter(c => ids.includes(c.id)));
+  if (!producto || elegidos.length !== ids.length || ids.length !== componentes.length) {
+    throw new BadRequestException('Elige una sola opción válida por cada atributo del producto.');
   }
-  const enUso = await em.query(SQL_ATRIBUTOS_EN_USO, [productoId]);
-  if (enUso.length && (enUso.length !== atributos.size || enUso.some((f: any) => !atributos.has(Number(f.id))))) {
+  if (requeridos.some(g => g.componentes.filter(c => ids.includes(c.id)).length !== 1)) {
     throw new BadRequestException('Elige una opción de cada atributo que ya usa este producto.');
   }
-
-  for (const c of elegidos) await asociar(em, productoId, c.atributo_id, c.id);
 
   const variantes: { id: number; componentes: number[] }[] = await em.query(SQL_VARIANTES_PRODUCTO, [productoId]);
   const firma = ids.join(',');
@@ -119,19 +99,4 @@ export async function variantePorComponentes(
     );
   }
   return Number(nueva.id);
-}
-
-async function asociar(em: Consulta, productoId: number, atributoId: number, componenteId: number) {
-  const [asociado] = await em.query(
-    `INSERT INTO public.producto_atributo (producto_id, atributo_id, estado) VALUES ($1, $2, 'activo')
-     ON CONFLICT (producto_id, atributo_id) DO UPDATE SET estado = 'activo'
-     RETURNING id_producto_atributo AS id`,
-    [productoId, atributoId],
-  );
-  await em.query(
-    `INSERT INTO public.producto_atributo_componente (producto_atributo_id, atributo_componente_id, estado)
-     VALUES ($1, $2, 'activo')
-     ON CONFLICT (producto_atributo_id, atributo_componente_id) DO UPDATE SET estado = 'activo'`,
-    [asociado.id, componenteId],
-  );
 }

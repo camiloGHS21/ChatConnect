@@ -5,6 +5,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
+import { filtroAtributo, filtroComponente, type Alcance } from './atributo-alcance.helper.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, ILike } from 'typeorm';
 import {
@@ -61,7 +62,7 @@ export class CatalogoRepository {
   /**
    * Obtiene todos los catálogos maestros reales desde PostgreSQL.
    */
-  async getCatalogos(empresaId = 1) {
+  async getCatalogos(empresaId = 1, origen?: Alcance) {
     try {
       await this.retencionRepo.asegurarPorDefecto(empresaId);
       await this.asegurarConfiguracionDianPorDefecto(empresaId);
@@ -83,8 +84,8 @@ export class CatalogoRepository {
         this.marcaRepo.find({ where: { empresaId, estado: 'activo' }, order: { nombre: 'ASC' } }),
         this.impuestoRepo.find({ where: { empresaId, estado: 'activo' }, order: { id: 'ASC' } }),
         this.listaPrecioRepo.find({ where: { empresaId, estado: 'activo' }, order: { id: 'ASC' } }),
-        this.atributoRepo.find({ where: { empresaId, estado: 'activo' }, order: { nombre: 'ASC' } }),
-        this.componenteRepo.find({ where: { empresaId, estado: 'activo' }, order: { orden: 'ASC', nombre: 'ASC' } }),
+        origen ? this.atributoRepo.find({ where: { empresaId, estado: 'activo', ...filtroAtributo(origen) }, order: { nombre: 'ASC' } }) : [],
+        origen ? this.componenteRepo.find({ where: { empresaId, estado: 'activo', id: filtroComponente(origen) }, order: { orden: 'ASC', nombre: 'ASC' } }) : [],
         this.retencionRepo.listar(empresaId, true),
         this.dataSource.query(
           `SELECT id_tipo_inventario AS id, nombre, descripcion FROM public.tipo_inventario WHERE empresa_id = $1 AND estado = 'activo' ORDER BY nombre`,

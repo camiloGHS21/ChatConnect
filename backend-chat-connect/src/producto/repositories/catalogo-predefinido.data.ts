@@ -23,20 +23,3 @@ export const MEDIDAS_PREDEFINIDAS = [
   { codigo: 'CMT', nombre: 'Centímetro' },
   { codigo: 'MTK', nombre: 'Metro cuadrado' },
 ];
-
-const opciones = (lista: string): [string, string][] =>
-  lista.split(',').map((par) => par.split(':') as [string, string]);
-
-export const ATRIBUTOS_PREDEFINIDOS = [
-  { nombre: 'Talla', codigo: 'TALLA', opciones: opciones('XS:XS,S:S,M:M,L:L,XL:XL,XXL:XXL') },
-  {
-    nombre: 'Talla calzado',
-    codigo: 'CALZ',
-    opciones: opciones('35:35,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43'),
-  },
-  {
-    nombre: 'Color',
-    codigo: 'COLOR',
-    opciones: opciones('Negro:NEG,Blanco:BLA,Gris:GRI,Azul:AZU,Rojo:ROJ,Verde:VER,Amarillo:AMA,Rosado:ROS,Beige:BEI,Café:CAF'),
-  },
-];

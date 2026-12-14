@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { variantePorComponentes } from './inventario-atributos.helper.js';
+import { variantePorComponentes, opcionesDeExistencia } from './inventario-atributos.helper.js';
 
 describe('variantePorComponentes', () => {
   const query = vi.fn();
@@ -11,24 +11,32 @@ describe('variantePorComponentes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     variantes = [];
-    enUso = [];
+    enUso = [{ id: 6 }];
     query.mockImplementation(async (sql: string) => {
       if (sql.includes('FOR UPDATE')) return [{ codigo_interno: '000001' }];
-      if (sql.includes('FROM public.atributo_componente c')) return [{ id: 62, nombre: 'M', atributo_id: 6 }];
-      if (sql.includes('SELECT DISTINCT ac.atributo_id')) return enUso;
-      if (sql.includes('INSERT INTO public.producto_atributo (')) return [{ id: 3 }];
+      if (sql.includes('FROM public.producto_atributo pa')) return enUso.map(({ id }) => ({
+        id, genera_variante: true, componentes: [{ id: id * 10 + 2, nombre: 'M' }],
+      }));
       if (sql.includes('SELECT pv.id_producto_variante AS id')) return variantes;
       if (sql.includes('INSERT INTO public.producto_variante')) return [{ id: 90 }];
       return [];
     });
   });
 
-  it('crea la variante de la talla elegida y asocia el atributo al producto', async () => {
+  it('crea la variante solo para la talla asignada al producto', async () => {
     await expect(variantePorComponentes(em, 2, 49, [62])).resolves.toBe(90);
 
     expect(llamada('INSERT INTO public.producto_variante')![1]).toEqual([49, '000001-M']);
     expect(llamada('INSERT INTO public.variante_componente')![1]).toEqual([90, 62]);
-    expect(llamada('INSERT INTO public.producto_atributo_componente')![1]).toEqual([3, 62]);
+    expect(llamada('INSERT INTO public.producto_atributo')).toBeUndefined();
+  });
+
+  it('un producto sin atributos no hereda los de otro ni permite asociarlos desde inventario', async () => {
+    enUso = [];
+    expect(await opcionesDeExistencia(em, 2, 50)).toEqual({ asignados: false, atributos: [], variantes: [] });
+    expect(query.mock.calls[0][1]).toEqual([2, 50]);
+    await expect(variantePorComponentes(em, 2, 50, [62])).rejects.toThrow(/opción válida/);
+    expect(llamada('INSERT INTO')).toBeUndefined();
   });
 
   it('reutiliza la variante que ya combina esas opciones', async () => {

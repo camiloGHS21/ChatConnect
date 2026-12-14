@@ -8,6 +8,7 @@ const ModalComponente = ({
   show,
   onHide,
   attribute,
+  origen,
   initialData = null, // if editing
   onSave,
 }) => {
@@ -50,6 +51,7 @@ const ModalComponente = ({
       let result;
       if (!initialData) {
         const created = await productoService.crearComponente({
+          ...origen,
           atributo_id: attribute.id_atributo,
           nombre: name,
           valor: valor.trim() || name,

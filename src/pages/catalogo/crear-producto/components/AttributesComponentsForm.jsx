@@ -1,32 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import DeleteConfirmationModal from '@/components/DeleteConfirmationModal';
 import AttributesSelectorCard from '@/components/producto/attributes/AttributesSelectorCard';
 import AttributesAssignedList from '@/components/producto/attributes/AttributesAssignedList';
 import VariantsTableCard from '@/components/producto/attributes/VariantsTableCard';
 import ModalNuevoAtributo from '@/components/producto/attributes/ModalNuevoAtributo';
 import ModalComponente from '@/components/producto/attributes/ModalComponente';
 import { regenerateVariants } from '@/components/producto/attributes/variantGenerator';
-import { buildInitialAttributes } from '@/components/producto/attributes/attributeHelpers';
+import useProductAttributes from '@/components/producto/attributes/useProductAttributes';
 
 const AttributesComponentsForm = ({
   formData,
   updateField,
   catalogs = {},
-  triggerDeleteConfirm,
-  catalogo,
+  setCatalogs,
 }) => {
-  const [allAttributes, setAllAttributes] = useState(() =>
-    buildInitialAttributes(catalogs.atributos || [], catalogs.atributosComponentes || [])
-  );
+  const { allAttributes, setAllAttributes, handleCreated, selector, confirmDelete, deletion } =
+    useProductAttributes(catalogs, setCatalogs, formData, updateField);
   const [showAttrModal, setShowAttrModal] = useState(false);
   const [compModal, setCompModal] = useState({ show: false, attr: null, initialData: null });
-
-  useEffect(() => {
-    const rawAttrs = catalogs.atributos || [];
-    const rawComps = catalogs.atributosComponentes || [];
-    if (rawAttrs.length > 0) {
-      setAllAttributes(buildInitialAttributes(rawAttrs, rawComps));
-    }
-  }, [catalogs.atributos, catalogs.atributosComponentes]);
 
   const handleAssignAttribute = (attrId) => {
     const meta = allAttributes.find(a => String(a.id_atributo) === String(attrId));
@@ -118,7 +109,9 @@ const AttributesComponentsForm = ({
         assignedAttributes={formData.atributos_asignados || []}
         onAssignAttribute={handleAssignAttribute}
         onOpenNewAttrModal={() => setShowAttrModal(true)}
-        catalogo={catalogo}
+        {...selector}
+        productName={formData.nombre}
+        onDelete={attr => confirmDelete(attr)}
       />
 
       <AttributesAssignedList
@@ -129,22 +122,25 @@ const AttributesComponentsForm = ({
         onOpenAddComponent={(attr) => setCompModal({ show: true, attr, initialData: null })}
         onOpenEditComponent={(attrId, attrNombre, comp) => setCompModal({ show: true, attr: { id_atributo: attrId, nombre: attrNombre }, initialData: comp })}
         onDeleteComponent={handleDeleteComponent}
-        onRemoveAttribute={handleRemoveAttribute}
-        triggerDeleteConfirm={triggerDeleteConfirm}
+        onRemoveAttribute={attr => confirmDelete(attr, handleRemoveAttribute)}
       />
 
       <VariantsTableCard
         variantes={formData.variantes || []}
       />
 
+      {deletion && <DeleteConfirmationModal {...deletion} />}
+
       <ModalNuevoAtributo
+        origen={catalogs.origen}
         show={showAttrModal}
         onHide={() => setShowAttrModal(false)}
-        onSave={(newAttr) => setAllAttributes(prev => [...prev, newAttr])}
+        onSave={handleCreated}
         existingAttributes={allAttributes}
       />
 
       <ModalComponente
+        origen={catalogs.origen}
         show={compModal.show}
         attribute={compModal.attr}
         initialData={compModal.initialData}
