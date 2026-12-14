@@ -1,0 +1,32 @@
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Public } from '../../login/decorators/public.decorator.js';
+import { PlataformaGuard } from '../guards/plataforma.guard.js';
+import { PlataformaRepository } from '../repositories/plataforma.repository.js';
+
+/** API servidor a servidor para el panel de licencias (no usa sesión de usuario). */
+@Public()
+@UseGuards(PlataformaGuard)
+@Controller('plataforma/empresas')
+export class PlataformaController {
+  constructor(private readonly plataforma: PlataformaRepository) {}
+
+  @Get()
+  listar() {
+    return this.plataforma.listar();
+  }
+
+  @Post()
+  crear(@Body() dto: any) {
+    return this.plataforma.crear(dto);
+  }
+
+  @Post(':id/meses')
+  renovar(@Param('id') id: string, @Body() dto: { meses?: number }) {
+    return this.plataforma.renovar(id, dto?.meses);
+  }
+
+  @Post(':id/bloquear')
+  bloquear(@Param('id') id: string) {
+    return this.plataforma.bloquear(id);
+  }
+}

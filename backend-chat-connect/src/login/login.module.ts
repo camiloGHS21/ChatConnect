@@ -10,6 +10,8 @@ import { EmpresaModel, UsuarioModel } from './models/login.model.js';
 import { CsrfGuard } from './guards/csrf.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
+import { LicenciaGuard } from '../licencia/guards/licencia.guard.js';
+import { LicenciaModule } from '../licencia/licencia.module.js';
 
 /**
  * ============================================================================
@@ -29,6 +31,7 @@ import { RolesGuard } from './guards/roles.guard.js';
     ]),
     DatabaseModule,
     TypeOrmModule.forFeature([EmpresaModel, UsuarioModel]),
+    LicenciaModule,
   ],
   controllers: [LoginController],
   providers: [
@@ -48,6 +51,11 @@ import { RolesGuard } from './guards/roles.guard.js';
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
+    },
+    // Licencia vencida: se comprueba con la empresa que viene en el JWT.
+    {
+      provide: APP_GUARD,
+      useClass: LicenciaGuard,
     },
   ],
   exports: [LoginRepository, CsrfGuard],

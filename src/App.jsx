@@ -13,6 +13,7 @@ import ConfiguracionPage from './pages/configuracion/page';
 import AuthLayout from './layouts/AuthLayout';
 import AdminLayout from './layouts/AdminLayout';
 import PosLayout from './layouts/PosLayout';
+import LicenciaGate from './components/licencia/LicenciaGate';
 import AnimatedRoutes from './components/layout/AnimatedRoutes';
 import AppProvidersWrapper from './components/wrappers/AppProvidersWrapper';
 import { useAuthContext } from './context/useAuthContext';
@@ -21,14 +22,14 @@ import { esAdmin, rolDeSesion } from './helpers/roles';
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuthContext();
   if (!isAuthenticated) return <Navigate to="/auth/sign-in" replace />;
-  return <AdminLayout>{children}</AdminLayout>;
+  return <LicenciaGate><AdminLayout>{children}</AdminLayout></LicenciaGate>;
 }
 
 /** Punto de venta: exige sesión pero ocupa toda la pantalla, sin el menú del panel. */
 function PosRoute({ children }) {
   const { isAuthenticated } = useAuthContext();
   if (!isAuthenticated) return <Navigate to="/auth/sign-in" replace />;
-  return <PosLayout>{children}</PosLayout>;
+  return <LicenciaGate><PosLayout>{children}</PosLayout></LicenciaGate>;
 }
 
 /** Rutas solo para administradores: el asesor vuelve al inicio (el backend igual responde 403). */

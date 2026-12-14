@@ -1,6 +1,9 @@
 import axios from 'axios';
 import { borrarSesion, leerSesion } from '@/helpers/sesion';
 
+/** Aviso global cuando la API rechaza una petición por licencia vencida. */
+export const EVENTO_LICENCIA_VENCIDA = 'chatconnect:licencia-vencida';
+
 /** Ruta del inicio de sesión a la que se envía al usuario cuando su JWT ya no es válido. */
 const RUTA_LOGIN = '/auth/sign-in';
 
@@ -111,6 +114,9 @@ apiClient.interceptors.response.use(
       }
     }
     manejarSesionVencida(error);
+    if (error.response?.status === 402 && error.response?.data?.code === 'LICENSE_EXPIRED') {
+      window.dispatchEvent(new Event(EVENTO_LICENCIA_VENCIDA));
+    }
     return Promise.reject(error);
   }
 );
