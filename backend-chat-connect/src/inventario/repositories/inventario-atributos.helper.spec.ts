@@ -39,6 +39,16 @@ describe('variantePorComponentes', () => {
     expect(llamada('INSERT INTO')).toBeUndefined();
   });
 
+  it('sin asociación muestra las tallas de las variantes que el producto ya tiene guardadas', async () => {
+    enUso = [];
+    const tallas = [{ id: 9, nombre: 'talla', genera_variante: true, componentes: [{ id: 62, nombre: 'm' }] }];
+    const base = query.getMockImplementation()!;
+    query.mockImplementation(async (sql: string) => (sql.includes('c.id_atributo_componente IN') ? tallas : base(sql)));
+
+    await expect(opcionesDeExistencia(em, 2, 49)).resolves.toMatchObject({ asignados: true, atributos: tallas });
+    await expect(variantePorComponentes(em, 2, 49, [62])).resolves.toBe(90);
+  });
+
   it('reutiliza la variante que ya combina esas opciones', async () => {
     variantes = [{ id: 11, componentes: [62] }];
     enUso = [{ id: 6 }];

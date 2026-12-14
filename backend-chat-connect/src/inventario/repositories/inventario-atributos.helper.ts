@@ -28,7 +28,7 @@ const SQL_ASIGNADOS = `
     FROM public.producto_atributo pa
     JOIN public.producto p ON p.id_producto = pa.producto_id AND p.empresa_id = $1
     JOIN public.atributo a ON a.id_atributo = pa.atributo_id AND a.empresa_id = p.empresa_id
-      AND a.estado = 'activo' AND (a.producto_id = p.id_producto OR (a.producto_id IS NULL AND a.borrador_id IS NULL))
+      AND a.estado = 'activo'
     LEFT JOIN public.producto_atributo_componente pac ON pac.producto_atributo_id = pa.id_producto_atributo
       AND pac.estado = 'activo'
     LEFT JOIN public.atributo_componente c ON c.id_atributo_componente = pac.atributo_componente_id
@@ -37,10 +37,32 @@ const SQL_ASIGNADOS = `
    GROUP BY a.id_atributo, pa.orden
    ORDER BY pa.orden, a.nombre`;
 
+// Si el producto se quedó sin asociación pero sus variantes aún tienen unidades, las opciones salen de ellas.
+const SQL_DE_VARIANTES = `
+  SELECT a.id_atributo::int AS id, a.nombre, true AS genera_variante,
+         JSON_AGG(JSON_BUILD_OBJECT('id', c.id_atributo_componente::int, 'nombre', c.nombre)
+           ORDER BY c.orden, c.id_atributo_componente) AS componentes
+    FROM public.atributo a
+    JOIN public.atributo_componente c ON c.atributo_id = a.id_atributo AND c.estado = 'activo'
+   WHERE a.empresa_id = $1 AND a.estado = 'activo' AND c.id_atributo_componente IN (
+     SELECT vc.atributo_componente_id FROM public.producto_variante pv
+       JOIN public.producto p ON p.id_producto = pv.producto_id AND p.empresa_id = $1
+       JOIN public.variante_componente vc ON vc.producto_variante_id = pv.id_producto_variante
+      WHERE pv.producto_id = $2 AND (pv.estado = 'activo' OR EXISTS (
+        SELECT 1 FROM public.inventario i WHERE i.producto_variante_id = pv.id_producto_variante AND i.existencia > 0)))
+   GROUP BY a.id_atributo
+   ORDER BY a.nombre`;
+
 type Grupo = { id: number; genera_variante: boolean; componentes: { id: number; nombre: string }[] };
 
+async function gruposDelProducto(db: Consulta, empresaId: number, productoId: number): Promise<Grupo[]> {
+  const asignados = await db.query(SQL_ASIGNADOS, [empresaId, productoId]);
+  if (asignados.length) return asignados;
+  return db.query(SQL_DE_VARIANTES, [empresaId, productoId]);
+}
+
 export async function opcionesDeExistencia(db: Consulta, empresaId: number, productoId: number) {
-  const atributos = await db.query(SQL_ASIGNADOS, [empresaId, productoId]);
+  const atributos = await gruposDelProducto(db, empresaId, productoId);
   const variantes = await db.query(SQL_VARIANTES_PRODUCTO, [productoId]);
   return { asignados: atributos.length > 0, atributos, variantes };
 }
@@ -61,7 +83,7 @@ export async function variantePorComponentes(
     `SELECT codigo_interno FROM public.producto WHERE id_producto = $1 AND empresa_id = $2 FOR UPDATE`,
     [productoId, empresaId],
   );
-  const grupos: Grupo[] = await em.query(SQL_ASIGNADOS, [empresaId, productoId]);
+  const grupos = await gruposDelProducto(em, empresaId, productoId);
   const requeridos = grupos.filter(g => g.genera_variante);
   const elegidos = requeridos.flatMap(g => g.componentes.filter(c => ids.includes(c.id)));
   if (!producto || elegidos.length !== ids.length || ids.length !== componentes.length) {
