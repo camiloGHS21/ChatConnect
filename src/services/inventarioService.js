@@ -43,6 +43,16 @@ export const inventarioService = {
     return res.data;
   },
 
+  /** Retira unidades de la existencia actual; nunca por debajo de lo reservado. */
+  async quitarStock(productoId, cantidad, motivo = '', empresaId = getEmpresaIdSesion(), varianteId) {
+    const res = await HttpClient.post(`/inventario/${productoId}/ajuste?empresa_id=${empresaId}`, {
+      incremento: -Number(cantidad),
+      motivo,
+      ...(varianteId === undefined ? {} : { variante_id: varianteId }),
+    });
+    return res.data;
+  },
+
   /** Atributos y variantes que se pueden elegir al agregar existencias. */
   async getOpcionesExistencia(productoId, empresaId = getEmpresaIdSesion()) {
     const res = await HttpClient.get(`/inventario/${productoId}/atributos?empresa_id=${empresaId}`);

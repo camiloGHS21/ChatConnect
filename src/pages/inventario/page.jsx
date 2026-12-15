@@ -21,6 +21,7 @@ const InventarioPage = () => {
   const [error, setError] = useState('');
   const [selectedProductToAdjust, setSelectedProductToAdjust] = useState(null);
   const [showAdjustModal, setShowAdjustModal] = useState(false);
+  const [modoAjuste, setModoAjuste] = useState('agregar');
 
   const cargarDatos = useCallback(async () => {
     try {
@@ -55,7 +56,8 @@ const InventarioPage = () => {
     return matchesSearch;
   });
 
-  const handleOpenAdjust = (prod) => {
+  const handleOpenAdjust = (prod, modo = 'agregar') => {
+    setModoAjuste(modo);
     setSelectedProductToAdjust(prod);
     setShowAdjustModal(true);
   };
@@ -216,7 +218,7 @@ const InventarioPage = () => {
           {loading ? (
             <SkeletonTable
               label="Cargando inventario…"
-              columnas={['Producto y SKU', 'Categoría', 'Existencia', 'Reservado', 'Disponible', 'Nivel de existencias', 'Estado', 'Agregar']}
+              columnas={['Producto y SKU', 'Categoría', 'Existencia', 'Reservado', 'Disponible', 'Nivel de existencias', 'Estado', 'Acciones']}
               celdas={[65, 45, 35, 35, 35, 70, 'badge', 'acciones']}
             />
           ) : (
@@ -231,7 +233,7 @@ const InventarioPage = () => {
                     <th>Disponible</th>
                     <th style={{ width: 180 }}>Nivel de existencias</th>
                     <th>Estado</th>
-                    <th className="text-end">Agregar</th>
+                    <th className="text-end">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -284,14 +286,26 @@ const InventarioPage = () => {
                               {isCritical ? 'Crítico' : isLow ? 'Existencias bajas' : 'Óptimo'}
                             </Badge>
                           </td>
-                          <td className="text-end">
+                          <td className="text-end text-nowrap">
                             <Button
                               variant="outline-primary"
                               size="sm"
+                              className="me-1"
                               title="Agregar existencias"
+                              aria-label={`Agregar existencias de ${prod.nombre}`}
                               onClick={() => handleOpenAdjust(prod)}
                             >
                               <IconifyIcon icon="bx:plus" />
+                            </Button>
+                            <Button
+                              variant="outline-danger"
+                              size="sm"
+                              title="Quitar existencias"
+                              aria-label={`Quitar existencias de ${prod.nombre}`}
+                              disabled={prod.disponible <= 0}
+                              onClick={() => handleOpenAdjust(prod, 'quitar')}
+                            >
+                              <IconifyIcon icon="bx:minus" />
                             </Button>
                           </td>
                         </tr>
@@ -309,6 +323,7 @@ const InventarioPage = () => {
         show={showAdjustModal}
         onHide={() => setShowAdjustModal(false)}
         producto={selectedProductToAdjust}
+        modo={modoAjuste}
         onStockUpdated={handleStockUpdated}
       />
     </>

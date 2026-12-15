@@ -177,8 +177,27 @@ describe('InventarioRepository — uncovered stock writes and filters (mocked SQ
     expect(query).toHaveBeenNthCalledWith(3, expect.stringContaining('INSERT INTO public.inventario'), [8, 31, 3]);
   });
 
-  it.each([[0], [-2], [1.5], [Number.NaN]])('sumar: rechaza la cantidad %s sin tocar la base', async (cantidad) => {
+  it.each([[0], [1.5], [Number.NaN]])('sumar: rechaza la cantidad %s sin tocar la base', async (cantidad) => {
     await expect(repository.ajustarStock(31, cantidad, 8, undefined, true)).rejects.toThrow(BadRequestException);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('quitar: resta de la existencia actual y no deja bajar de cero ni de lo reservado', async () => {
+    const preparar = () => query.mockReset()
+      .mockResolvedValueOnce([{ id_producto: 31, nombre: 'Tornillo' }])
+      .mockResolvedValueOnce([{ id_inventario: 101, existencia: 10, reservado: 2 }])
+      .mockResolvedValue([]);
+    vi.spyOn(repository, 'listar').mockResolvedValue([]);
+    preparar();
+    await expect(repository.ajustarStock(31, -3, 8, undefined, true)).resolves.toEqual({ producto_id: 31, existencia: 7 });
+    preparar();
+    await expect(repository.ajustarStock(31, -11, 8, undefined, true)).rejects.toThrow(/solo hay 10/);
+    preparar();
+    await expect(repository.ajustarStock(31, -9, 8, undefined, true)).rejects.toThrow(/reservada/);
+  });
+
+  it('quitar: exige la variante en vez de crearla desde las opciones', async () => {
+    await expect(repository.ajustarStock(31, -1, 8, undefined, true, [62])).rejects.toThrow(/indica la variante/);
     expect(query).not.toHaveBeenCalled();
   });
 

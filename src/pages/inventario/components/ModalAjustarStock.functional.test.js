@@ -235,3 +235,54 @@ test('con talla ya asignada obliga a elegirla y muestra las existencias de esa t
   await h.click(h.button('S'));
   assert.match(h.text(), /Tienes5\+ 0=Quedarán5/);
 });
+
+test('quitar resta unidades sin pasar de lo que no está reservado', async t => {
+  t.mock.method(h.http, 'post', async () => ({ data: { ...producto, existencia: 6 } }));
+  await mount({ modo: 'quitar' });
+  assert.match(h.text(), /Quitar Existencia de Bodega/);
+  assert.match(h.text(), /Puedes quitar hasta 7 uds/);
+  await h.change('input[type="number"]', '8');
+  assert.equal(h.button('Quitar del inventario').disabled, true);
+  await h.change('input[type="number"]', '4');
+  assert.match(h.text(), /Tienes10− 4=Quedarán6/);
+  await h.click('Quitar del inventario');
+  assert.deepEqual(h.http.post.mock.calls[0].arguments, [
+    '/inventario/42/ajuste?empresa_id=1', { incremento: -4, motivo: 'Venta por fuera de la plataforma' },
+  ]);
+});
+
+test('quitar por talla usa la variante guardada sin crear ninguna', async t => {
+  const variantes = [{ id: 13, nombre: 'M', existencia: 10, reservado: 0 }, { id: 0, nombre: 'Sin variante asignada', existencia: 2, reservado: 0 }];
+  t.mock.method(h.http, 'get', async () => ({ data: {
+    asignados: true, atributos: [TALLA], variantes: [{ id: 13, componentes: [62] }],
+  } }));
+  t.mock.method(h.http, 'post', async () => ({ data: producto }));
+  await mount({ modo: 'quitar', producto: { ...producto, existencia: 12, reservado: 0, variantes } });
+  await h.click(h.button('S'));
+  assert.equal(h.button('Quitar del inventario').disabled, true);
+  await h.click(h.button('M'));
+  await h.change('input[type="number"]', '3');
+  await h.click('Quitar del inventario');
+  assert.deepEqual(h.http.post.mock.calls[0].arguments[1], {
+    incremento: -3, motivo: 'Venta por fuera de la plataforma', variante_id: 13,
+  });
+});
+
+test('quitar permite retirar las unidades que no tienen talla', async t => {
+  t.mock.method(h.http, 'get', async () => ({ data: { asignados: true, atributos: [TALLA], variantes: [] } }));
+  t.mock.method(h.http, 'post', async () => ({ data: producto }));
+  await mount({ modo: 'quitar', producto: { ...producto, variantes: [{ id: 0, existencia: 2, reservado: 0 }] } });
+  await h.click(h.button('Sin variante asignada (2 uds)'));
+  await h.change('input[type="number"]', '2');
+  await h.click('Quitar del inventario');
+  assert.equal(h.http.post.mock.calls[0].arguments[1].variante_id, 0);
+});
+
+test('quitar resta del total si el producto tiene tallas pero el stock no está repartido', async t => {
+  t.mock.method(h.http, 'get', async () => ({ data: { asignados: true, atributos: [TALLA], variantes: [] } }));
+  t.mock.method(h.http, 'post', async () => ({ data: producto }));
+  await mount({ modo: 'quitar' });
+  await h.change('input[type="number"]', '2');
+  await h.click('Quitar del inventario');
+  assert.deepEqual(h.http.post.mock.calls[0].arguments[1], { incremento: -2, motivo: 'Venta por fuera de la plataforma' });
+});

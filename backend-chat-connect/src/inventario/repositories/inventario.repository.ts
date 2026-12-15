@@ -154,8 +154,12 @@ export class InventarioRepository {
     componentes?: number[],
   ) {
     if (sumar) {
-      if (!Number.isInteger(nuevaExistencia) || nuevaExistencia <= 0) {
-        throw new BadRequestException('La cantidad a agregar debe ser un entero mayor que cero.');
+      // Con `sumar`, una cantidad negativa retira unidades de lo que haya.
+      if (!Number.isInteger(nuevaExistencia) || nuevaExistencia === 0) {
+        throw new BadRequestException('La cantidad debe ser un entero distinto de cero.');
+      }
+      if (nuevaExistencia < 0 && componentes?.length) {
+        throw new BadRequestException('Para quitar unidades indica la variante.');
       }
     } else if (!Number.isInteger(nuevaExistencia) || nuevaExistencia < 0) {
       throw new BadRequestException('La existencia física debe ser un entero mayor o igual a cero.');
@@ -193,6 +197,9 @@ export class InventarioRepository {
       const reservado = filas.reduce((suma: number, f: any) => suma + Number(f.reservado || 0), 0);
       if (sumar) {
         const actual = filas.reduce((suma: number, f: any) => suma + Number(f.existencia || 0), 0);
+        if (actual + nuevaExistencia < 0) {
+          throw new BadRequestException(`No puedes quitar ${-nuevaExistencia}: solo hay ${actual} unidad(es).`);
+        }
         nuevaExistencia = actual + nuevaExistencia;
       }
       if (nuevaExistencia < reservado) {
