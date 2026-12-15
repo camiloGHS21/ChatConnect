@@ -81,6 +81,26 @@ export class CatalogoConfigRepository {
     }
   }
 
+  /** Atributos de la empresa con sus opciones y cuántos productos los tienen asociados. */
+  private async listarAtributos(empresaId: number) {
+    const filas = await this.dataSource.query(
+      `SELECT a.id_atributo::int AS id, a.nombre,
+              (SELECT COUNT(*)::int FROM public.producto_atributo pa
+                WHERE pa.atributo_id = a.id_atributo AND pa.estado = 'activo') AS total_productos,
+              COALESCE((SELECT JSON_AGG(JSON_BUILD_OBJECT(
+                  'id_atributo_componente', c.id_atributo_componente::int, 'nombre', c.nombre,
+                  'valor', c.valor, 'codigo', c.codigo, 'orden', c.orden)
+                  ORDER BY c.orden, c.id_atributo_componente)
+                FROM public.atributo_componente c
+               WHERE c.atributo_id = a.id_atributo AND c.estado = 'activo'), '[]'::json) AS componentes
+         FROM public.atributo a
+        WHERE a.empresa_id = $1 AND a.estado = 'activo'
+        ORDER BY a.nombre`,
+      [empresaId],
+    );
+    return (filas || []).map((a: any) => ({ ...a, id_atributo: a.id }));
+  }
+
   /**
    * Obtiene la estructura consolidada para la vista de configuración de catálogos.
    */
@@ -88,7 +108,7 @@ export class CatalogoConfigRepository {
     try {
       await this.retencionRepo.asegurarPorDefecto(empresaId);
       await this.asegurarConfiguracionDianPorDefecto(empresaId);
-      const [categoriasRaw, marcasRaw, listasPreciosRaw, impuestos, departamentos, ciudades, retenciones] = await Promise.all([
+      const [categoriasRaw, marcasRaw, listasPreciosRaw, impuestos, departamentos, ciudades, retenciones, atributos] = await Promise.all([
         this.dataSource.query(
           `SELECT c.id_categoria AS id, c.nombre, c.estado,
                   COUNT(p.id_producto)::int AS total_productos
@@ -123,9 +143,11 @@ export class CatalogoConfigRepository {
         this.departamentoRepo.find({ where: { estado: 'activo' }, order: { nombre: 'ASC' } }),
         this.ciudadRepo.find({ where: { estado: 'activo' }, order: { nombre: 'ASC' } }),
         this.retencionRepo.listar(empresaId),
+        this.listarAtributos(empresaId),
       ]);
 
       return {
+        atributos,
         retenciones,
         categorias: categoriasRaw.map((c: any) => ({
           id: Number(c.id),

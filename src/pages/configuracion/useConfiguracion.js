@@ -9,6 +9,7 @@ const TAB_TO_MENU = {
   usuarios: 'usuarios',
   categorias: 'inventario',
   marcas: 'inventario',
+  atributos: 'inventario',
   listas: 'precios',
   impuestos: 'precios',
   retenciones: 'precios',
@@ -71,6 +72,7 @@ export const useConfiguracion = () => {
   const [catalogs, setCatalogs] = useState({
     categorias: [],
     marcas: [],
+    atributos: [],
     listasPrecios: [],
     impuestos: [],
     retenciones: [],
@@ -101,6 +103,8 @@ export const useConfiguracion = () => {
     loadData(controller.signal);
     return () => controller.abort();
   }, [loadData]);
+
+  const setAtributos = atributos => setCatalogs(p => ({ ...p, atributos }));
 
   const notify = (msg, type = 'success') => {
     setNotification({ type, message: msg });
@@ -287,6 +291,7 @@ export const useConfiguracion = () => {
     handleSelectMenu,
     handleSelectTab,
     catalogs,
+    setAtributos,
     retencionesConfig,
     loading,
     actionLoading,

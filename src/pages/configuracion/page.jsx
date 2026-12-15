@@ -7,6 +7,7 @@ import IconifyIcon from '@/components/wrappers/IconifyIcon';
 import productoService from '@/services/productoService';
 import CategoriasConfigTab from './components/CategoriasConfigTab';
 import MarcasConfigTab from './components/MarcasConfigTab';
+import AtributosConfigTab from './components/AtributosConfigTab';
 import ListasPreciosConfigTab from './components/ListasPreciosConfigTab';
 import ImpuestosConfigTab from './components/ImpuestosConfigTab';
 import RetencionesConfigTab from './components/RetencionesConfigTab';
@@ -42,10 +43,11 @@ const SECTION_CONFIG = {
   },
   inventario: {
     title: 'Configuración de Inventario',
-    subName: 'Categorías y Marcas',
+    subName: 'Categorías, Marcas y Atributos',
     tabs: [
       { key: 'categorias', label: 'Categorías', icon: 'bx:category', countKey: 'categorias' },
       { key: 'marcas', label: 'Marcas', icon: 'bx:purchase-tag', countKey: 'marcas' },
+      { key: 'atributos', label: 'Atributos', icon: 'bx:customize', countKey: 'atributos' },
     ],
   },
   precios: {
@@ -79,6 +81,7 @@ const ConfiguracionPage = () => {
     activeTab,
     handleSelectTab,
     catalogs,
+    setAtributos,
     retencionesConfig,
     loading,
     actionLoading,
@@ -193,6 +196,9 @@ const ConfiguracionPage = () => {
               onDelete={marca => requestDelete('marca', marca)}
               loading={actionLoading}
             />
+          )}
+          {activeMenu === 'inventario' && activeTab === 'atributos' && (
+            <AtributosConfigTab atributos={catalogs.atributos} onChange={setAtributos} />
           )}
           {activeMenu === 'precios' && activeTab === 'listas' && (
             <ListasPreciosConfigTab
