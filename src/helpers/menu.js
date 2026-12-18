@@ -2,7 +2,7 @@ import { MENU_ITEMS } from '@/assets/data/menu-items';
 import { esAdmin } from '@/helpers/roles';
 
 /** Opciones que solo ve el administrador (el backend también las bloquea con 403 para el asesor). El asesor atiende chat, pedidos y clientes. */
-const CLAVES_SOLO_ADMIN = new Set(['productos', 'inventario', 'configuracion']);
+const CLAVES_SOLO_ADMIN = new Set(['productos', 'inventario', 'bodegas', 'configuracion']);
 
 /**
  * Menú principal. Sin `rol` devuelve todo (compatibilidad); con `rol`, oculta lo que el asesor no puede usar.

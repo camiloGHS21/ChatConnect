@@ -6,6 +6,7 @@ import ClientesPage from './pages/clientes/page';
 import CreateProduct from './pages/catalogo/crear-producto/page';
 import CatalogoPage from './pages/catalogo/page';
 import InventarioPage from './pages/inventario/page';
+import BodegasPage from './pages/bodegas/page';
 import PedidosPage from './pages/pedidos/page';
 import NuevoPedidoPage from './pages/pedidos/nuevo/page';
 import ChatPage from './pages/chat/page';
@@ -63,6 +64,7 @@ function AppRoutes() {
       <Route path="/catalogo/crear-producto" element={<AdminRoute><CreateProduct /></AdminRoute>} />
       <Route path="/ecommerce/products/create" element={<AdminRoute><CreateProduct /></AdminRoute>} />
       <Route path="/inventario" element={<AdminRoute><InventarioPage /></AdminRoute>} />
+      <Route path="/bodegas" element={<AdminRoute><BodegasPage /></AdminRoute>} />
       <Route path="/pedidos" element={<ProtectedRoute><PedidosPage /></ProtectedRoute>} />
       <Route path="/pedidos/nuevo" element={<PosRoute><NuevoPedidoPage /></PosRoute>} />
       <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { Row, Col, Card, CardBody, CardHeader, CardTitle, Table, Badge, Button, ProgressBar, Form, Alert } from 'react-bootstrap';
 import PageBreadcrumb from '@/components/layout/PageBreadcrumb';
 import PageMetaData from '@/components/PageTitle';
@@ -202,6 +203,16 @@ const InventarioPage = () => {
               title="Recargar datos de la BD"
             >
               <IconifyIcon icon="bx:refresh" className={loading ? 'bx-spin' : ''} />
+            </Button>
+            <Button
+              as={Link}
+              to="/bodegas"
+              variant="outline-primary"
+              size="sm"
+              className="d-flex align-items-center gap-1"
+            >
+              <IconifyIcon icon="bx:buildings" />
+              Bodegas
             </Button>
             <Button
               variant="outline-success"

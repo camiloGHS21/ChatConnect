@@ -29,6 +29,12 @@ export const MENU_ITEMS = [
     url: '/inventario',
   },
   {
+    key: 'bodegas',
+    icon: 'bx:buildings',
+    label: 'Bodegas',
+    url: '/bodegas',
+  },
+  {
     key: 'pedidos',
     icon: 'iconamoon:invoice-duotone',
     label: 'Pedidos',
